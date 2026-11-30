@@ -663,6 +663,9 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 #fview .fvb{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top));width:38px;height:38px;border-radius:50%;border:0;background:rgba(40,40,44,.75);color:#fff;display:grid;place-items:center;z-index:2;padding:0}#fview .fvb svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #fview .fvi{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;overflow:auto}#fview .fvi img{width:100%;max-height:100%;object-fit:contain;display:block}
 #fview .fvr{display:flex;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom))}#fview .fvr button{flex:1;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:15px;font-weight:600}#fview .fvr .rm{color:#ff6b5a;border-color:rgba(255,107,90,.5)}
+.cbc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;margin:14px 0 4px;color:inherit;font:inherit;cursor:pointer}
+.cbc .cbi{display:flex;flex:none}.cbc .cbi i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;margin-left:-8px;border:2px solid var(--cell);background:color-mix(in srgb,var(--blue) 22%,var(--cell));color:var(--blue)}.cbc .cbi i:first-child{margin-left:0}.cbc .cbi i.d{background:#3a321a;color:#f0c24b}.cbc .cbi i.r{background:#1d3426;color:#5fd18a}
+.cbc .cbi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.cbc .cbx{flex:1;min-width:0}.cbc .cbx b{display:block;font-size:14px;color:var(--hi)}.cbc .cbx small{display:block;font-size:12px;color:var(--dim);margin-top:2px}.cbc .cbv{width:18px;height:18px;fill:none;stroke:var(--dim);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @keyframes paginaEntra{from{transform:translateX(26px);opacity:.3}to{transform:none;opacity:1}}
 @media (min-width:760px){#sheet.cheio .box{padding-left:calc(50% - 380px);padding-right:calc(50% - 380px)}}
 #sheet.cheio .hd{margin-bottom:20px}
@@ -1912,13 +1915,18 @@ function dkVEm(fim){const ini=ymd(addD(parseD(fim),-90)),T=vHist().filter(h=>h.d
   return v||null}
 function dkPrevSerie(dist,dias,passo){const out=[];for(let k=dias;k>=0;k-=passo){const ds=ymd(addD(TODAY(),-k)),V=dkVEm(ds);out.push({ds,t:V?predict(V,dist):null})}if(out.length&&out[out.length-1].ds!==ymd(TODAY())){const V=dkVEm(ymd(TODAY()));out.push({ds:ymd(TODAY()),t:V?predict(V,dist):null})}return out}
 // tempo em cada zona de FC (5 zonas pela FC máxima, como no Garmin) num período de dias que termina "fimAtras" dias atrás
-function dkZonas(dias,fimAtras=0){const mx=maxHr(),fim=ymd(addD(TODAY(),-fimAtras)),ini=ymd(addD(TODAY(),-fimAtras-dias+1)),tz=[0,0,0,0,0];let tot=0;
+// zonas de FC de 5 faixas, iguais às do relógio (Garmin): limites de baixo de Z1 a Z5. Se a pessoa digitou os do relógio (CFG.zfc) vale o que digitou; senão, 50/60/70/80/90% da FC máxima
+const zonasLimPct=mx=>[.5,.6,.7,.8,.9].map(p=>Math.round(mx*p)+1);
+const zonasLim=()=>{const z=CFG.zfc;if(Array.isArray(z)&&z.length===5&&z.every(n=>n>0&&isFinite(n)))return z.map(Math.round);return zonasLimPct(maxHr())};
+const zonaDe=(h,L)=>h>=L[4]?4:h>=L[3]?3:h>=L[2]?2:h>=L[1]?1:0;
+const zonaFaixa=(k,L)=>k===4?'> '+(L[4]-1):L[k]+' – '+(L[k+1]-1);
+function dkZonas(dias,fimAtras=0){const mx=maxHr(),ZL=zonasLim(),fim=ymd(addD(TODAY(),-fimAtras)),ini=ymd(addD(TODAY(),-fimAtras-dias+1)),tz=[0,0,0,0,0];let tot=0;
   for(const a of D.acts){if(!isRun(a))continue;const d=a.date.slice(0,10);if(d<ini||d>fim)continue;const c=(AX[a.id]||{}).chart;if(!c||!c.h||!c.h.length)continue;
     const T=c.t&&c.t.length===c.h.length?c.t:null,pas=(a.mov||0)/c.h.length;
-    for(let i=0;i<c.h.length;i++){const h=c.h[i],dt=T?(i?T[i]-T[i-1]:T[0]):pas;if(!h||!(dt>0)||dt>300)continue;tz[h>=mx*.9?4:h>=mx*.8?3:h>=mx*.7?2:h>=mx*.6?1:0]+=dt;tot+=dt}}
+    for(let i=0;i<c.h.length;i++){const h=c.h[i],dt=T?(i?T[i]-T[i-1]:T[0]):pas;if(!h||!(dt>0)||dt>300)continue;tz[zonaDe(h,ZL)]+=dt;tot+=dt}}
   return {tz,tot,mx}}
 const DK_ZC=['#9db7d8','#5fd18a','#f0c24b','#ff8a3d','#e0442f'];
-const dkZFaixa=(z,mx)=>z===0?'< '+Math.round(mx*.6)+' bpm':z===4?'> '+Math.round(mx*.9)+' bpm':Math.round(mx*(.5+.1*z))+' – '+(Math.round(mx*(.6+.1*z))-1)+' bpm';
+const dkZFaixa=(z,mx)=>{const L=zonasLim();return (z===0?'< '+L[1]:zonaFaixa(z,L))+' bpm'};
 const dkZTxt=p=>{const top=p.indexOf(Math.max(...p));
   if(top<=1)return 'A maior parte do seu tempo foi em ritmo leve (Zonas 1 e 2). É a base que constrói resistência com pouco desgaste e pouco risco de lesão.';
   if(top===2)return 'Você passou bastante tempo na Zona 3, um ritmo moderado. Ela desenvolve força e resistência, mas cansa mais: equilibre com treinos bem leves.';
@@ -2577,7 +2585,7 @@ function rMais(soTres){
   const z=run.hr_zones||[148,157,166,175,180,185,194],zn=['Z1 Recuperação','Z2 Aeróbico','Z3 Tempo','Z4 Sub-limiar','Z5a Limiar','Z5b Capacidade','Z5c Anaeróbico'];
   h+=`<div class="sec">Parâmetros fisiológicos</div>`+gc('Frequência cardíaca',linhaI(icoC('fc','red'),'FC máxima','',(run.max_hr||CFG.fcmax)+' bpm')+linhaI(icoC('fc','red'),'FC limiar','',(run.lthr||'--')+' bpm')+linhaI(icoC('fc'),'FC de repouso','',(a.rhr||CFG.fcrep)+' bpm'),'Do Intervals.icu')
   +gc('Zonas de frequência cardíaca',z.map((v,i)=>linhaI(icoZona(i,ZCOR[i]),zn[i].replace(/^Z\S+\s/,''),'',(i?z[i-1]+1:0)+'–'+v+' bpm')).join(''))
-  +`<p class="meta" style="margin:4px 2px 0">As zonas vêm do Intervals.icu. Para mudar, edite lá (Configurações → Corrida) e sincronize.</p>`;
+  +gc('Zonas de FC do relógio (Z1 a Z5)',zonasLim().map((v,i)=>linhaI(icoZona(i,ZCOR[i]),'Zona '+(i+1),'',zonaFaixa(i,zonasLim())+' bpm')).join('')+`<button class="b full" style="margin-top:10px" onclick="openZonasFC()">${Array.isArray(CFG.zfc)?'Ajustar':'Igualar às do relógio'}</button>`,Array.isArray(CFG.zfc)?'do relógio':'automáticas')+`<p class="meta" style="margin:4px 2px 0">As 7 zonas acima vêm do Intervals.icu (Configurações → Corrida). As zonas de 5 faixas são as que aparecem nos gráficos da corrida e no Desempenho.</p>`;
   {const sM=semSec(h.slice(k1,k2)),sB=semSec(h.slice(k2,mA)),sCo=semSec(h.slice(mA,kM)),sX=semSec(h.slice(kM,k4)),sF=semSec(h.slice(k4));
     const ini=h.slice(0,k1),p10=V?predict(V.v,10000):null;
     h=ini+blk('modo','Modo do app',linhaI(icoC('modo'),TEMA()==='light'?'Diurno':'Noturno','Toque para trocar o visual',''),sM)
@@ -3414,7 +3422,16 @@ function conqBloco(a,x){
   try{(desPorAtiv(D.acts.filter(isRun))[a.id]||[]).forEach(c=>L.push(['d','Desafio concluído',c.n]))}catch(e){}
   try{const M=marcasTodas();for(const [d,nm] of BE){const l=M[d]||[];if(l.length>=2&&l[0].id===a.id)L.push(['r','Recorde pessoal',nm+' · '+fmtT(l[0].t)])}}catch(e){}
   if(!L.length)return '';
-  return `<div class="cbl"><div class="cbt">CONQUISTAS DESTA CORRIDA</div>${L.map(([k,tt,v])=>`<div class="cbr ${k}"><i>${IC[k]}</i><span>${tt}</span><b>${esc(v)}</b></div>`).join('')}</div>`}
+  (window._cq=window._cq||{})[a.id]=L;
+  const row=([k,tt,v])=>`<div class="cbr ${k}"><i>${IC[k]}</i><span>${tt}</span><b>${esc(v)}</b></div>`;
+  if(L.length<=2)return `<div class="cbl"><div class="cbt">CONQUISTAS DESTA CORRIDA</div>${L.map(row).join('')}</div>`;
+  // muitas conquistas: uma linha só, que abre uma página com a lista inteira
+  const ks=['t','d','r'].filter(k=>L.some(l=>l[0]===k)),rec=L.filter(l=>l[0]==='r').length,nm={t:'Área nova',d:L.filter(l=>l[0]==='d').length>1?'Desafios':'Desafio',r:rec>1?rec+' recordes':'Recorde'};
+  return `<button class="cbl cbc" onclick="openConq('${a.id}')"><span class="cbi">${ks.map(k=>`<i class="${k}">${IC[k]}</i>`).join('')}</span><span class="cbx"><b>${L.length} conquistas nesta corrida</b><small>${ks.map(k=>nm[k]).join(' · ')}</small></span><svg class="cbv" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`}
+window.openConq=id=>{const L=(window._cq||{})[id]||[],a=D.acts.find(x=>x.id===id),IC={t:'<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',d:TROFEU,r:'<svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>'},
+  grp=[['t','Território'],['d','Desafios'],['r','Recordes pessoais']];
+  openSheet(`<div class="hd"><b>Conquistas da corrida</b><button class="b sm" onclick="closeSheet()">✕</button></div>${a?`<p class="meta" style="margin:0 0 12px">${esc(a.name)}</p>`:''}${grp.map(([k,t])=>{const X=L.filter(l=>l[0]===k);return X.length?`<div class="sec">${t}</div><div class="cbl" style="margin-top:6px">${X.map(([kk,tt,v])=>`<div class="cbr ${kk}"><i>${IC[kk]}</i><span>${tt}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}).join('')}`,1);
+  const b=$('#sbox .shfx button');if(b){b.removeAttribute('onclick');b.onclick=e=>{e.preventDefault();openAct(id)}}};
 function fbCard(id){
   const f=FB[id]||{},n=f.rpe,ps=f.partes||[];
   return `<div class="sec"><span>COMO FOI?</span><small>${n?`<b style="color:${PSE_COR(n)}">${n} · ${PSE_TXT[n]}</b>`:'ESFORÇO PERCEBIDO'}</small></div><div class="fbc">
@@ -3469,11 +3486,12 @@ const comOuConvite=L=>L.length?comTxt(L):`<span class="acv">${ICO.add}Correu com
 // tempo em cada zona de FC (5 zonas pela FC máxima, como no Garmin)
 function zonasFC(hs,T,mx0){
   const run=(D.athlete&&D.athlete.run)||{},obs=Math.max(0,...D.acts.filter(isRun).map(r=>r.hrmax||0)),mx=mx0||run.max_hr||CFG.fcmax||obs||190;
-  const Z=[[0.9,'Máximo','#e0442f'],[0.8,'Limite','#ff8a3d'],[0.7,'Aeróbico','#5fd18a'],[0.6,'Fácil','#4a9eff'],[0.5,'Aquecimento','#8a929e']],tz=[0,0,0,0,0];let tot=0;
-  for(let i=0;i<hs.length;i++){const h=hs[i],dt=i?(T[i]-T[i-1]):(T[0]||0);if(!h||!(dt>0)||dt>120)continue;tot+=dt;const k=Z.findIndex(z=>h>=mx*z[0]);if(k>=0)tz[k]+=dt}
+  const L=mx0?zonasLimPct(mx0):zonasLim(),custom=!mx0&&Array.isArray(CFG.zfc),
+  Z=[['Máximo','#e0442f'],['Limite','#ff8a3d'],['Aeróbico','#5fd18a'],['Fácil','#4a9eff'],['Aquecimento','#8a929e']],tz=[0,0,0,0,0];let tot=0;
+  for(let i=0;i<hs.length;i++){const h=hs[i],dt=i?(T[i]-T[i-1]):(T[0]||0);if(!h||!(dt>0)||dt>120)continue;tot+=dt;if(h>=L[0])tz[4-zonaDe(h,L)]+=dt}
   if(tot<60)return '';
-  return `<div class="sec">Tempo em zonas de FC</div><div class="zfc">${Z.map((z,k)=>{const lo=Math.round(mx*z[0]),hi=k?Math.round(mx*Z[k-1][0])-1:null,p=tz[k]/tot;
-    return `<div class="zr"><div class="zt"><b>Zona ${5-k}</b><span>${hi?lo+' – '+hi:'> '+lo} bpm · ${z[1]}</span></div><div class="zb"><i style="width:${(p*100).toFixed(1)}%;background:${z[2]}"></i></div><div class="zv"><b>${fmtT(Math.round(tz[k]))}</b><span>${Math.round(p*100)}%</span></div></div>`}).join('')}</div><p class="meta" style="margin-top:4px">Zonas pela FC máxima de ${mx} bpm.</p>`;
+  return `<div class="sec">Tempo em zonas de FC</div><div class="zfc">${Z.map((z,k)=>{const kk=4-k,p=tz[k]/tot;
+    return `<div class="zr"><div class="zt"><b>Zona ${kk+1}</b><span>${zonaFaixa(kk,L)} bpm · ${z[0]}</span></div><div class="zb"><i style="width:${(p*100).toFixed(1)}%;background:${z[1]}"></i></div><div class="zv"><b>${fmtT(Math.round(tz[k]))}</b><span>${Math.round(p*100)}%</span></div></div>`}).join('')}</div><p class="meta" style="margin-top:4px">${custom?'Zonas iguais às do seu relógio.':`Zonas pela FC máxima de ${mx} bpm.`}${mx0?'':` <a onclick="openZonasFC()" style="color:var(--blue);cursor:pointer">${custom?'Ajustar':'Igualar às do relógio'}</a>`}</p>`;
 }
 // parciais por km em barras: quanto mais rápido, maior a barra
 function parciaisHtml(S){
@@ -3550,6 +3568,14 @@ function liveMap(el,tr){
     }catch(e){solta();fim()}
   },el);
 }
+window.openZonasFC=()=>{const L=zonasLim(),rot=['Zona 1 · Aquecimento · começa em','Zona 2 · Fácil · começa em','Zona 3 · Aeróbico · começa em','Zona 4 · Limite · começa em','Zona 5 · Máximo · começa em'];
+  openSheet(`<div class="hd"><b>Zonas de FC do relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  <p class="meta" style="margin:0 0 12px">No relógio ou no Garmin Connect, abra uma corrida → Gráficos → Tempo em zonas de FC e copie o número de onde cada zona começa. Assim o StepOn mostra as mesmas zonas que o seu relógio.</p>
+  <div class="card">${rot.map((r,i)=>`<div class="mrow"><div class="mt"><b>${r}</b></div><input id="zf${i}" type="number" inputmode="numeric" min="40" max="240" value="${L[i]}" style="width:84px;text-align:right"></div>`).join('')}</div>
+  <button class="b pri full" style="margin-top:12px" onclick="salvaZonasFC()">Salvar zonas</button>
+  <button class="b full" style="margin-top:8px" onclick="salvaZonasFC(1)">Voltar ao automático (pela FC máxima)</button>`,1)};
+window.salvaZonasFC=auto=>{let z=null;if(!auto){z=[0,1,2,3,4].map(i=>Math.round(+$('#zf'+i).value));if(z.some((n,i)=>!(n>=40&&n<=240)||(i&&n<=z[i-1])))return toast('Os números precisam ir crescendo, de Zona 1 até Zona 5');}
+  CFG.zfc=z;const c=LS.get('cfg',{});if(z)c.zfc=z;else delete c.zfc;LS.set('cfg',c);closeSheet();toast(z?'Zonas iguais às do relógio':'Zonas automáticas');render()};
 window.openAct=async id=>{
   const a=D.acts.find(x=>x.id===id);if(!a)return;
   if(a.dist&&!AX[id]&&!isMan(a)&&!isMk(a)){openSheet('<p class="empty">Carregando parciais…</p>');try{await loadAX(id);LS.set('ax5',AX)}catch(e){}}
@@ -4306,7 +4332,7 @@ function terrData(){
     for(const z of L){const la=z.p.map(q=>q[0]),lo=z.p.map(q=>q[1]);Z.push({u,d:z.d,h:z.h||null,r:Number.isFinite(z.r)?z.r:null,p:z.p,ts:Date.parse(z.d+'T'+(z.h||'12:00')+':00'),b:[Math.min(...la),Math.max(...la),Math.min(...lo),Math.max(...lo)]})}}
   Z.sort((a,b)=>a.ts-b.ts);
   // mesmo conjunto de áreas, de pessoas e de pontos que da última vez: devolve o resultado pronto (o cálculo era refeito a cada render e travava)
-  {const sg=MODO()+'|'+minhaCor()+'|'+P.map(u=>u.id+':'+(u.runs||[]).length+':'+Math.round((u.runs||[]).reduce((t,r)=>t+(r.dist||0),0))+':'+(u.me?'':corDe(u.id,((PUBL.find(x=>x.id===u.id)||{}).cor)))).join(',')+'|'+Z.map(z=>z.u.id+z.d+(z.h||'')+z.p.length+z.p[0]+z.p[z.p.length-1]+(z.r||'')).join(';');
+  {const sg=MODO()+'|g2|'+minhaCor()+'|'+P.map(u=>u.id+':'+(u.runs||[]).length+':'+Math.round((u.runs||[]).reduce((t,r)=>t+(r.dist||0),0))+':'+(u.me?'':corDe(u.id,((PUBL.find(x=>x.id===u.id)||{}).cor)))).join(',')+'|'+Z.map(z=>z.u.id+z.d+(z.h||'')+z.p.length+z.p[0]+z.p[z.p.length-1]+(z.r||'')).join(';');
     if(sg===_tdSig&&TD)return TD;
     try{const pc0=JSON.parse(localStorage.getItem('tdc')||'null');
       if(pc0&&pc0.sg===sg){const T0=pc0.it.map(o=>{const u=P.find(x=>x.id===o.id);return u?{u,geom:o.geom,km2:o.km2,n:o.n,last:o.last,rit:o.rit,cor:o.cor}:null}).filter(Boolean);
@@ -4317,6 +4343,10 @@ function terrData(){
     if(Z[i].h&&Z[k].h&&Z[i].u.id!==Z[k].u.id&&cruza(Z[i].b,Z[k].b))pai[raiz(k)]=raiz(i);
   const grupos={};Z.forEach((z,i)=>{(grupos[raiz(i)]=grupos[raiz(i)]||[]).push(z)});
   const G={},pc=window.polygonClipping,n={},last={},anel=z=>{const r=z.p.map(q=>[Math.round(q[1]*1e5)/1e5,Math.round(q[0]*1e5)/1e5]);r.push(r[0]);return [[r]]}; // pontos na grade de ~1 m: vértices quase iguais viram iguais e não nascem lascas
+  // corrida em grupo: GPS de cada relógio difere uns metros, e o contorno de quem ficou "em segundo" sobrava como uma borda fina e como pedaços soltos no mesmo lugar (dois donos para a mesma área).
+  // Agora: o que sobra de quem ficou atrás só vale se for um pedaço de verdade (não uma tira fina) e se não for o mesmo circuito (se menos de 35% do contorno dele é diferente, é o mesmo percurso e a área fica toda com quem tem mais pontos na temporada).
+  const fino=poly=>{const r=poly[0],A=ringKm2(r)*1e6,kx=111320*Math.cos(r[0][1]*Math.PI/180);let per=0;for(let i=0;i<r.length-1;i++)per+=Math.hypot((r[i+1][0]-r[i][0])*kx,(r[i+1][1]-r[i][1])*111320);return per>0&&2*A/per<14};
+  const limpaGrupo=(R,Pm)=>{if(!R||!R.length)return [];const K=R.filter(poly=>!fino(poly));if(!K.length)return [];const a0=geoKm2(Pm);return a0>0&&geoKm2(K)<a0*0.35?[]:K};
   const tiny=g=>g.filter(poly=>ringKm2(poly[0])>=0.0003); // some lascas com menos de 300 m²
   const dif=(a,b)=>a&&a.length&&b&&b.length?(r=>r?tiny(r):a)(pcSeguro('difference',a,b)):(a||[]),uni=(a,b)=>a&&a.length?(b&&b.length?(r=>r?tiny(r):[...a,...b])(pcSeguro('union',a,b)):a):(b||[]);
   // GERAL: cada pedaço de área guarda o ritmo de quem o conquistou; outra pessoa só toma aquele pedaço correndo mais rápido.
@@ -4338,7 +4368,7 @@ function terrData(){
         const pts={};ids.forEach(id=>pts[id]=pontosMes(g.find(z=>z.u.id===id).u,g[0].d+'T'+(g[0].h||'23:59')));
         let coberto=[];
         for(const id of [...ids].sort((a,b)=>pts[b]-pts[a])){const zs=g.filter(z=>z.u.id===id);let Pm=[];for(const z of zs)Pm=uni(Pm,anel(z));
-          const rs=zs.map(z=>z.r).filter(x=>x!=null);aplica(id,dif(Pm,coberto),rs.length?Math.min(...rs):null,ids);coberto=uni(coberto,Pm);n[id]=(n[id]||0)+zs.length;last[id]=g[0].d}
+          const rs=zs.map(z=>z.r).filter(x=>x!=null);aplica(id,limpaGrupo(dif(Pm,coberto),Pm),rs.length?Math.min(...rs):null,ids);coberto=uni(coberto,Pm);n[id]=(n[id]||0)+zs.length;last[id]=g[0].d}
       }catch(e){ // qualquer erro: a área não pode sumir. Entra como está, sem o recorte
         window.__pcFalhas=(window.__pcFalhas||0)+1;for(const z of g){const A=anel(z);(Q[z.u.id]=Q[z.u.id]||[]).push({g:A,r:z.r,b:bbG(A)});n[z.u.id]=(n[z.u.id]||0)+1;last[z.u.id]=z.d}}
     }
@@ -4353,7 +4383,7 @@ function terrData(){
       const ordem=[...ids].sort((a,b)=>pts[b]-pts[a]);let protegido=[];for(const id of ids)protegido=uni(protegido,G[id]);
       let coberto=[];
       for(const id of ordem){let Pm=[];for(const z of g.filter(z=>z.u.id===id))Pm=uni(Pm,anel(z));
-        const R=dif(dif(Pm,coberto),protegido);coberto=uni(coberto,Pm);n[id]=(n[id]||0)+g.filter(z=>z.u.id===id).length;last[id]=g[0].d;
+        const R=limpaGrupo(dif(dif(Pm,coberto),protegido),Pm);coberto=uni(coberto,Pm);n[id]=(n[id]||0)+g.filter(z=>z.u.id===id).length;last[id]=g[0].d;
         if(!R.length)continue;for(const k in G)if(!ids.includes(k))G[k]=dif(G[k],R);G[id]=uni(G[id],R)}
     }catch(e){for(const z of g){(G[z.u.id]=G[z.u.id]||[]).push(anel(z)[0])}}
   }
@@ -5628,7 +5658,7 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
    Tudo é calculado no aparelho, comparando o que o app vê agora com o que já viu antes (NT.base).
    Curtidas e comentários vêm do servidor; território, recordes, conquistas e disposição vêm dos próprios dados. */
 (()=>{try{const m=location.search.match(/[?&]seg=(i\d{3,12})/i);if(m){const id=m[1].toLowerCase();history.replaceState(null,'',location.pathname);setTimeout(()=>{if(temConta()&&id!==CFG.athlete)openPerfilAmigo(id)},3500)}}catch(e){}})();
-const BUILD='2026-12-03f'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-03g'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
