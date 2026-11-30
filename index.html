@@ -705,6 +705,17 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .civb>div>i>b{font-style:normal;position:absolute;left:-10px;right:-10px;top:-20px;font-size:13px;color:var(--hi);text-align:center;font-weight:700}
 .civb>div>span{grid-row:2;align-self:end;text-align:center;font-size:12px;color:var(--txt);font-weight:600;line-height:1.15}.civb>div>span small{display:block;font-size:10.5px;color:var(--dim);font-weight:500}
 .civleg{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--dim)}.civleg span{display:flex;align-items:center;gap:6px}.civleg i{width:12px;height:12px;border-radius:4px;background:linear-gradient(180deg,#6aaeff,#3b78d8)}.civleg i.t{background:linear-gradient(180deg,#ffe08a,#e0a920)}.civleg i.d{height:0;width:16px;border-radius:0;background:none;border-top:2px dashed var(--dim)}
+/* v3: selo de variação (estilo Strava), card do ciclo, espaçamentos */
+.dkd{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12.5px;font-weight:600;padding:4px 9px 4px 7px;border-radius:6px;white-space:nowrap;letter-spacing:0}
+.dkd svg{width:10px;height:10px;fill:currentColor;flex:none}
+.dkd.ok{color:#dff5cf;background:#2f4d1d}.dkd.ok svg{color:#8be04a}.dkd.mn{color:#ffe0da;background:#552421}.dkd.mn svg{color:#ff7a66}
+:root[data-theme="light"] .dkd.ok{color:#1f4a0e;background:#dcf2cc}:root[data-theme="light"] .dkd.ok svg{color:#3f9a15}:root[data-theme="light"] .dkd.mn{color:#6b1d12;background:#fadcd6}
+.cicloc{position:relative;overflow:hidden;padding:56px 16px 14px;background:radial-gradient(110% 80% at 100% 0%,rgba(95,209,138,.16),transparent 60%),radial-gradient(90% 70% at 0% 100%,rgba(74,158,255,.14),transparent 65%),var(--panel)}
+.cict{position:absolute;left:0;top:14px;background:#5fd18a;color:#06240f;font-weight:800;font-size:12px;letter-spacing:.16em;padding:6px 15px 6px 13px;border-radius:0 99px 99px 0;box-shadow:0 4px 14px rgba(95,209,138,.25)}
+.cich{display:flex;align-items:center;gap:14px}.cicx b{display:block;font-size:20px;color:var(--hi);letter-spacing:-.01em}.cicx span{display:block;font-size:12.5px;color:var(--dim);margin-top:3px}
+.ciclg{margin:14px 0 14px}
+.cirow{padding:11px 2px}.cirow .cit b{font-size:15px}
+.civol{margin-top:30px}.civg{top:10px}
 @keyframes paginaEntra{from{transform:translateX(26px);opacity:.3}to{transform:none;opacity:1}}
 @media (min-width:760px){#sheet.cheio .box{padding-left:calc(50% - 380px);padding-right:calc(50% - 380px)}}
 #sheet.cheio .hd{margin-bottom:20px}
@@ -1907,7 +1918,8 @@ const dkF1=x=>(Math.round(x*10)/10).toFixed(1).replace('.',',');
 const dkHm=s=>{const m=Math.round((s||0)/60);return m>=60?Math.floor(m/60)+' h '+(m%60?(m%60)+' min':''):m+' min'};
 const dkDM=ds=>{const d=parseD(ds);return d.getDate()+' de '+MES3[d.getMonth()]+'.'};
 // variação: a seta mostra para onde o número foi; a cor mostra se isso é bom (verde) ou ruim (vermelho)
-const dkPill=(dif,txt,bomSeSobe=true)=>{if(dif==null||!isFinite(dif)||Math.abs(dif)<1e-6)return '';const bom=bomSeSobe?dif>0:dif<0;return `<em class="dkd ${bom?'ok':'mn'}">${dif>0?'▲':'▼'} ${txt}</em>`};
+const dkPill=(dif,txt,bomSeSobe=true)=>{if(dif==null||!isFinite(dif)||Math.abs(dif)<1e-6)return '';const bom=bomSeSobe?dif>0:dif<0;return `<em class="dkd ${bom?'ok':'mn'}"><svg viewBox="0 0 10 10"><path d="${dif>0?'M5 1.2L9.4 8.6H.6z':'M5 8.8L.6 1.4h8.8z'}"/></svg>${txt}</em>`};
+const mmss=v=>{v=Math.round(Math.abs(v));return Math.floor(v/60)+':'+String(v%60).padStart(2,'0')};
 // semanas de segunda a domingo, terminando na semana atual
 function dkSemanas(n){const m0=monday(TODAY()),W=[...Array(n)].map((_,i)=>({ini:addD(m0,-7*(n-1-i)),dist:0,mov:0,elev:0,n:0,load:0,dias:new Set()}));
   const t0=W[0].ini.getTime();
@@ -3945,11 +3957,11 @@ window.obCancel=()=>{OB={i:0,a:null};go(VIEW==='ini'?'ini':VIEW)};
 // o ciclo acabou quando o último treino do plano já passou e não há nenhum treino pela frente
 function cicloFim(){
   try{
-    const B=baseTemplate();if(B.length<3)return null;
+    const B=plan().filter(p=>!p.off);if(B.length<3)return null; // plano efetivo: com treinos movidos e editados, o mesmo que o calendário mostra
     const hoje=ymd(TODAY()),ult=B.reduce((m,p)=>p.date>m?p.date:m,'');
     if(ult>=hoje||plan().some(p=>p.date>=hoje))return null;
     const k=LS.get('ciclo',{});if(k.fim===ult&&k.ate&&k.ate>=hoje)return null;
-    const ini=PF?PF.inicio:B[0].date,Pc=B.filter(p=>p.date>=ini&&p.date<=ult);if(Pc.length<3)return null;
+    const ini=PF?PF.inicio:(baseTemplate()[0]||B[0]).date,Pc=B.filter(p=>p.date>=ini&&p.date<=ult);if(Pc.length<3)return null;
     const feitos=Pc.filter(p=>{const s=status(p);return s==='cumprido'||s==='parcial'}).length;
     const R=D.acts.filter(a=>isRun(a)&&!isMk(a)&&a.date.slice(0,10)>=ini&&a.date.slice(0,10)<=ult),kmT=R.reduce((s,a)=>s+(a.dist||0),0)/1000;
     const dias=Math.round((parseD(ult)-parseD(ini))/864e5)+1,sem=Math.max(1,Math.round(dias/7));
@@ -3962,7 +3974,7 @@ function cicloFim(){
 }
 // números do ciclo que acabou: plano, volume por semana, evolução, destaques e conquistas
 function cicloStats(c){
-  const ini=c.ini,fim=c.fim,B=baseTemplate().filter(p=>p.date>=ini&&p.date<=fim).sort((a,b)=>a.date<b.date?-1:1),st=B.map(p=>({p,s:status(p)}));
+  const ini=c.ini,fim=c.fim,B=plan().filter(p=>!p.off&&p.date>=ini&&p.date<=fim).sort((a,b)=>a.date<b.date?-1:1),st=B.map(p=>({p,s:status(p)}));
   const cump=st.filter(x=>x.s==='cumprido').length,parc=st.filter(x=>x.s==='parcial').length,perd=st.length-cump-parc,conc=cump+parc;
   const R=D.acts.filter(a=>isRun(a)&&!isMk(a)&&a.date.slice(0,10)>=ini&&a.date.slice(0,10)<=fim).sort((a,b)=>a.date<b.date?-1:1);
   const m0=parseD(ini),nW=Math.max(1,Math.round(((parseD(fim)-m0)/864e5+1)/7)),W=[]; // semanas do ciclo: blocos de 7 dias a partir do primeiro treino
@@ -3989,8 +4001,8 @@ const CI_IC={
   forma:'<path class="f" d="M12 20.500s-7.500-4.600-7.500-10.300A4.300 4.300 0 0112 7.500a4.300 4.300 0 017.500 2.700c0 5.700-7.500 10.300-7.500 10.300z"/><path d="M12 20.500s-7.500-4.600-7.500-10.300A4.300 4.300 0 0112 7.500a4.300 4.300 0 017.500 2.700c0 5.700-7.500 10.300-7.500 10.300z"/><path d="M7 12.800h2.600l1.500-2.800 2.200 4.600 1.400-1.800H17.500"/>',
   longa:'<path class="f" d="M9.200 21l2-18h1.600l2 18z"/><path d="M9.200 21l2-18h1.600l2 18"/><path d="M12 6.500v2M12 11.500v2M12 16.500v2"/>',
   esforco:'<path class="f" d="M12 3c.9 3.600 5.200 5.600 5.200 10.200a5.200 5.200 0 01-10.400 0c0-2.100 1-3.600 2.400-4.700.1 1.500.9 2.400 1.800 2.700C10.600 8 11 5.500 12 3z"/><path d="M12 3c.9 3.600 5.200 5.600 5.200 10.200a5.200 5.200 0 01-10.400 0c0-2.100 1-3.600 2.400-4.700.1 1.500.9 2.400 1.800 2.700C10.600 8 11 5.500 12 3z"/>',
-  destaque:'<path class="f" d="M12 3.200l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.500l-5.200 2.800 1-5.800L3.500 9.400l5.900-.8z"/><path d="M12 3.200l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.500l-5.200 2.800 1-5.800L3.500 9.400l5.900-.8z"/>',
-  conq:'<path class="f" d="M7.500 4h9v5.500a4.500 4.500 0 01-9 0z"/><path d="M7.500 4h9v5.500a4.500 4.500 0 01-9 0z"/><path d="M7.500 6H4.800a2.200 2.200 0 002.700 3.200M16.500 6h2.700a2.200 2.200 0 01-2.700 3.200M12 14v3.500M8.800 20.500h6.400M10 17.500h4v3h-4z"/>',
+  destaque:'<path class="f" d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M10 4l1.900 5.100L17 11l-5.100 1.900L10 18l-1.900-5.100L3 11l5.100-1.900z"/><path d="M18.500 3.500v4M16.500 5.500h4M18.500 15.500v3.500M16.800 17.200h3.400"/>',
+  conq:'<circle class="f" cx="12" cy="14.500" r="5.800"/><circle cx="12" cy="14.500" r="5.800"/><path d="M8.600 3.200L11 8.800M15.400 3.200L13 8.800"/><path d="M12 11.800l.9 1.800 2 .3-1.450 1.400.35 2-1.800-.95-1.800.95.35-2L9.100 13.900l2-.3z"/>',
   rec:'<circle class="f" cx="12" cy="14.500" r="5.800"/><circle cx="12" cy="14.500" r="5.800"/><path d="M8.600 3.200L11 8.800M15.400 3.200L13 8.800"/><path d="M12 11.800l.9 1.800 2 .3-1.450 1.400.35 2-1.800-.95-1.800.95.35-2L9.100 13.900l2-.3z"/>',
   des:'<path class="f" d="M5.500 4.500h12.200l-1.800 4 1.800 4H5.500z"/><path d="M5.500 21V4.500M5.500 4.500h12.200l-1.800 4 1.800 4H5.500"/>',
   area:'<path class="f" d="M12 21.200s-6.300-5.300-6.300-10.700a6.300 6.300 0 0112.600 0c0 5.400-6.300 10.700-6.300 10.700z"/><path d="M12 21.200s-6.300-5.300-6.300-10.700a6.300 6.300 0 0112.600 0c0 5.400-6.300 10.700-6.300 10.700z"/><circle cx="12" cy="10.500" r="2.300"/>',
@@ -4000,7 +4012,7 @@ const CI_IC={
 };
 const CI_COR={plano:'#4a9eff',volume:'#4a9eff',ritmo:'#34c759',forma:'#ff7a2f',longa:'#25cbb8',esforco:'#ff5a6e',destaque:'#f0c24b',conq:'#f0c24b',rec:'#f0c24b',des:'#ff9d2e',area:'#4a9eff',escudo:'#b06cff',semana:'#4a9eff',veloz:'#34c759'};
 const ciIc=(k,g)=>`<span class="dki${g?' g':''}" style="--c:${CI_COR[k]}"><svg viewBox="0 0 24 24">${CI_IC[k]}</svg></span>`;
-const ciRow=(k,tit,sub,val,on)=>`<div class="cirow"${on?` onclick="${on}"`:''}>${ciIc(k,1)}<div class="cit"><b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div><em>${val}</em>${on?'<svg class="cichev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>':''}</div>`;
+const ciRow=(k,tit,sub,val,on)=>`<div class="cirow"${on?` onclick="${on}"`:''}><div class="cit"><b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div><em>${val}</em>${on?'<svg class="cichev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>':''}</div>`;
 const ciCard=(k,tit,per,corpo,cls)=>`<div class="card dk ci ${cls||''}"><div class="dkh">${ciIc(k)}<b>${tit}</b>${per?`<span class="dkp">${per}</span>`:''}</div>${corpo}</div>`;
 function ciHero(c,x,nm,ciclo){
   const pct=Math.round(x.pct*100),tit=pct>=100?'Ciclo perfeito':pct>=90?'Ciclo de campeão':pct>=75?'Ciclo sólido':'Ciclo superado',R=52,C=2*Math.PI*R;
@@ -4020,8 +4032,8 @@ function ciRel(c,x){
   const bars=`<div class="civol"><div class="civg"><i style="bottom:0"></i><i style="bottom:33%"></i><i style="bottom:66%"></i>${x.kmSemAnt?`<u style="bottom:${pos(x.kmSemAnt)}%"></u>`:''}</div>
     <div class="civb">${x.W.map((w,i)=>{const d=parseD(w.a);return `<div class="${w===x.melS?'top':''}"><i style="height:${pos(w.km)}%"><b>${Math.round(w.km)}</b></i><span>S${i+1}<small>${d.getDate()} ${mes[d.getMonth()]}</small></span></div>`}).join('')}</div></div>
     <div class="civleg"><span><i></i>Km na semana</span><span><i class="t"></i>Melhor semana</span>${x.kmSemAnt?'<span><i class="d"></i>Média antes: '+Math.round(x.kmSemAnt)+' km por semana</span>':''}</div>`;
-  const vol=ciCard('volume','Volume do ciclo',x.nCorr+' corridas · '+dkHm(x.mov),dkCorpo('Distância total',dkF1(x.kmT)+'<small style="font-size:16px;color:var(--dim);font-weight:600"> km</small>',dKm!=null?dkPill(dKm,(dKm>2?(1+dKm).toFixed(1).replace('.',',')+'× por semana':Math.abs(Math.round(dKm*100))+'% por semana')):'',x.kmSemAnt?'Antes: '+dkF1(x.kmSemAnt)+' km por semana · agora '+dkF1(x.kmSemAtu):dkF1(x.kmSemAtu)+' km por semana')+bars);
-  const rit=x.ritAtu?ciCard('ritmo','Ritmo médio','',dkCorpo('',fmtP(x.ritAtu),dRit!=null?dkPill(dRit,Math.abs(Math.round(dRit))+' s',false):'',x.ritAnt?'Antes: '+fmtP(x.ritAnt):'',dkSpark(x.R.map(r=>r.dist>500?r.mov/r.dist*1000:null),{inv:true,cor:'#34c759'})),'cimini'):'';
+  const vol=ciCard('volume','Volume do ciclo',x.nCorr+' corridas · '+dkHm(x.mov),dkCorpo('Distância total',dkF1(x.kmT)+'<small style="font-size:16px;color:var(--dim);font-weight:600"> km</small>',x.kmSemAnt?dkPill(x.kmSemAtu-x.kmSemAnt,dkF1(Math.abs(x.kmSemAtu-x.kmSemAnt))+' km/sem'):'',x.kmSemAnt?'Antes: '+dkF1(x.kmSemAnt)+' km por semana · agora '+dkF1(x.kmSemAtu):dkF1(x.kmSemAtu)+' km por semana')+bars);
+  const rit=x.ritAtu?ciCard('ritmo','Ritmo médio','',dkCorpo('',fmtP(x.ritAtu),dRit!=null?dkPill(dRit,mmss(dRit),false):'',x.ritAnt?'Antes: '+fmtP(x.ritAnt):'',dkSpark(x.R.map(r=>r.dist>500?r.mov/r.dist*1000:null),{inv:true,cor:'#34c759'})),'cimini'):'';
   const form=x.c1!=null?ciCard('forma','Forma','',dkCorpo('',Math.round(x.c1),dCtl!=null?dkPill(dCtl,Math.abs(dCtl).toFixed(0)):'',x.c0!=null?'No início: '+Math.round(x.c0):'',dkSpark(x.serie,{cor:'#ff7a2f',zero:true})),'cimini'):'';
   const lon=x.maior?ciCard('longa','Maior corrida','',dkCorpo('',dkF1(x.maior.dist/1000)+' km',dLong!=null&&x.longAnt?dkPill(dLong,dkF1(Math.abs(dLong))+' km'):'',fmtD(x.maior.date.slice(0,10))),'cimini'):'';
   const esf=x.rp?ciCard('esforco','Esforço','',dkCorpo('',x.rp.toFixed(1).replace('.',','),'','percebido, de 0 a 10'),'cimini'):'';
@@ -4035,19 +4047,18 @@ function ciRel(c,x){
   if(x.rec.length>3)L.push(['rec','Recordes pessoais',String(x.rec.length)]);else x.rec.forEach(r=>L.push(['rec','Recorde pessoal',r.nm+' · '+fmtT(r.t)]));
   const dU=[...new Set(x.des)];if(dU.length>3)L.push(['des','Desafios concluídos',String(dU.length)]);else dU.forEach(n=>L.push(['des','Desafio concluído',n]));
   if(x.areas)L.push(['area',x.areas===1?'Corrida que dominou área':'Corridas que dominaram área',String(x.areas)]);
-  const cq=(L.length||x.bg.length)?ciCard('conq','Conquistas do ciclo',(L.length+x.bg.length)+'',`${L.length?`<div class="cqlist">${L.map(([k,t,v])=>ciRow(k,t,'',esc(v))).join('')}</div>`:''}${x.bg.length?`<div class="cqbd"><div class="cisub">${ciIc('escudo')}<b>Conquistas desbloqueadas</b></div><div class="grid g3 cqg">${x.bg.slice(0,6).map(badgeHtml).join('')}</div></div>`:''}`):'';
+  const cq=(L.length||x.bg.length)?ciCard('conq','Conquistas do ciclo',(L.length+x.bg.length)+'',`${L.length?`<div class="cqlist">${L.map(([k,t,v])=>ciRow(k,t,'',esc(v))).join('')}</div>`:''}${x.bg.length?`<div class="cqbd"><div class="cisub"><b>Conquistas desbloqueadas</b></div><div class="grid g3 cqg">${x.bg.slice(0,6).map(badgeHtml).join('')}</div></div>`:''}`):'';
   return plano+vol+grade+dst+cq}
 function cicloCard(){const c=cicloFim();if(!c)return '';const nm=((D.athlete||{}).name||'').split(' ')[0],pct=Math.round(c.pct*100),R=26,C=2*Math.PI*R;
-  return `<div class="card cicloc"><div class="cicf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ciclh"><div class="cicr"><svg viewBox="0 0 64 64"><defs><linearGradient id="cigc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--track)" stroke-width="6"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="url(#cigc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*c.pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${pct}%</b></div><div><b>Ciclo concluído${nm?', '+esc(nm):''}!</b><span>${esc(fmtD(c.ini))} a ${esc(fmtD(c.fim))} · constância</span></div></div>
+  return `<div class="card cicloc"><span class="cict">CICLO CONCLUÍDO</span><div class="cich"><div class="cicr"><svg viewBox="0 0 64 64"><defs><linearGradient id="cigc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><circle cx="32" cy="32" r="${R}" fill="none" stroke="var(--track)" stroke-width="6"/><circle cx="32" cy="32" r="${R}" fill="none" stroke="url(#cigc)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*c.pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${pct}%</b></div><div class="cicx"><b>Parabéns${nm?', '+esc(nm):''}!</b><span>Constância de ${pct}% · ${esc(fmtD(c.ini))} a ${esc(fmtD(c.fim))}</span></div></div>
   <div class="ciclg"><div><span>Treinos</span><b>${c.feitos}<small>/${c.total}</small></b></div><div><span>Distância</span><b>${kmTxt(c.km)}<small> km</small></b></div><div><span>Maior corrida</span><b>${kmTxt(Math.round(c.maior*10)/10)}<small> km</small></b></div></div>
-  <p class="ciclt">${c.pct>=.9?'Você cumpriu praticamente tudo. Veja o seu balanço e monte o próximo desafio.':c.pct>=.7?'Um ciclo sólido. Veja como foi e monte o próximo.':'Teve semanas difíceis, e tudo bem. O próximo plano parte do que você realmente fez.'}</p>
-  <button class="b pri full" onclick="openCiclo()">Ver meu balanço e montar o próximo</button><button class="ciclx" onclick="cicloDepois()">Agora não</button></div>`}
+  <button class="b pri full" onclick="openCiclo()">Ver balanço e montar o próximo</button><button class="ciclx" onclick="cicloDepois()">Agora não</button></div>`}
 window.cicloDepois=()=>{const c=cicloFim();if(c)LS.set('ciclo',{fim:c.fim,ate:ymd(addD(TODAY(),2))});render()};
 const CIC={i:0,a:null};
 const CIPASSOS=['res','sent','dor','obj','dias','vol','fim'];
 window.openCiclo=()=>{const c=cicloFim()||{};
   // dias de treino do ciclo que acabou (para sugerir os mesmos) e o dia do longão
-  const B=baseTemplate().filter(p=>p.date>=(c.ini||'')&&p.date<=(c.fim||'9')),ds=[...new Set(B.map(p=>parseD(p.date).getDay()))],lg=B.filter(p=>p.tipo==='longo').map(p=>parseD(p.date).getDay()).pop();
+  const B=plan().filter(p=>!p.off&&p.date>=(c.ini||'')&&p.date<=(c.fim||'9')),ds=[...new Set(B.map(p=>parseD(p.date).getDay()))],lg=B.filter(p=>p.tipo==='longo').map(p=>parseD(p.date).getDay()).pop();
   const dias=PF&&PF.dias?PF.dias.slice():ds.length>=2?ds:[2,4,0];
   CIC.i=0;CIC.a={sent:null,dor:[],meta:PF&&PF.meta?'same':null,obj:null,dias,longo:PF&&PF.longo!=null?PF.longo:lg!=null?lg:ORD.filter(d=>dias.includes(d)).pop(),vol:'manter',sem:4,c};
   ciRender()};
@@ -4986,7 +4997,8 @@ const dataEv=e=>{const d=parseD(e.data);return `${DOW[d.getDay()]} ${d.getDate()
 const EV_ARTE="url('data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M66 24 L27 35 L73 65 L14 79' fill='none' stroke='#fff' stroke-width='15' stroke-linejoin='round'/><circle cx='87' cy='18.5' r='8.5' fill='#4a9eff'/></svg>").replace(/'/g,'%27')+"') right 6px center/auto 62% no-repeat";
 const evMedPega=id=>!!(LS.get('evmed',{})[id])||medsGet().some(m=>m.id==='ev-'+id);
 // evento que ainda aparece na home: até 1 dia depois do fim, ou (se encerrado) até a pessoa pegar a medalha (máx. 14 dias)
-const evAtual=()=>EVENTOS.find(x=>Date.now()<Date.parse(x.fim)+864e5||(evEnc(x.id)&&evDentro(x.id)&&!evMedPega(x.id)&&Date.now()<Date.parse(x.fim)+14*864e5))||null;
+// o cartão do evento fica até o fim do dia seguinte à prova (o prazo para pegar a medalha); da terça-feira em diante ele some
+const evAtual=()=>EVENTOS.find(x=>ymd(TODAY())<=ymd(addD(parseD(x.data),1)))||null;
 // no dia da prova (e até pegar a medalha) quem está inscrito vê o cartão grande no lugar da próxima atividade
 const evCardHoje=e=>!!e&&evDentro(e.id)&&(evQuando(e).k!=='antes')&&!(evEnc(e.id)&&evMedPega(e.id))&&(ymd(TODAY())>=e.data);
 function eventoBloco(){
@@ -5893,7 +5905,7 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
    Tudo é calculado no aparelho, comparando o que o app vê agora com o que já viu antes (NT.base).
    Curtidas e comentários vêm do servidor; território, recordes, conquistas e disposição vêm dos próprios dados. */
 (()=>{try{const m=location.search.match(/[?&]seg=(i\d{3,12})/i);if(m){const id=m[1].toLowerCase();history.replaceState(null,'',location.pathname);setTimeout(()=>{if(temConta()&&id!==CFG.athlete)openPerfilAmigo(id)},3500)}}catch(e){}})();
-const BUILD='2026-12-03k'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-03l'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
