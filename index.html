@@ -967,6 +967,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .nvl.ok .nvn{background:color-mix(in srgb,var(--blue) 22%,transparent);border-color:transparent;color:var(--blue)}.nvl.cur .nvn{background:linear-gradient(145deg,#8fd0ff,#3b82f6);border-color:transparent;color:#fff;box-shadow:0 0 0 4px rgba(74,158,255,.22),0 4px 14px rgba(74,158,255,.45)}
 .nvt2{flex:1;min-width:0}.nvt2 b{display:block;font-size:14.5px;color:var(--hi);font-weight:600}.nvt2 span{display:block;font-size:12.5px;color:var(--dim);margin-top:1px}.nvl em{font-style:normal;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .nvl.lock .nvt2 b{color:var(--dim);font-weight:500}.nvl.cur .nvt2 b{color:var(--blue)}
+.cidots i.pl{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--blue) 70%,transparent)}.cileg i.pl{background:transparent;box-shadow:inset 0 0 0 2px var(--blue)}
 </style>
 </head>
 <body>
@@ -2315,7 +2316,7 @@ function painelDesk(avisos,ultimo,disp,vit,prox,rodape){
     <div class="dstat"><div><span>Corridas</span><b>${noAno.length}</b><small>em ${yr}</small></div><div><span>Km</span><b>${Math.round(kmAno/1000)}</b><small>em ${yr}</small></div><div><span>Semanas</span><b>${seq}</b><small>seguidas</small></div></div>
     <div class="dsem"><span>Esta semana</span><b>${km(semana).replace('.',',')} km</b></div>
     <button class="b full" style="margin-top:10px" onclick="go('perf')">Ver meu perfil</button></div>`;
-  const terr=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Seu território</b><span>›</span></div>${tm?linhaI(`<span class="li-ic" style="background:${tm.cor}33"><span class="li-dot" style="background:${tm.cor}"></span></span>`,fmtKm2(tm.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(tm.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo','')}</div>`;
+  const terr=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Meu território</b><span>›</span></div>${tm?linhaI(`<span class="li-ic" style="background:${tm.cor}33"><span class="li-dot" style="background:${tm.cor}"></span></span>`,fmtKm2(tm.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(tm.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo','')}</div>`;
   const L=D.acts.slice(0,4),DPA=desPorAtiv(runs);
   const feed=L.length?`<div class="sec">Atividades recentes<small><a onclick="PT='ativ';go('perf')" style="cursor:pointer;color:var(--blue)">Ver todas</a></small></div>`+L.map(x=>feedCard({id:x.id,dono:CFG.athlete,nome:a.name||'Atleta',pic:myPic(),date:x.date,titulo:x.name,src:devNome(x),cidade:a.city,dist:x.dist,mov:x.mov,hr:x.hr,run:isRun(x),map:(AX[x.id]||{}).map?'own':null,meu:1,mk:isMk(x),priv:PRIV[x.id],des:DPA[x.id],com:isMk(x)?[x.de]:null})).join(''):'';
   if(L.length)setTimeout(()=>{const K=L.map(x=>CFG.athlete+':'+x.id);socLoad(K);juntosLoad(K);fotosPede(CFG.athlete,render)},0);
@@ -2930,7 +2931,8 @@ function rPerf(){
     h+=progBox('me',semanas(D.acts.filter(isRun).map(x=>({date:x.date,dist:x.dist,mov:x.mov,elev:x.elev}))));
     h+=blocoMarcas(marcasTodas(),'openMarcas()');
     h+=glw('d')+blocoConq(badgeList(),'openBadges()');
-    {const me=(TD||[]).find(x=>x.u.me);h+=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Seu território</b><span>›</span></div>${me?linhaI(`<span class="li-ic" style="background:${me.cor}33"><span class="li-dot" style="background:${me.cor}"></span></span>`,fmtKm2(me.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(me.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo para dominar uma área','')}</div>`}
+    {const me=(TD||[]).find(x=>x.u.me);h+=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Meu território</b><span>›</span></div>${me?linhaI(`<span class="li-ic" style="background:${me.cor}33"><span class="li-dot" style="background:${me.cor}"></span></span>`,fmtKm2(me.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(me.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo para dominar uma área','')}</div>`}
+    h+=ciclosCard();
     if(!SIMPLES()){const tr=rMais(1);const k=tr.lastIndexOf('<div class="card blc"');h+=k>0?tr.slice(0,k)+glw('e')+tr.slice(k):tr}
   }else if(PT==='ativ'){
     SOCV=null;fotosPede(CFG.athlete,render);const L=D.acts.slice(0,FLIM),DPA=desPorAtiv(D.acts.filter(isRun));
@@ -4002,7 +4004,7 @@ function cicloFim(){
 // números do ciclo que acabou: plano, volume por semana, evolução, destaques e conquistas
 function cicloStats(c){
   const ini=c.ini,fim=c.fim,B=plan().filter(p=>!p.off&&p.date>=ini&&p.date<=fim).sort((a,b)=>a.date<b.date?-1:1),st=B.map(p=>({p,s:status(p)}));
-  const cump=st.filter(x=>x.s==='cumprido').length,parc=st.filter(x=>x.s==='parcial').length,perd=st.length-cump-parc,conc=cump+parc;
+  const cump=st.filter(x=>x.s==='cumprido').length,parc=st.filter(x=>x.s==='parcial').length,perd=st.filter(x=>x.s==='perdido').length,falta=st.length-cump-parc-perd,conc=cump+parc,hojeS=ymd(TODAY());
   const R=D.acts.filter(a=>isRun(a)&&!isMk(a)&&a.date.slice(0,10)>=ini&&a.date.slice(0,10)<=fim).sort((a,b)=>a.date<b.date?-1:1);
   const m0=parseD(ini),nW=Math.max(1,Math.round(((parseD(fim)-m0)/864e5+1)/7)),W=[]; // semanas do ciclo: blocos de 7 dias a partir do primeiro treino
   for(let i=0;i<nW;i++){const a=ymd(addD(m0,7*i)),b=ymd(addD(m0,7*i+6)),pi=st.filter(x=>x.p.date>=a&&x.p.date<=b),ri=R.filter(r=>r.date.slice(0,10)>=a&&r.date.slice(0,10)<=b);
@@ -4018,7 +4020,7 @@ function cicloStats(c){
   const des=[];try{const DP=desPorAtiv(D.acts.filter(isRun));R.forEach(r=>(DP[r.id]||[]).forEach(x=>des.push(x.n)))}catch(e){}
   const areas=R.filter(r=>{const t=(AX[r.id]||{}).tg;return t&&t.a>0}).length;
   let bg=[];try{bg=badgeList().filter(b=>b.on&&b.date&&String(b.date).slice(0,10)>=ini&&String(b.date).slice(0,10)<=fim)}catch(e){}
-  return {B,cump,parc,perd,conc,total:st.length,pct:st.length?conc/st.length:0,st,R,W,completas,comPlano,kmT,nCorr:R.length,mov,kmSemAtu,kmSemAnt,ritAtu,ritAnt,longAnt,maior,rap,melS,c0,c1,serie,rec,des,areas,bg,rp:c.rpe}
+  return {B,cump,parc,perd,falta,andamento:fim>=hojeS,conc,total:st.length,pct:fim>=hojeS?(st.length?conc/st.length:0):(st.length?conc/st.length:0),pctAte:(conc+perd)?conc/(conc+perd):0,st,R,W,completas,comPlano,kmT,nCorr:R.length,mov,kmSemAtu,kmSemAnt,ritAtu,ritAnt,longAnt,maior,rap,melS,c0,c1,serie,rec,des,areas,bg,rp:c.rpe}
 }
 // ícones do relatório de ciclo: traço de 1,8 px com um preenchimento suave por baixo (classe f)
 const CI_IC={
@@ -4064,14 +4066,14 @@ function ciHero(c,x,nm,ciclo){
 function ciRel(c,x){
   const dKm=x.kmSemAnt?x.kmSemAtu/x.kmSemAnt-1:null,dRit=x.ritAtu&&x.ritAnt?x.ritAtu-x.ritAnt:null,dCtl=x.c0!=null&&x.c1!=null?x.c1-x.c0:null,dLong=x.maior?(x.maior.dist/1000)-x.longAnt:null;
   // plano: programados, concluídos e perdidos, e uma bolinha por treino em cada semana
-  const dots=x.W.filter(w=>w.pl.length).map((w,i)=>`<div class="cidr"><span>S${i+1}</span><div>${w.pl.map(y=>`<i class="${y.s==='cumprido'?'ok':y.s==='parcial'?'pa':'no'}"></i>`).join('')}</div></div>`).join('');
-  const plano=ciCard('plano','Plano do ciclo',x.completas+' de '+x.comPlano+' semanas completas',`<div class="dkst" style="margin-top:12px"><div><span>Programados</span><b>${x.total}</b></div><div><span>Concluídos</span><b style="color:var(--blue)">${x.conc}</b></div><div><span>Perdidos</span><b style="color:${x.perd?'var(--red)':'var(--hi)'}">${x.perd}</b></div></div>
-    <div class="cidots">${dots}</div><div class="cileg"><span><i class="ok"></i>Concluído</span>${x.parc?'<span><i class="pa"></i>Parcial</span>':''}${x.perd?'<span><i class="no"></i>Perdido</span>':''}</div>`);
+  const dots=x.W.filter(w=>w.pl.length).map((w,i)=>`<div class="cidr"><span>S${i+1}</span><div>${w.pl.map(y=>`<i class="${y.s==='cumprido'?'ok':y.s==='parcial'?'pa':y.s==='perdido'?'no':'pl'}"></i>`).join('')}</div></div>`).join('');
+  const plano=ciCard('plano','Plano do ciclo',x.completas+' de '+x.comPlano+' semanas completas',`<div class="dkst" style="margin-top:12px"><div><span>Programados</span><b>${x.total}</b></div><div><span>Concluídos</span><b style="color:var(--blue)">${x.conc}</b></div><div><span>${x.andamento?'Faltam':'Perdidos'}</span><b style="color:${x.andamento?'var(--hi)':x.perd?'var(--red)':'var(--hi)'}">${x.andamento?x.falta:x.perd}</b></div></div>
+    <div class="cidots">${dots}</div><div class="cileg"><span><i class="ok"></i>Concluído</span>${x.parc?'<span><i class="pa"></i>Parcial</span>':''}${x.perd?'<span><i class="no"></i>Perdido</span>':''}${x.falta?'<span><i class="pl"></i>Planejado</span>':''}</div>`);
   const mxK=Math.max(...x.W.map(w=>w.km),x.kmSemAnt||0,1)*1.18,pos=v=>(v/mxK*100).toFixed(1),mes=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   const bars=`<div class="civol"><div class="civg"><i style="bottom:0"></i><i style="bottom:33%"></i><i style="bottom:66%"></i>${x.kmSemAnt?`<u style="bottom:${pos(x.kmSemAnt)}%"></u>`:''}</div>
-    <div class="civb">${x.W.map((w,i)=>{const d=parseD(w.a);return `<div class="${w===x.melS?'top':''}"><i style="height:${pos(w.km)}%"><b>${Math.round(w.km)}</b></i><span>S${i+1}<small>${d.getDate()} ${mes[d.getMonth()]}</small></span></div>`}).join('')}</div></div>
+    <div class="civb">${x.W.map((w,i)=>{const d=parseD(w.a);return `<div class="${w===x.melS?'top':''}"><i style="height:${pos(w.km)}%">${w.km>=.5?`<b>${Math.round(w.km)}</b>`:''}</i><span>S${i+1}<small>${d.getDate()} ${mes[d.getMonth()]}</small></span></div>`}).join('')}</div></div>
     <div class="civleg"><span><i></i>Km na semana</span><span><i class="t"></i>Melhor semana</span>${x.kmSemAnt?'<span><i class="d"></i>Média antes: '+Math.round(x.kmSemAnt)+' km por semana</span>':''}</div>`;
-  const vol=ciCard('volume','Volume do ciclo',x.nCorr+' corridas · '+dkHm(x.mov),dkCorpo('Distância total',dkF1(x.kmT)+'<small style="font-size:16px;color:var(--dim);font-weight:600"> km</small>',x.kmSemAnt?dkPill(x.kmSemAtu-x.kmSemAnt,dkF1(Math.abs(x.kmSemAtu-x.kmSemAnt))+' km/sem'):'',x.kmSemAnt?'Antes: '+dkF1(x.kmSemAnt)+' km por semana · agora '+dkF1(x.kmSemAtu):dkF1(x.kmSemAtu)+' km por semana')+bars);
+  const vol=ciCard('volume','Volume do ciclo',x.nCorr+' corridas · '+dkHm(x.mov),dkCorpo('Distância total',dkF1(x.kmT)+'<small style="font-size:16px;color:var(--dim);font-weight:600"> km</small>',x.kmSemAnt&&!x.andamento?dkPill(x.kmSemAtu-x.kmSemAnt,dkF1(Math.abs(x.kmSemAtu-x.kmSemAnt))+' km/sem'):'',x.andamento&&!x.nCorr?'Ainda sem corridas neste ciclo':x.kmSemAnt?'Antes: '+dkF1(x.kmSemAnt)+' km por semana · agora '+dkF1(x.kmSemAtu):dkF1(x.kmSemAtu)+' km por semana')+bars);
   const rit=x.ritAtu?ciCard('k_teste','Ritmo médio','',dkCorpo('',fmtP(x.ritAtu),dRit!=null?dkPill(dRit,mmss(dRit),false):'',x.ritAnt?'Antes: '+fmtP(x.ritAnt):'',dkSpark(x.R.map(r=>r.dist>500?r.mov/r.dist*1000:null),{inv:true,cor:'#34c759'})),'cimini'):'';
   const form=x.c1!=null?ciCard('forma','Forma','',dkCorpo('',Math.round(x.c1),dCtl!=null?dkPill(dCtl,Math.abs(dCtl).toFixed(0)):'',x.c0!=null?'No início: '+Math.round(x.c0):'',dkSpark(x.serie,{cor:'#ff7a2f',zero:true})),'cimini'):'';
   const lon=x.maior?ciCard('k_longo','Maior corrida','',dkCorpo('',dkF1(x.maior.dist/1000)+' km',dLong!=null&&x.longAnt?dkPill(dLong,dkF1(Math.abs(dLong))+' km'):'',fmtD(x.maior.date.slice(0,10))),'cimini'):'';
@@ -4093,6 +4095,35 @@ function cicloCard(){const c=cicloFim();if(!c)return '';const nm=((D.athlete||{}
   <div class="ciclg"><div><span>Treinos</span><b>${c.feitos}<small>/${c.total}</small></b></div><div><span>Distância</span><b>${kmTxt(c.km)}<small> km</small></b></div><div><span>Maior corrida</span><b>${kmTxt(Math.round(c.maior*10)/10)}<small> km</small></b></div></div>
   <button class="b pri full" onclick="openCiclo()">Ver balanço e montar o próximo</button><button class="ciclx" onclick="cicloDepois()">Agora não</button></div>`}
 window.cicloDepois=()=>{const c=cicloFim();if(c)LS.set('ciclo',{fim:c.fim,ate:ymd(addD(TODAY(),2))});render()};
+/* ================= ciclos: o relatório de cada ciclo fica guardado em Desempenho ================= */
+function ciclosLista(){
+  const hoje=ymd(TODAY()),P=plan().filter(p=>!p.off),sn=[];
+  try{
+    if(PF){if(PF.igorAnt){const ig=planIgor().map(p=>p.date).sort(),f=PF.prev&&PF.prev.length?PF.prev[0].inicio:PF.inicio;if(ig.length)sn.push({ini:ig[0],fim:ymd(addD(parseD(f),-1))})}
+      (PF.prev||[]).forEach(q=>sn.push({ini:q.inicio,fim:q.fim}));sn.push({ini:PF.inicio,fim:null})}
+    else if(isIgor()){const ig=planIgor().map(p=>p.date).sort();if(ig.length)sn.push({ini:ig[0],fim:ig[ig.length-1]})}
+  }catch(e){}
+  const L=[];
+  for(const q of sn){const it=P.filter(p=>p.date>=q.ini&&(q.fim?p.date<=q.fim:true));if(!it.length)continue;
+    const fim=it.reduce((m,p)=>p.date>m?p.date:m,''),Pc=it.filter(p=>p.date<=fim),st=Pc.map(p=>status(p)),conc=st.filter(x=>x==='cumprido'||x==='parcial').length;
+    L.push({ini:q.ini,fim,total:Pc.length,conc,pct:Pc.length?conc/Pc.length:0,atual:fim>=hoje})}
+  const nomes={};L.forEach(c=>{const m=MESES[+c.ini.slice(5,7)-1];nomes[m]=(nomes[m]||0)+1;c.nome=c.atual?'Ciclo atual':'Ciclo de '+m+(nomes[m]>1?' ('+nomes[m]+')':'')});
+  return L.reverse()}
+const ciclosRow=(c,i)=>`<div class="mrow" onclick="event.stopPropagation();openCicloRel(${i})">${ciI(c.atual?'forma':'c_completa',1)}<div class="mt"><b>${esc(c.nome)}</b><span>${esc(fmtD(c.ini))} a ${esc(fmtD(c.fim))} · ${c.atual?c.conc+' de '+c.total+' treinos':Math.round(c.pct*100)+'% de constância'}</span></div><svg class="cichev" viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:var(--dim);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round"><path d="M9 5l7 7-7 7"/></svg></div>`;
+function ciclosCard(){const L=ciclosLista();if(!L.length)return '';
+  return `<div class="card blc" onclick="openCiclos()"><div class="blh"><b>Ciclos</b><span>${L.length>2?L.length+' ciclos ›':'›'}</span></div>${L.slice(0,2).map((c,i)=>ciclosRow(c,i)).join('')}</div>`}
+window.openCiclos=()=>{const L=ciclosLista();
+  openSheet(`<div class="hd"><b>Ciclos</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="margin:0 0 12px;line-height:1.5">Cada ciclo é um período do seu plano de treinos. Quando ele termina, o relatório fica guardado aqui.</p><div class="card blc" style="cursor:default">${L.map((c,i)=>ciclosRow(c,i)).join('')||'<p class="empty">Nenhum ciclo ainda.</p>'}</div>`,1)};
+window.openCicloRel=i=>{const L=ciclosLista(),c=L[i];if(!c)return;const x=cicloStats(c),nm=((D.athlete||{}).name||'').split(' ')[0];
+  const hero=c.atual?ciHeroAtual(c,x):ciHero(c,x,nm);
+  openSheet(`<div class="hd"><b>${esc(c.nome)}</b><button class="b sm" onclick="closeSheet()">✕</button></div>${hero}${ciRel(c,x)}<div style="height:18px"></div>`,1);
+  const b=$('#sbox .shfx button');if(b){b.removeAttribute('onclick');b.onclick=e=>{e.preventDefault();openCiclos()}}};
+function ciHeroAtual(c,x){
+  const R=52,C=2*Math.PI*R,hoje=ymd(TODAY()),comecou=c.ini<=hoje,dia=Math.max(0,Math.round((parseD(hoje)-parseD(c.ini))/864e5)+1),dias=Math.round((parseD(c.fim)-parseD(c.ini))/864e5)+1,pr=x.total?x.conc/x.total:0;
+  const fr=!comecou?'Seu ciclo começa em '+fmtD(c.ini)+'. Tudo pronto para os primeiros treinos.':x.conc===0?'Ciclo no começo. Cada treino que você fizer entra aqui.':`Você já fez ${x.conc} de ${x.total} treinos${x.perd?`, e ${x.perd} ${x.perd===1?'ficou':'ficaram'} para trás`:''}. Continue assim.`;
+  return `<div class="cihero cihoje"><div class="ciglow" style="background:radial-gradient(closest-side,rgba(74,158,255,.4),transparent 70%)"></div><div class="cipill" style="background:rgba(74,158,255,.14);border-color:rgba(74,158,255,.4);color:#8fc4ff">Ciclo em andamento</div>
+  <h1 class="cih1" style="font-size:28px">${comecou?'Dia '+Math.min(dia,dias)+' de '+dias:'Começa em breve'}</h1><p class="cisub">${esc(fmtD(c.ini))} a ${esc(fmtD(c.fim))}</p>
+  <div class="ciring"><svg viewBox="0 0 120 120"><defs><linearGradient id="cigr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="url(#cigr2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${Math.round(pr*100)}%</b><small>do plano feito</small></div></div><p class="citx">${fr}</p></div>`}
 const CIC={i:0,a:null};
 const CIPASSOS=['res','sent','dor','obj','dias','vol','fim'];
 window.openCiclo=()=>{const c=cicloFim()||{};
@@ -4927,7 +4958,7 @@ window.renomeiaLocal=i=>{const g=(window.__REG||[])[i];if(!g)return;const k=chav
   if(v&&el)el.textContent=v;else nomeLocal(g,el)};
 window.openMeusTerr=()=>{
   try{terrData()}catch(e){}
-  const o=(TD||[]).find(x=>x.u.me),hd=`<div class="hd"><b>Seu território</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
+  const o=(TD||[]).find(x=>x.u.me),hd=`<div class="hd"><b>Meu território</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
   if(!o||!o.geom.length){openSheet(hd+`<p class="empty">Você ainda não tem área. Feche um circuito correndo para dominar um local.</p><button class="b full" style="margin-top:10px" onclick="closeSheet();go('comp')">Abrir o mapa</button>`,1);return}
   const R=terrRegioes(o.geom);window.__REG=R;
   R.forEach((g,i)=>{const id='tm'+i+'_'+Math.round(g.km2*1e5)+'_'+g.n;g.id=id;MAPPOLY[id]=g.polys;MAPCOR[id]=o.cor;MAPTR[id]=g.polys.flatMap(p=>p[0].map(q=>[q[1],q[0]]))});
@@ -5985,7 +6016,7 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
    Curtidas e comentários vêm do servidor; território, recordes, conquistas e disposição vêm dos próprios dados. */
 (()=>{try{const m=location.search.match(/[?&]seg=(i\d{3,12})/i);if(m){const id=m[1].toLowerCase();history.replaceState(null,'',location.pathname);setTimeout(()=>{if(temConta()&&id!==CFG.athlete)openPerfilAmigo(id)},3500)}}catch(e){}})();
 setTimeout(()=>{try{checaNivel()}catch(e){}},5000); // sobe de nível: a comemoração aparece também ao abrir o app
-const BUILD='2026-12-03n'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-03o'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
