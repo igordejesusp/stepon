@@ -949,6 +949,24 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .cirow{display:flex;align-items:center;gap:12px;padding:11px 0}
 .cidur{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.cidur button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--hi);font-family:inherit}.cidur button b{font-size:28px;line-height:1;font-weight:800}.cidur button span{font-size:13px;color:var(--txt)}.cidur button small{font-size:11.5px;color:var(--dim)}.cidur button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--panel))}.cidur button.on b{color:var(--blue)}
 .cimini .dkh{gap:8px}.cimini .dkh b{font-size:14.5px;white-space:nowrap}
+/* nível da conta: tela de comemoração e página cheia */
+#nvo{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);animation:nvin .25s ease-out}#nvo.sai{opacity:0;transition:opacity .2s}@keyframes nvin{from{opacity:0}to{opacity:1}}
+.nvc{position:relative;overflow:hidden;width:100%;max-width:360px;max-height:92vh;overflow-y:auto;text-align:center;padding:26px 20px 14px;border-radius:28px;border:1px solid color-mix(in srgb,var(--blue) 40%,var(--line));background:radial-gradient(120% 60% at 50% 0%,rgba(74,158,255,.26),transparent 62%),var(--panel);box-shadow:0 24px 70px rgba(0,0,0,.55);animation:cipop .5s cubic-bezier(.2,1.3,.4,1) both}
+.nvgl{position:absolute;left:50%;top:-30px;width:260px;height:260px;margin-left:-130px;border-radius:50%;background:radial-gradient(closest-side,rgba(74,158,255,.5),transparent 70%);filter:blur(6px);pointer-events:none;animation:cipulse 3s ease-in-out infinite}
+.nvsw{position:relative;display:inline-block;margin-top:2px;animation:cipop .7s .1s cubic-bezier(.2,1.4,.4,1) both}.nvsh{display:block;filter:drop-shadow(0 8px 22px rgba(74,158,255,.55))}
+.nvk{position:relative;font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--blue);margin-top:12px}.nvc h2{position:relative;font-size:24px;line-height:1.15;margin:6px 0 4px;color:var(--hi);letter-spacing:-.02em}.nvf{position:relative;font-size:14px;color:var(--dim);margin:0}.nvf b{color:var(--hi)}
+.nvrun{position:relative;margin:16px 0 0;padding:12px 14px;border-radius:16px;background:var(--cell);border:1px solid var(--line);text-align:left}.nvrun small{display:block;font-size:11.5px;color:var(--dim)}.nvrun b{display:block;font-size:15px;color:var(--hi);margin-top:3px}.nvrun span{display:block;font-size:12.5px;color:var(--dim);margin-top:2px}
+.nvst{position:relative;margin:12px 0 14px;padding:12px 14px 8px;border-radius:16px;background:var(--cell);border:1px solid var(--line);text-align:left}.nvt{font-size:13px;font-weight:600;color:var(--hi);display:flex;justify-content:space-between;gap:8px;align-items:baseline}.nvt small{font-weight:500;color:var(--dim);font-size:12px;white-space:nowrap}
+.nvst .dkst{margin-top:10px}.nvst .dkst b{font-size:16px}.nvr{display:flex;align-items:center;gap:8px;padding:9px 0 3px;border-top:1px solid var(--line2);margin-top:8px}.nvr span{flex:1;font-size:13px;color:var(--dim)}.nvr b{font-size:15px;color:var(--hi)}
+.nvc .b.pri{margin-top:2px}
+.nvhero{position:relative;text-align:center;padding:10px 4px 20px;margin:-8px -14px 14px;overflow:hidden;background:radial-gradient(110% 70% at 50% 0%,rgba(74,158,255,.24),transparent 65%)}.nvhero .nvgl{top:-60px}.nvhero .nvsh{margin:6px auto 0;position:relative}
+.nvhero h1{position:relative;font-size:30px;margin:4px 0 6px;color:var(--hi);letter-spacing:-.025em;font-weight:800}.nvxp{position:relative;font-size:14px;color:var(--dim)}.nvxp b{font-size:22px;color:var(--hi);margin-right:3px}
+.nvbar{position:relative;margin:18px 22px 0;text-align:left}.nvbl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:7px}.nvbt{height:10px;border-radius:99px;background:var(--track);overflow:hidden}.nvbt i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8fd0ff,#3b82f6);box-shadow:0 0 14px rgba(74,158,255,.6)}.nvbar p{font-size:13px;color:var(--txt);margin:9px 0 0;text-align:center}.nvbar p b{color:var(--hi)}
+.nvfx{display:flex;align-items:baseline;justify-content:space-between;margin:16px 0 4px;padding-top:12px;border-top:1px solid var(--line2)}.nvfx:first-child{margin-top:8px;border-top:0;padding-top:0}.nvfx span{font-size:15px;font-weight:700;color:var(--hi)}.nvfx small{font-size:12px;color:var(--dim)}
+.nvl{display:flex;align-items:center;gap:12px;padding:9px 0}.nvn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px;font-weight:800;border:1.5px solid var(--line);color:var(--dim)}.nvn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.nvl.ok .nvn{background:color-mix(in srgb,var(--blue) 22%,transparent);border-color:transparent;color:var(--blue)}.nvl.cur .nvn{background:linear-gradient(145deg,#8fd0ff,#3b82f6);border-color:transparent;color:#fff;box-shadow:0 0 0 4px rgba(74,158,255,.22),0 4px 14px rgba(74,158,255,.45)}
+.nvt2{flex:1;min-width:0}.nvt2 b{display:block;font-size:14.5px;color:var(--hi);font-weight:600}.nvt2 span{display:block;font-size:12.5px;color:var(--dim);margin-top:1px}.nvl em{font-style:normal;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.nvl.lock .nvt2 b{color:var(--dim);font-weight:500}.nvl.cur .nvt2 b{color:var(--blue)}
 </style>
 </head>
 <body>
@@ -4984,22 +5002,61 @@ function xpDe(u){ // de outra pessoa: o total que o app dela mandou; se não man
   const r=u.runs||[],km=r.reduce((s,x)=>s+(x.dist||0),0)/1000,tr=r.filter(x=>(x.dist||0)>=1000).length;
   return Math.round(km+3*tr);
 }
+// em que corrida cada nível foi alcançado: soma os pontos corrida a corrida (km + 3 por treino); bônus e ajustes entram no fim
+function nivelJornada(){
+  const runs=D.acts.filter(isRun).slice().sort((a,b)=>a.date<b.date?-1:1),xp=meuXp(),J=[];let cum=0;const pts=r=>(r.dist||0)/1000+((r.dist||0)>=1000?3:0);
+  const soma=runs.reduce((t,r)=>t+pts(r),0),extra=xp-Math.round(soma);let L=1;
+  for(const r of runs){cum+=pts(r);while(NIVT(L+1)<=Math.round(cum)){L++;J.push({L,run:r})}}
+  while(L<nivelXp(xp).L){L++;J.push({L,run:runs[runs.length-1]||null,extra:1})}
+  return J}
+// o que você fez dentro de um nível: do primeiro treino depois de alcançá-lo até o treino que levou ao próximo
+function nivelPeriodo(J,L){
+  const runs=D.acts.filter(isRun).slice().sort((a,b)=>a.date<b.date?-1:1),ini=L<=1?null:(J.find(x=>x.L===L)||{}).run,fim=(J.find(x=>x.L===L+1)||{}).run;
+  if(!fim)return null;const a=ini?runs.findIndex(r=>r.id===ini.id)+1:0,b=runs.findIndex(r=>r.id===fim.id),R=runs.slice(a,Math.max(a,b)+1);if(!R.length)return null;
+  const dist=R.reduce((t,r)=>t+(r.dist||0),0),mov=R.reduce((t,r)=>t+(r.mov||0),0);
+  return {n:R.length,km:dist/1000,mov,rit:dist?mov/dist*1000:null,maior:Math.max(0,...R.map(r=>r.dist||0))/1000,dias:Math.max(1,Math.round((parseD(R[R.length-1].date.slice(0,10))-parseD(R[0].date.slice(0,10)))/864e5)+1),ini:R[0].date.slice(0,10),fim:R[R.length-1].date.slice(0,10)}}
+const nvShield=(L,px)=>{const gid='nvs'+(++_esq);return `<svg class="nvsh" style="width:${px}px;height:${Math.round(px*1.15)}px" viewBox="0 0 40 46"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4e9ff"/><stop offset=".32" stop-color="#4a9eff"/><stop offset="1" stop-color="#1f6fe0"/></linearGradient></defs><path d="M20 2 36 8v13c0 11-7 19-16 23C11 40 4 32 4 21V8z" fill="url(#${gid})"/><path d="M20 2 36 8v13c0 11-7 19-16 23C11 40 4 32 4 21V8z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".7"/><text x="20" y="${L>=10?28.5:29.5}" text-anchor="middle" font-size="${L>=10?15:18}" font-weight="800" fill="#fff">${L}</text></svg>`};
+window.fechaNivelOv=()=>{const e=document.getElementById('nvo');if(e){e.classList.add('sai');setTimeout(()=>e.remove(),220)}};
+window.nivelOverlay=L=>{
+  if(document.getElementById('nvo'))return;
+  const J=nivelJornada(),N=nivelXp(meuXp()),cur=J.find(x=>x.L===L),ant=nivelPeriodo(J,L-1),ant2=L>=3?nivelPeriodo(J,L-2):null,nv=FAIXA[nivelXp(NIVT(L)).faixa],novaFaixa=L>1&&nivelXp(NIVT(L)).faixa!==nivelXp(NIVT(L-1)).faixa;
+  const cores=['#f0c24b','#4a9eff','#5fd18a','#ff7a6a','#b06cff','#ffffff'],cf=Array.from({length:30},(_,i)=>`<i style="left:${(i*3.4+((i*37)%7)).toFixed(1)}%;background:${cores[i%6]};animation-delay:${((i*131)%9)/10}s;animation-duration:${(2.2+((i*53)%10)/10).toFixed(1)}s;--dx:${((i*29)%40)-20}px;--rt:${(i*47)%360}deg"></i>`).join('');
+  const r=cur&&cur.run,nm=r?`<div class="nvrun"><small>Corrida que levou ao nível ${L}</small><b>${esc(r.name||'Corrida')}</b><span>${esc(fmtD(r.date.slice(0,10)))} · ${km(r.dist).replace('.',',')} km${r.mov?' · '+fmtP(r.mov/r.dist*1000)+'/km':''}</span></div>`:'';
+  const est=ant?`<div class="nvst"><div class="nvt">Nível ${L-1}, do primeiro ao último treino<small>${ant.dias} ${ant.dias===1?'dia':'dias'}</small></div><div class="dkst"><div><span>Treinos</span><b>${ant.n}</b></div><div><span>Distância</span><b>${dkF1(ant.km)} km</b></div><div><span>Tempo</span><b>${dkHm(ant.mov)}</b></div></div>
+    <div class="nvr"><span>Ritmo médio</span><b>${ant.rit?fmtP(ant.rit):'--'}</b>${ant2&&ant.rit&&ant2.rit?dkPill(ant.rit-ant2.rit,mmss(ant.rit-ant2.rit),false):''}</div>
+    <div class="nvr"><span>Maior corrida</span><b>${dkF1(ant.maior)} km</b>${ant2&&ant2.maior?dkPill(ant.maior-ant2.maior,dkF1(Math.abs(ant.maior-ant2.maior))+' km'):''}</div></div>`:'';
+  const o=document.createElement('div');o.id='nvo';
+  o.innerHTML=`<div class="nvc"><div class="cifet">${cf}</div><div class="nvgl"></div><div class="nvsw">${nvShield(L,104)}</div>
+    <div class="nvk">NOVO NÍVEL</div><h2>Você chegou ao nível ${L}</h2><p class="nvf">${novaFaixa?`Agora você é <b>${nv}</b>`:nv}</p>${nm}${est}
+    <button class="b pri full" onclick="fechaNivelOv();openNiveis()">Ver meu nível</button><button class="ciclx" onclick="fechaNivelOv()">Continuar</button></div>`;
+  o.addEventListener('click',e=>{if(e.target===o)fechaNivelOv()});document.body.appendChild(o)};
 function checaNivel(){
-  if(!D.acts||!D.acts.length)return;const N=nivelXp(meuXp()),v=LS.get('nivelVisto',null);
-  if(v==null){LS.set('nivelVisto',N.L);return}
-  if(N.L>v){LS.set('nivelVisto',N.L);toast(`🎉 VOCÊ SUBIU PARA O NÍVEL ${N.L} · ${FAIXA[N.faixa].toUpperCase()}`,4500)}
-}
+  if(!D.acts||!D.acts.length)return;const N=nivelXp(meuXp());
+  let c=LS.get('nivelCelebrado',null);
+  if(c==null){const v=LS.get('nivelVisto',null);c=isIgor()&&v!=null?Math.min(v,N.L-1)||N.L:N.L;LS.set('nivelCelebrado',c)}
+  LS.set('nivelVisto',N.L);
+  if(N.L>c&&!recLive()){LS.set('nivelCelebrado',N.L);
+    try{ntAdd('nv:'+N.L,'conquista','Você subiu para o nível '+N.L,FAIXA[N.faixa]+' · '+meuXp()+' pontos',{go:{k:'niveis'},av:{k:'me'}});ntSave();sinoIcone()}catch(e){}
+    nivelOverlay(N.L)}
+  else if(N.L<c)LS.set('nivelCelebrado',N.L)}
 const nivelCard=()=>{const XP=meuXp(),N=nivelXp(XP),pct=Math.min(100,(XP-N.base)/((N.prox-N.base)||1)*100);
   return `<div class="card tap" onclick="openNiveis()"><div class="row" style="flex-wrap:nowrap;gap:14px"><div class="lvl">${N.L}</div><div style="flex:1;min-width:0"><b style="font-size:17px;color:var(--hi)">Nível ${N.L} · ${FAIXA[N.faixa]}</b><div class="meta">${XP} pontos · faltam ${N.prox-XP} para o nível ${N.L+1}</div><div class="bar"><i style="width:${pct}%"></i></div></div><span class="dim" style="font-size:18px">›</span></div></div>`};
 window.openNiveis=()=>{
-  const XP=meuXp(),N=nivelXp(XP),rows=[];
-  for(let L=1;L<=16;L++){const f=L<=5?0:L<=10?1:2;rows.push(`<tr style="${L===N.L?'color:var(--blue);font-weight:700':''}"><td>Nível ${L}${L===N.L?' · você':''}</td><td style="font-family:var(--f)">${FAIXA[f]}</td><td class="r">${NIVT(L)}</td></tr>`)}
-  openSheet(`<div class="hd"><b>NÍVEL DA CONTA</b><button class="b sm" onclick="closeSheet()">✕</button></div>
-  <div class="row" style="flex-wrap:nowrap;gap:14px;margin:4px 0 12px"><div class="lvl">${N.L}</div><div><b style="font-size:18px;color:var(--hi)">Nível ${N.L} · ${FAIXA[N.faixa]}</b><div class="meta">${XP} pontos acumulados</div></div></div>
-  <p class="empty" style="color:var(--txt)">O ranking zera todo mês, mas os pontos não se perdem: eles ficam na sua conta e sobem o seu nível.</p>
-  <div class="card" style="margin-top:10px"><div class="lbl">COMO GANHAR PONTOS</div><table style="margin-top:6px"><tr><td style="font-family:var(--f)">Cada km corrido</td><td class="r">1</td></tr><tr><td style="font-family:var(--f)">Cada treino (a partir de 1 km)</td><td class="r">3</td></tr></table></div>
-  <div class="card"><div class="lbl">NÍVEIS</div><table style="margin-top:6px"><tr><th>Nível</th><th>Faixa</th><th class="r">Pontos</th></tr>${rows.join('')}</table><p class="meta" style="margin-top:8px">Depois do 16, os níveis continuam subindo.</p></div>`);
-};
+  const XP=meuXp(),N=nivelXp(XP),J=nivelJornada(),pct=Math.min(100,(XP-N.base)/((N.prox-N.base)||1)*100),falta=N.prox-XP,fx=nivelXp(NIVT(N.L+1)).faixa;
+  const dataL=L=>{const x=J.find(y=>y.L===L);return x&&x.run?fmtD(x.run.date.slice(0,10)):''};
+  const topo=Math.max(N.L+2,10);let linhas='',faixaAtual=-1;
+  for(let L=1;L<=topo;L++){const f=L<=5?0:L<=10?1:2,st=L<N.L?'ok':L===N.L?'cur':'lock';
+    if(f!==faixaAtual){faixaAtual=f;linhas+=`<div class="nvfx"><span>${FAIXA[f]}</span><small>${f===0?'Níveis 1 a 5':f===1?'Níveis 6 a 10':'Nível 11 em diante'}</small></div>`}
+    linhas+=`<div class="nvl ${st}"><div class="nvn">${st==='ok'?'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.500"/></svg>':L}</div><div class="nvt2"><b>Nível ${L}${st==='cur'?' · você está aqui':''}</b><span>${st==='ok'?(dataL(L)?'Alcançado em '+dataL(L):'Alcançado'):st==='cur'?(dataL(L)?'Desde '+dataL(L)+' · faltam '+falta+' para o próximo':'Faltam '+falta+' para o próximo'):(NIVT(L)-XP)+' pontos para chegar'}</span></div><em>${NIVT(L)}</em></div>`}
+  openSheet(`<div class="hd"><b>Nível da conta</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  <div class="nvhero"><div class="nvgl"></div>${nvShield(N.L,112)}<div class="nvk">NÍVEL ${N.L}</div><h1>${FAIXA[N.faixa]}</h1><div class="nvxp"><b>${XP}</b> pontos</div>
+    <div class="nvbar"><div class="nvbl"><span>Nível ${N.L}</span><span>Nível ${N.L+1}</span></div><div class="nvbt"><i style="width:${pct.toFixed(1)}%"></i></div><p>Faltam <b>${falta}</b> pontos para o nível ${N.L+1}${fx!==N.faixa?` e você vira <b>${FAIXA[fx]}</b>`:''}</p></div></div>
+  <div class="card dk ci"><div class="dkh"><b>Como ganhar pontos</b></div>
+    <div class="cirow">${ciI('corrida',1)}<div class="cit"><b>Cada km corrido</b><span>Vale também corrida marcada à mão</span></div><em>+1</em></div>
+    <div class="cirow">${ciI('c_completa',1)}<div class="cit"><b>Cada treino</b><span>A partir de 1 km</span></div><em>+3</em></div>
+    <div class="cirow">${ciI('c_rec',1)}<div class="cit"><b>Bônus de temporada</b><span>1º, 2º e 3º do mês no ranking</span></div><em>30 · 20 · 10</em></div></div>
+  <p class="meta" style="margin:2px 4px 14px;line-height:1.5">O ranking zera todo mês, mas os pontos não se perdem: eles ficam na sua conta e sobem o seu nível.</p>
+  <div class="card dk ci"><div class="dkh"><b>Sua jornada</b><span class="dkp">${J.length?J.length+(J.length===1?' nível':' níveis')+' alcançados':''}</span></div><div class="nvlist">${linhas}</div><p class="meta" style="margin:8px 2px 0">Depois do ${topo}, os níveis continuam subindo.</p></div>`,1)};
 /* ================= eventos: corridas online ================= */
 // horários em Brasília (-03:00); quem está em outro fuso vê o horário local na página
 const EVENTOS=[{id:'stepon1',nome:'1ª Corrida StepOn',dist:5000,km:'5 km',data:'2026-11-29',ini:'2026-11-29T00:00:00-03:00',fim:'2026-11-29T23:59:59-03:00',penal:100}];
@@ -5927,7 +5984,8 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
    Tudo é calculado no aparelho, comparando o que o app vê agora com o que já viu antes (NT.base).
    Curtidas e comentários vêm do servidor; território, recordes, conquistas e disposição vêm dos próprios dados. */
 (()=>{try{const m=location.search.match(/[?&]seg=(i\d{3,12})/i);if(m){const id=m[1].toLowerCase();history.replaceState(null,'',location.pathname);setTimeout(()=>{if(temConta()&&id!==CFG.athlete)openPerfilAmigo(id)},3500)}}catch(e){}})();
-const BUILD='2026-12-03m'; // troque a cada publicação: o app confere sozinho se há versão nova
+setTimeout(()=>{try{checaNivel()}catch(e){}},5000); // sobe de nível: a comemoração aparece também ao abrir o app
+const BUILD='2026-12-03n'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -6040,7 +6098,7 @@ window.ntLerTudo=()=>{NT.items.forEach(i=>i.lido=1);ntSave();sinoIcone();ntRende
 window.ntFecha=()=>{const e=$('#ntp');if(e)e.remove()};
 window.openNotif=()=>{closeSheet();ntRender();const n0=NT.items.length;notifRefresh(1).then(()=>{if(ntMostrando()&&NT.items.length!==n0)ntRender()})};
 window.ntGo=id=>{const i=NT.items.find(x=>x.id===id);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}ntFecha();if(!i||!i.go)return;const g=i.go;
-  if(g.k==='act')openAct(g.id);else if(g.k==='soc')socAbrir(g.dono,g.act);else if(g.k==='comp')go('comp');else if(g.k==='marc')openMarcas();else if(g.k==='badges')openBadges();else if(g.k==='home')go('ini');else if(g.k==='perfil')openPerfilAmigo(g.id);else if(g.k==='evento')openEvento(g.id);else if(g.k==='medctl')medCtl();else if(g.k==='medlista'){window._medL={eu:medsGet()};medLista('eu')}};
+  if(g.k==='act')openAct(g.id);else if(g.k==='soc')socAbrir(g.dono,g.act);else if(g.k==='comp')go('comp');else if(g.k==='marc')openMarcas();else if(g.k==='badges')openBadges();else if(g.k==='niveis')openNiveis();else if(g.k==='home')go('ini');else if(g.k==='perfil')openPerfilAmigo(g.id);else if(g.k==='evento')openEvento(g.id);else if(g.k==='medctl')medCtl();else if(g.k==='medlista'){window._medL={eu:medsGet()};medLista('eu')}};
 
 /* ================= tema claro (gelo) e escuro ================= */
 const SOL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
