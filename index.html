@@ -940,6 +940,15 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .b.pri.full{display:flex;align-items:center;justify-content:center;width:auto;min-width:min(190px,100%);max-width:100%;margin-left:auto;margin-right:auto}
 .rstart,.tvp,.tzp1{color:#fff}.rstart{height:50px;border-radius:25px;font-size:17px;max-width:300px}.tvp{height:48px;border-radius:24px;font-size:16px}.tzp1{height:46px;border-radius:23px;font-size:15px}
 .bd,.pfoto span,.pcam,.ck.on{color:#fff}
+/* v4: selo de variação idêntico ao do Strava; linhas do relatório; chips de duração */
+.dkd{display:inline-flex;align-items:center;gap:6px;font-style:normal;font-size:14px;font-weight:300;padding:5px 11px 5px 8px;border-radius:6px;white-space:nowrap;letter-spacing:0;color:#fff!important;font-variant-numeric:tabular-nums}
+.dkd svg{width:12px;height:12px;fill:currentColor;flex:none}
+.dkd.ok{background:#35521e}.dkd.ok svg{color:#8ee04a}.dkd.mn{background:#58261f}.dkd.mn svg{color:#ff7a66}.dkd.neu{background:rgba(255,255,255,.1)}
+:root[data-theme="light"] .dkd.ok{background:#35521e}:root[data-theme="light"] .dkd.mn{background:#58261f}
+.li-ic.ic2.ciw{width:40px;height:40px;border-radius:13px}.li-ic.ic2.ciw svg{width:25px;height:25px}
+.cirow{display:flex;align-items:center;gap:12px;padding:11px 0}
+.cidur{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.cidur button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 6px;border-radius:14px;border:1px solid var(--line);background:var(--panel);color:var(--hi);font-family:inherit}.cidur button b{font-size:28px;line-height:1;font-weight:800}.cidur button span{font-size:13px;color:var(--txt)}.cidur button small{font-size:11.5px;color:var(--dim)}.cidur button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--panel))}.cidur button.on b{color:var(--blue)}
+.cimini .dkh{gap:8px}.cimini .dkh b{font-size:14.5px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -4012,8 +4021,20 @@ const CI_IC={
 };
 const CI_COR={plano:'#4a9eff',volume:'#4a9eff',ritmo:'#34c759',forma:'#ff7a2f',longa:'#25cbb8',esforco:'#ff5a6e',destaque:'#f0c24b',conq:'#f0c24b',rec:'#f0c24b',des:'#ff9d2e',area:'#4a9eff',escudo:'#b06cff',semana:'#4a9eff',veloz:'#34c759'};
 const ciIc=(k,g)=>`<span class="dki${g?' g':''}" style="--c:${CI_COR[k]}"><svg viewBox="0 0 24 24">${CI_IC[k]}</svg></span>`;
-const ciRow=(k,tit,sub,val,on)=>`<div class="cirow"${on?` onclick="${on}"`:''}><div class="cit"><b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div><em>${val}</em>${on?'<svg class="cichev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>':''}</div>`;
-const ciCard=(k,tit,per,corpo,cls)=>`<div class="card dk ci ${cls||''}"><div class="dkh">${ciIc(k)}<b>${tit}</b>${per?`<span class="dkp">${per}</span>`:''}</div>${corpo}</div>`;
+// ícones do relatório do ciclo, no estilo das métricas avançadas (duas tonalidades: p = cor cheia, s = cor suave, k = traço, l = linha branca)
+Object.assign(IC,{
+ c_semana:'<rect class="s" x="3.5" y="5" width="17" height="15.5" rx="3"/><path class="p" d="M3.5 8c0-1.7 1.3-3 3-3h11c1.7 0 3 1.3 3 3v2h-17z"/><path class="k" d="M8.5 3v4M15.5 3v4"/><path class="l" d="M12 12.4l.95 1.9 2.1.3-1.5 1.5.35 2.1-1.9-1-1.9 1 .35-2.1-1.5-1.5 2.1-.3z"/>',
+ c_completa:'<rect class="s" x="3.5" y="5" width="17" height="15.5" rx="3"/><path class="p" d="M3.5 8c0-1.7 1.3-3 3-3h11c1.7 0 3 1.3 3 3v2h-17z"/><path class="k" d="M8.5 3v4M15.5 3v4"/><path class="l" d="M8.8 15.2l2.3 2.3 4.2-4.6"/>',
+ c_rec:'<path class="s" d="M7.2 2.8h3.4l1.7 4.4-2.6 1.9zM16.8 2.8h-3.4l-1.7 4.4 2.6 1.9z"/><circle class="p" cx="12" cy="14.6" r="6.2"/><path class="l" d="M12 11.4l1 2 2.2.3-1.6 1.6.4 2.2-2-1.1-2 1.1.4-2.2-1.6-1.6 2.2-.3z"/>',
+ c_des:'<path class="p" d="M7.2 3.4h9.6v6a4.8 4.8 0 01-9.6 0z"/><path class="k" d="M7.2 5.6H4.6v1.6a3 3 0 003 2.9M16.8 5.6h2.6v1.6a3 3 0 01-3 2.9"/><path class="s" d="M10.6 14.4h2.8l.5 3.2h-3.8z"/><path class="p" d="M7.8 21v-1.8c0-.9.7-1.6 1.6-1.6h5.2c.9 0 1.6.7 1.6 1.6V21z"/>',
+ c_area:'<path class="s" d="M3 18.2c3-1.3 6-1.3 9 0s6 1.3 9 0V21H3z"/><path class="p" d="M12 20.4s-6.4-5.3-6.4-10.8a6.4 6.4 0 0112.8 0c0 5.5-6.4 10.8-6.4 10.8z"/><circle class="l" cx="12" cy="9.6" r="2.4"/>',
+ c_esforco:'<path class="p" d="M12 2.8c1 3.6 5.4 5.6 5.4 10.4a5.4 5.4 0 01-10.8 0c0-2.2 1-3.8 2.5-4.9.1 1.6 1 2.5 1.9 2.8C10.7 8 11 5.4 12 2.8z"/><path d="M12 21a2.6 2.6 0 01-2.6-2.6c0-1.5 1.4-2.4 2.6-4 1.2 1.6 2.6 2.5 2.6 4A2.6 2.6 0 0112 21z" style="fill:#fff;opacity:.85"/>'
+});
+Object.assign(IC_COR,{k_longo:'#25cbb8',k_inter:'#f0b72f',k_teste:'#34c759',c_semana:'#f0b72f',c_completa:'#4a9eff',c_rec:'#f0b72f',c_des:'#ff9d2e',c_area:'#4a9eff',c_esforco:'#ff5a6e'});
+const ciI=(k,g)=>`<span class="li-ic ic2 ${g?'ciw':'kc2'}" style="--c:${IC_COR[k]||'#4a9eff'}"><svg viewBox="0 0 24 24">${IC[k]||''}</svg></span>`;
+const ciRow=(k,tit,sub,val,on)=>`<div class="cirow"${on?` onclick="${on}"`:''}>${ciI(k,1)}<div class="cit"><b>${tit}</b>${sub?`<span>${sub}</span>`:''}</div><em>${val}</em>${on?'<svg class="cichev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>':''}</div>`;
+// só os cartões pequenos (ritmo, forma, maior corrida, esforço) levam ícone no título; os blocos grandes têm só o título
+const ciCard=(k,tit,per,corpo,cls)=>`<div class="card dk ci ${cls||''}"><div class="dkh">${cls==='cimini'?ciI(k):''}<b>${tit}</b>${per?`<span class="dkp">${per}</span>`:''}</div>${corpo}</div>`;
 function ciHero(c,x,nm,ciclo){
   const pct=Math.round(x.pct*100),tit=pct>=100?'Ciclo perfeito':pct>=90?'Ciclo de campeão':pct>=75?'Ciclo sólido':'Ciclo superado',R=52,C=2*Math.PI*R;
   const cores=['#f0c24b','#4a9eff','#5fd18a','#ff7a6a','#b06cff','#ffffff'],cf=Array.from({length:26},(_,i)=>`<i style="left:${(i*3.9+((i*37)%7)).toFixed(1)}%;background:${cores[i%6]};animation-delay:${((i*131)%9)/10}s;animation-duration:${(2.2+((i*53)%10)/10).toFixed(1)}s;--dx:${((i*29)%40)-20}px;--rt:${(i*47)%360}deg"></i>`).join('');
@@ -4033,20 +4054,20 @@ function ciRel(c,x){
     <div class="civb">${x.W.map((w,i)=>{const d=parseD(w.a);return `<div class="${w===x.melS?'top':''}"><i style="height:${pos(w.km)}%"><b>${Math.round(w.km)}</b></i><span>S${i+1}<small>${d.getDate()} ${mes[d.getMonth()]}</small></span></div>`}).join('')}</div></div>
     <div class="civleg"><span><i></i>Km na semana</span><span><i class="t"></i>Melhor semana</span>${x.kmSemAnt?'<span><i class="d"></i>Média antes: '+Math.round(x.kmSemAnt)+' km por semana</span>':''}</div>`;
   const vol=ciCard('volume','Volume do ciclo',x.nCorr+' corridas · '+dkHm(x.mov),dkCorpo('Distância total',dkF1(x.kmT)+'<small style="font-size:16px;color:var(--dim);font-weight:600"> km</small>',x.kmSemAnt?dkPill(x.kmSemAtu-x.kmSemAnt,dkF1(Math.abs(x.kmSemAtu-x.kmSemAnt))+' km/sem'):'',x.kmSemAnt?'Antes: '+dkF1(x.kmSemAnt)+' km por semana · agora '+dkF1(x.kmSemAtu):dkF1(x.kmSemAtu)+' km por semana')+bars);
-  const rit=x.ritAtu?ciCard('ritmo','Ritmo médio','',dkCorpo('',fmtP(x.ritAtu),dRit!=null?dkPill(dRit,mmss(dRit),false):'',x.ritAnt?'Antes: '+fmtP(x.ritAnt):'',dkSpark(x.R.map(r=>r.dist>500?r.mov/r.dist*1000:null),{inv:true,cor:'#34c759'})),'cimini'):'';
+  const rit=x.ritAtu?ciCard('k_teste','Ritmo médio','',dkCorpo('',fmtP(x.ritAtu),dRit!=null?dkPill(dRit,mmss(dRit),false):'',x.ritAnt?'Antes: '+fmtP(x.ritAnt):'',dkSpark(x.R.map(r=>r.dist>500?r.mov/r.dist*1000:null),{inv:true,cor:'#34c759'})),'cimini'):'';
   const form=x.c1!=null?ciCard('forma','Forma','',dkCorpo('',Math.round(x.c1),dCtl!=null?dkPill(dCtl,Math.abs(dCtl).toFixed(0)):'',x.c0!=null?'No início: '+Math.round(x.c0):'',dkSpark(x.serie,{cor:'#ff7a2f',zero:true})),'cimini'):'';
-  const lon=x.maior?ciCard('longa','Maior corrida','',dkCorpo('',dkF1(x.maior.dist/1000)+' km',dLong!=null&&x.longAnt?dkPill(dLong,dkF1(Math.abs(dLong))+' km'):'',fmtD(x.maior.date.slice(0,10))),'cimini'):'';
-  const esf=x.rp?ciCard('esforco','Esforço','',dkCorpo('',x.rp.toFixed(1).replace('.',','),'','percebido, de 0 a 10'),'cimini'):'';
+  const lon=x.maior?ciCard('k_longo','Maior corrida','',dkCorpo('',dkF1(x.maior.dist/1000)+' km',dLong!=null&&x.longAnt?dkPill(dLong,dkF1(Math.abs(dLong))+' km'):'',fmtD(x.maior.date.slice(0,10))),'cimini'):'';
+  const esf=x.rp?ciCard('c_esforco','Esforço','',dkCorpo('',x.rp.toFixed(1).replace('.',','),'','percebido, de 0 a 10'),'cimini'):'';
   const mini=[rit,form,lon,esf].filter(Boolean),grade=mini.length?`<div class="dkg2 cig2">${mini.join('')}</div>`:'';
   // destaques
   const dt=r=>fmtD(r.date.slice(0,10))+' · '+esc(r.name||'');
-  const dest=[x.maior?ciRow('longa','Corrida mais longa',dt(x.maior),km(x.maior.dist).replace('.',',')+' km',`closeSheet();openAct('${x.maior.id}')`):'',x.rap?ciRow('veloz','Mais rápida (3 km ou mais)',dt(x.rap),fmtP(x.rap.mov/x.rap.dist*1000)+'/km',`closeSheet();openAct('${x.rap.id}')`):'',x.melS&&x.melS.km>0?ciRow('destaque','Melhor semana',fmtD(x.melS.a)+' em diante',dkF1(x.melS.km)+' km'):'',x.comPlano?ciRow('semana','Semanas completas','Todos os treinos feitos',x.completas+' de '+x.comPlano):''].filter(Boolean).join('');
+  const dest=[x.maior?ciRow('k_longo','Corrida mais longa',dt(x.maior),km(x.maior.dist).replace('.',',')+' km',`closeSheet();openAct('${x.maior.id}')`):'',x.rap?ciRow('k_inter','Mais rápida (3 km ou mais)',dt(x.rap),fmtP(x.rap.mov/x.rap.dist*1000)+'/km',`closeSheet();openAct('${x.rap.id}')`):'',x.melS&&x.melS.km>0?ciRow('c_semana','Melhor semana',fmtD(x.melS.a)+' em diante',dkF1(x.melS.km)+' km'):'',x.comPlano?ciRow('c_completa','Semanas completas','Todos os treinos feitos',x.completas+' de '+x.comPlano):''].filter(Boolean).join('');
   const dst=dest?ciCard('destaque','Destaques do ciclo','',`<div style="margin-top:4px">${dest}</div>`):'';
   // conquistas do ciclo
   const L=[];
-  if(x.rec.length>3)L.push(['rec','Recordes pessoais',String(x.rec.length)]);else x.rec.forEach(r=>L.push(['rec','Recorde pessoal',r.nm+' · '+fmtT(r.t)]));
-  const dU=[...new Set(x.des)];if(dU.length>3)L.push(['des','Desafios concluídos',String(dU.length)]);else dU.forEach(n=>L.push(['des','Desafio concluído',n]));
-  if(x.areas)L.push(['area',x.areas===1?'Corrida que dominou área':'Corridas que dominaram área',String(x.areas)]);
+  if(x.rec.length>3)L.push(['c_rec','Recordes pessoais',String(x.rec.length)]);else x.rec.forEach(r=>L.push(['c_rec','Recorde pessoal',r.nm+' · '+fmtT(r.t)]));
+  const dU=[...new Set(x.des)];if(dU.length>3)L.push(['c_des','Desafios concluídos',String(dU.length)]);else dU.forEach(n=>L.push(['c_des','Desafio concluído',n]));
+  if(x.areas)L.push(['c_area',x.areas===1?'Corrida que dominou área':'Corridas que dominaram área',String(x.areas)]);
   const cq=(L.length||x.bg.length)?ciCard('conq','Conquistas do ciclo',(L.length+x.bg.length)+'',`${L.length?`<div class="cqlist">${L.map(([k,t,v])=>ciRow(k,t,'',esc(v))).join('')}</div>`:''}${x.bg.length?`<div class="cqbd"><div class="cisub"><b>Conquistas desbloqueadas</b></div><div class="grid g3 cqg">${x.bg.slice(0,6).map(badgeHtml).join('')}</div></div>`:''}`):'';
   return plano+vol+grade+dst+cq}
 function cicloCard(){const c=cicloFim();if(!c)return '';const nm=((D.athlete||{}).name||'').split(' ')[0],pct=Math.round(c.pct*100),R=26,C=2*Math.PI*R;
@@ -4084,12 +4105,13 @@ function cicloPF(a){
   if(a.vol==='menos'){f*=0.85;notas.push('Você pediu um ciclo mais leve.')}
   if(a.vol==='mais'){f*=1.1;notas.push('Você pediu mais desafio.')}
   if(a.dor.length){f*=0.85;notas.push('Com dor em '+a.dor.map(x=>x.toLowerCase()).join(', ')+', o volume começa 15% menor e, se a dor continuar, o plano segura sozinho.')}
-  const meta=a.meta==='same'?(old&&old.meta):a.meta,obj=a.meta==='same'?(old&&old.obj):a.obj;
+  const meta=a.meta==='same'?(old&&old.meta):a.meta,obj=a.meta==='same'?(old&&old.obj):a.obj,temData=!!(meta==='x'&&obj&&obj.data);
+  if(temData)notas.push('O ciclo vai até a sua prova, em '+fmtD(obj.data)+'.');
   const km0=meta==='cam'?0:Math.max(H.n>5?3:0,r5(H.w4*f)),L0=r5(Math.max(3,H.L*f*(a.sent===4?0.9:1)));
   const V=Math.round(((H.V)||(old&&old.V)||32)*10)/10,rel=marcaRel();
   const fim=ymd(addD(parseD(ini),-1)),prev=(old&&old.prev?old.prev:[]).map(x=>({...x}));
   if(old)prev.push({...old,prev:undefined,fim});
-  const pf={...(rel?{relogio:rel}:{}),meta,...(meta==='x'&&obj?{obj}:{}),dias:a.dias.slice(),longo:a.longo,km0,L0,V,Vsrc:'historico',inicio:ini,semN:a.sem||4,ciclo:((old&&old.ciclo)||1)+1,bal:{sent:a.sent,dor:a.dor,vol:a.vol},prev};
+  const pf={...(rel?{relogio:rel}:{}),tests:{...(old?old.tests:LS.get('vtests',{}))},meta,...(meta==='x'&&obj?{obj}:{}),dias:a.dias.slice(),longo:a.longo,km0,L0,V,Vsrc:'historico',inicio:ini,...(temData?{}:{semN:a.sem||4}),ciclo:((old&&old.ciclo)||1)+1,bal:{sent:a.sent,dor:a.dor,vol:a.vol},prev};
   if(old?old.igorAnt:isIgor())pf.igorAnt=1;
   pf.notas=notas;return pf;
 }
@@ -4118,16 +4140,16 @@ function ciRender(){
     <p class="meta" style="margin-top:10px">${a.dias.length} ${a.dias.length===1?'dia':'dias'} por semana${a.dias.length?` · o longão fica em <b style="color:var(--hi)">${DNOME[a.longo]}</b>`:''}</p>
     ${a.dias.length>=2?`<div class="lbl" style="margin-top:14px">Dia do longão</div><div class="chips">${ORD.filter(d=>a.dias.includes(d)).map(d=>`<button class="${a.longo===d?'on':''}" onclick="ciSet('longo',${d})">${DOW[d]}</button>`).join('')}</div>`:''}
     <button class="b pri full" style="margin-top:16px" ${a.dias.length<2?'disabled':''} onclick="ciGo(1)">Continuar</button>`;
-  else if(id==='vol')h+=`<div class="obh">Que tipo de ciclo você quer agora?</div><p class="obp">O plano parte do que você correu de verdade nas últimas semanas.</p>${op('vol','menos','Mais leve','Quero recuperar e manter o hábito')}${op('vol','manter','Do jeito que vinha','Seguir no mesmo nível')}${op('vol','mais','Mais desafio','Subir um pouco o volume e a intensidade')}
-    <div class="lbl" style="margin-top:16px">Duração do ciclo</div><div class="chips">${[[4,'4 semanas (um mês)'],[6,'6 semanas'],[8,'8 semanas']].map(([n,t])=>`<button class="${a.sem===n?'on':''}" onclick="ciSet('sem',${n})">${t}</button>`).join('')}</div>
-    <button class="b pri full" style="margin-top:16px" onclick="ciGo(1)">Ver o meu plano</button>`;
+  else if(id==='vol'){const metaV=a.meta==='same'?(PF&&PF.meta):a.meta,objV=a.meta==='same'?(PF&&PF.obj):a.obj,temData=!!(metaV==='x'&&objV&&objV.data),dataObj=temData?objV.data:'';h+=`<div class="obh">Que tipo de ciclo você quer agora?</div><p class="obp">O plano parte do que você correu de verdade nas últimas semanas.</p>${op('vol','menos','Mais leve','Quero recuperar e manter o hábito')}${op('vol','manter','Do jeito que vinha','Seguir no mesmo nível')}${op('vol','mais','Mais desafio','Subir um pouco o volume e a intensidade')}
+    ${temData?`<div class="card cur" style="margin-top:14px"><div class="lbl" style="color:var(--blue)">Duração automática</div><p class="empty" style="margin-top:4px;color:var(--txt)">Como você tem uma prova marcada para ${esc(fmtD(dataObj))}, o ciclo vai até esse dia.</p></div>`:`<div class="obh" style="font-size:18px;margin:26px 0 0">Duração do ciclo</div><p class="obp" style="margin:4px 0 0">Sem uma data de prova, você escolhe por quanto tempo vai o ciclo.</p><div class="cidur">${[[4,'semanas','1 mês'],[6,'semanas','1 mês e meio'],[8,'semanas','2 meses']].map(([n,u,sb])=>`<button class="${a.sem===n?'on':''}" onclick="ciSet('sem',${n})"><b>${n}</b><span>${u}</span><small>${sb}</small></button>`).join('')}</div>`}
+    <button class="b pri full" style="margin-top:16px" onclick="ciGo(1)">Ver o meu plano</button>`}
   else if(id==='fim'){const pf=cicloPF(a),P=genPlan(pf),M=metaDe(pf),Z=zonesFor(pf.V);
     if(!P.length){h+=`<p class="empty">Não consegui montar o plano com essas escolhas. Volte e confira os dias.</p>`}
     else{P.sort((u,v)=>u.date<v.date?-1:1);const wk={};P.forEach(p=>{const k=ymd(monday(parseD(p.date)));wk[k]=(wk[k]||0)+p.km});const pico=Math.max(...Object.values(wk)),w1=P.filter(p=>p.date<ymd(addD(monday(parseD(P[0].date)),7)));
       h+=`<div class="obh">Seu próximo ciclo está pronto</div><p class="obp">${esc(M.n)} · ${Object.keys(wk).length} semanas · de ${esc(fmtD(P[0].date))} a ${esc(fmtD(P[P.length-1].date))}</p>
       <div class="grid g3"><div class="cell"><div class="lbl">Treinos</div><span class="num">${P.length}</span></div><div class="cell"><div class="lbl">Pico/sem.</div><span class="num">${Math.round(pico)}<small> km</small></span></div><div class="cell"><div class="lbl">Ritmo leve</div><span class="num" style="font-size:14px">${fmtP(Z.E[0])}–${fmtP(Z.E[1])}</span></div></div>
       ${pf.notas.length?`<div class="coach" style="margin-top:12px"><b>COACH // COMO ADAPTEI</b>${pf.notas.map(esc).join(' ')}</div>`:''}
-      <div class="sec">PRIMEIRA SEMANA</div>${w1.map(p=>{const d=parseD(p.date);return `<div class="day"><div class="d"><span>${DOW[d.getDay()]}</span><b>${pad(d.getDate())}</b></div><div class="pl">${esc(p.titulo)}<div class="meta">${kmTxt(p.km)} km</div></div><span class="tag">${tipoIc[p.tipo]}</span></div>`}).join('')}
+      <div class="sec">PRIMEIRA SEMANA</div>${w1.map(p=>{const d=parseD(p.date),kd=tipoKind(p),du=durCurta(treinoDurMin(p));return `<div class="day" style="--k:${TK[kd].c}"><div class="d"><span>${DOW[d.getDay()]}</span><b>${pad(d.getDate())}</b></div><div style="min-width:0"><div class="kr">${kChip(kd)}<div style="min-width:0"><div class="pl"><b>${esc(p.titulo)}</b></div><div class="sub">${kmTxt(p.km)} km${du?' · '+du:''}</div></div></div></div><span></span></div>`}).join('')}
       <button class="b pri full" style="margin-top:14px" onclick="ciDone()">Criar meu próximo ciclo</button>`}}
   openSheet(h,1);
   const b=$('#sbox .shfx button');if(b){b.removeAttribute('onclick');b.onclick=e=>{e.preventDefault();ciGo(-1)}}}
@@ -5905,7 +5927,7 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
    Tudo é calculado no aparelho, comparando o que o app vê agora com o que já viu antes (NT.base).
    Curtidas e comentários vêm do servidor; território, recordes, conquistas e disposição vêm dos próprios dados. */
 (()=>{try{const m=location.search.match(/[?&]seg=(i\d{3,12})/i);if(m){const id=m[1].toLowerCase();history.replaceState(null,'',location.pathname);setTimeout(()=>{if(temConta()&&id!==CFG.athlete)openPerfilAmigo(id)},3500)}}catch(e){}})();
-const BUILD='2026-12-03l'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-03m'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
