@@ -2280,7 +2280,7 @@ function rIni(){
   if(eh)h+=eh;
   else if(nx){const adj=adjust(nx,r),st=status(nx),d=parseD(nx.date);
     h+=treinoMini(nx,ds)}
-  else if(PF)h+=`<div class="card cur"><h2>Plano concluído</h2><p class="empty" style="margin-top:4px">Os treinos deste ciclo acabaram. Responda o questionário de novo para montar o próximo com base no que você fez.</p><button class="b pri full" style="margin-top:10px" onclick="redoPlan()">Montar o próximo plano</button></div>`;
+  else if(PF)h+=`<div class="card cur"><h2>Plano concluído</h2><p class="empty" style="margin-top:4px">Os treinos deste ciclo acabaram. Responda o questionário de novo para montar o próximo com base no que você fez.</p><button class="b pri full" style="margin-top:10px" onclick="openCiclo()">Montar o próximo plano</button></div>`;
   else h+=`<div class="card"><p class="empty">Nenhuma atividade planejada.</p><button class="b full" style="margin-top:8px" onclick="openBib()">+ Escolher um treino</button></div>`;
   const mE=h.length;
   h+=`<div class="meta" style="text-align:center;margin-top:14px">${D.at?'Sincronizado '+new Date(D.at).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Nunca sincronizado'}</div>`;
@@ -2613,7 +2613,7 @@ function rDes(){
   h+=glw('e')+blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
   const M=PF&&metaDe(PF);
   h+=`<div class="sec">OBJETIVO DO PLANO</div><div class="card"><p class="empty" style="color:var(--txt)">${PF?`Seus treinos seguem o objetivo <b style="color:var(--hi)">${M?M.n:'do questionário'}</b>, com os dias e o volume que você informou.`:'Seus treinos seguem o plano de novembro montado pelo Coach.'}</p>
-    <p class="empty" style="margin-top:6px">Mudou de objetivo, de dias ou de ritmo? Responda o questionário de novo e o app refaz o plano.</p>
+    <p class="empty" style="margin-top:6px">Mudou de objetivo, de dias ou de ritmo? O ciclo atual fecha hoje, com relatório guardado, e um novo começa amanhã.</p>
     <button class="b full" style="margin-top:10px" onclick="redoPlan()">Mudar meu objetivo</button></div>`;
   $('#des').innerHTML=h;
 }
@@ -2657,7 +2657,7 @@ function rMais(soTres){
     h+=`<div class="sec">MEU PLANO</div><div class="card"><div class="grid g2"><div class="cell"><div class="lbl">Meta</div><span class="num" style="font-size:14px">${M.n}</span></div><div class="cell"><div class="lbl">Duração</div><span class="num" style="font-size:14px">${P.length?fmtD(P[0].date)+' a '+fmtD(P[P.length-1].date):'--'}</span></div><div class="cell"><div class="lbl">Dias</div><span class="num" style="font-size:14px">${ORD.filter(d=>PF.dias.includes(d)).map(d=>DOW[d]).join(' ')}</span></div><div class="cell"><div class="lbl">Longão</div><span class="num" style="font-size:14px">${DNOME[ld]}</span></div></div>
     ${M.alvo&&M.d?`<p class="empty" style="margin-top:8px;color:var(--txt)">Ritmo-alvo da prova: <b style="color:var(--hi)">${fmtP(M.alvo/M.d)}/km</b> (${kmTxt(M.d)} km em ${fmtT(M.alvo)})${M.data?' · dia '+fmtD(M.data):''}.${PF.Vsrc==='chute'&&!Object.keys(PF.tests||{}).length?' O teste de 1 km do plano vai medir o seu ritmo atual.':` Hoje a sua previsão é ${fmtP(predict(PF.V,M.dist)/M.d)}/km.`}</p>`:''}
     <p class="empty" style="margin-top:8px">Ritmo leve: ${fmtP(Z.E[0])}–${fmtP(Z.E[1])}/km. O volume sobe no máximo 8% por semana e, a cada 4 semanas, uma semana mais leve para o corpo assimilar.</p><p class="empty" style="margin-top:6px">Nível do plano: <b style="color:var(--hi)">${['iniciante','intermediário','avançado'][nivelDe(PF)]}</b>. Cada treino de qualidade se repete por 2 semanas antes de subir de degrau, e a cada 8 semanas o app marca um teste de 1 km para recalibrar os seus ritmos.</p>
-    <button class="b full" style="margin-top:10px" onclick="redoPlan()">Refazer o questionário</button></div>`}
+    <button class="b full" style="margin-top:10px" onclick="redoPlan()">Mudar meu objetivo</button></div>`}
   const devH=mc&&mc!=='nenhum'||true?h.slice(0,h.indexOf('<div class="sec">MEU PLANO</div>')>=0?h.indexOf('<div class="sec">MEU PLANO</div>'):h.length):h;
   const planoH=h.indexOf('<div class="sec">MEU PLANO</div>')>=0?h.slice(h.indexOf('<div class="sec">MEU PLANO</div>')):'';
   if(souAdmin())h+=`<div class="sec">ADMINISTRAÇÃO</div><button class="card mpq" onclick="medCtl()"><b>Controle de medalhas</b><span class="meta">Pedidos de medalha em estilo de jogo: baixar a foto e enviar a imagem pronta.</span></button>`;
@@ -3663,9 +3663,11 @@ function liveMap(el,tr){
 window.openZonasFC=()=>{const L=zonasLim(),rot=['Zona 1 · Aquecimento · começa em','Zona 2 · Fácil · começa em','Zona 3 · Aeróbico · começa em','Zona 4 · Limite · começa em','Zona 5 · Máximo · começa em'];
   openSheet(`<div class="hd"><b>Zonas de FC do relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <p class="meta" style="margin:0 0 12px">No relógio ou no Garmin Connect, abra uma corrida → Gráficos → Tempo em zonas de FC e copie o número de onde cada zona começa. Assim o StepOn mostra as mesmas zonas que o seu relógio.</p>
+  <div class="card" style="margin-bottom:10px"><div class="mrow"><div class="mt"><b>Atalho: FC máxima do relógio</b><span>Preenche as 5 zonas por 50, 60, 70, 80 e 90%. Confira e ajuste se o seu relógio usa outros números.</span></div><input id="zfmx" type="number" inputmode="numeric" min="120" max="230" placeholder="${maxHr()}" style="width:84px;text-align:right"></div><button class="b sm" style="margin-top:8px" onclick="zfCalc()">Calcular as zonas</button></div>
   <div class="card">${rot.map((r,i)=>`<div class="mrow"><div class="mt"><b>${r}</b></div><input id="zf${i}" type="number" inputmode="numeric" min="40" max="240" value="${L[i]}" style="width:84px;text-align:right"></div>`).join('')}</div>
   <button class="b pri full" style="margin-top:12px" onclick="salvaZonasFC()">Salvar zonas</button>
   <button class="b full" style="margin-top:8px" onclick="salvaZonasFC(1)">Voltar ao automático (pela FC máxima)</button>`,1)};
+window.zfCalc=()=>{const v=Math.round(+$('#zfmx').value);if(!(v>=120&&v<=230))return toast('Informe a FC máxima do relógio (120 a 230)');zonasLimPct(v).forEach((n,i)=>{const e=$('#zf'+i);if(e)e.value=n});toast('Zonas calculadas. Confira e salve')};
 window.salvaZonasFC=auto=>{let z=null;if(!auto){z=[0,1,2,3,4].map(i=>Math.round(+$('#zf'+i).value));if(z.some((n,i)=>!(n>=40&&n<=240)||(i&&n<=z[i-1])))return toast('Os números precisam ir crescendo, de Zona 1 até Zona 5');}
   CFG.zfc=z;const c=LS.get('cfg',{});if(z)c.zfc=z;else delete c.zfc;LS.set('cfg',c);closeSheet();toast(z?'Zonas iguais às do relógio':'Zonas automáticas');render()};
 window.openAct=async id=>{
@@ -4125,12 +4127,12 @@ function ciHeroAtual(c,x){
   <h1 class="cih1" style="font-size:28px">${comecou?'Dia '+Math.min(dia,dias)+' de '+dias:'Começa em breve'}</h1><p class="cisub">${esc(fmtD(c.ini))} a ${esc(fmtD(c.fim))}</p>
   <div class="ciring"><svg viewBox="0 0 120 120"><defs><linearGradient id="cigr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="url(#cigr2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${Math.round(pr*100)}%</b><small>do plano feito</small></div></div><p class="citx">${fr}</p></div>`}
 const CIC={i:0,a:null};
-const CIPASSOS=['res','sent','dor','obj','dias','vol','fim'];
-window.openCiclo=()=>{const c=cicloFim()||{};
+const CIPASSOS=['res','sent','dor','obj','dias','vol','fim'],CIPASSOS_M=['res','obj','dias','vol','fim'];
+window.openCiclo=meio=>{meio=meio===1;const c=(meio?(ciclosLista().find(x=>x.atual)):null)||cicloFim()||{};
   // dias de treino do ciclo que acabou (para sugerir os mesmos) e o dia do longão
   const B=plan().filter(p=>!p.off&&p.date>=(c.ini||'')&&p.date<=(c.fim||'9')),ds=[...new Set(B.map(p=>parseD(p.date).getDay()))],lg=B.filter(p=>p.tipo==='longo').map(p=>parseD(p.date).getDay()).pop();
   const dias=PF&&PF.dias?PF.dias.slice():ds.length>=2?ds:[2,4,0];
-  CIC.i=0;CIC.a={sent:null,dor:[],meta:PF&&PF.meta?'same':null,obj:null,dias,longo:PF&&PF.longo!=null?PF.longo:lg!=null?lg:ORD.filter(d=>dias.includes(d)).pop(),vol:'manter',sem:4,c};
+  CIC.i=0;CIC.meio=meio;CIC.a={sent:meio?2:null,dor:[],meta:PF&&PF.meta?'same':null,obj:null,dias,longo:PF&&PF.longo!=null?PF.longo:lg!=null?lg:ORD.filter(d=>dias.includes(d)).pop(),vol:'manter',sem:4,c};
   ciRender()};
 window.ciGo=n=>{if(CIC.i+n<0)return closeSheet();CIC.i+=n;ciRender()};
 window.ciSet=(k,v,next)=>{CIC.a[k]=v;if(next)ciGo(1);else ciRender()};
@@ -4158,24 +4160,26 @@ function cicloPF(a){
   if(temData)notas.push('O ciclo vai até a sua prova, em '+fmtD(obj.data)+'.');
   const km0=meta==='cam'?0:Math.max(H.n>5?3:0,r5(H.w4*f)),L0=r5(Math.max(3,H.L*f*(a.sent===4?0.9:1)));
   const V=Math.round(((H.V)||(old&&old.V)||32)*10)/10,rel=marcaRel();
-  const fim=ymd(addD(parseD(ini),-1)),prev=(old&&old.prev?old.prev:[]).map(x=>({...x}));
-  if(old)prev.push({...old,prev:undefined,fim});
-  const pf={...(rel?{relogio:rel}:{}),tests:{...(old?old.tests:LS.get('vtests',{}))},meta,...(meta==='x'&&obj?{obj}:{}),dias:a.dias.slice(),longo:a.longo,km0,L0,V,Vsrc:'historico',inicio:ini,...(temData?{}:{semN:a.sem||4}),ciclo:((old&&old.ciclo)||1)+1,bal:{sent:a.sent,dor:a.dor,vol:a.vol},prev};
+  const fim=ymd(addD(parseD(ini),-1)),prev=(old&&old.prev?old.prev:[]).map(x=>({...x})),naoIniciou=!!(old&&old.inicio>=ini);
+  if(old&&!naoIniciou)prev.push({...old,prev:undefined,fim});
+  const pf={...(rel?{relogio:rel}:{}),tests:{...(old?old.tests:LS.get('vtests',{}))},meta,...(meta==='x'&&obj?{obj}:{}),dias:a.dias.slice(),longo:a.longo,km0,L0,V,Vsrc:'historico',inicio:ini,...(temData?{}:{semN:a.sem||4}),ciclo:((old&&old.ciclo)||1)+(naoIniciou?0:1),bal:{sent:a.sent,dor:a.dor,vol:a.vol},prev};
   if(old?old.igorAnt:isIgor())pf.igorAnt=1;
   pf.notas=notas;return pf;
 }
 function ciRender(){
-  const a=CIC.a,id=CIPASSOS[CIC.i],c=a.c||{},nm=((D.athlete||{}).name||'').split(' ')[0],q=v=>typeof v==='string'?`'${v}'`:v;
+  const PS=CIC.meio?CIPASSOS_M:CIPASSOS,a=CIC.a,id=PS[CIC.i],c=a.c||{},nm=((D.athlete||{}).name||'').split(' ')[0],q=v=>typeof v==='string'?`'${v}'`:v;
   const op=(k,v,t,sub,cls)=>`<button class="opt ${a[k]===v?'on':''}" onclick="ciSet('${k}',${q(v)},1)"><span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`;
-  let h=`<div class="hd"><b>Próximo ciclo</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
-  if(id!=='res')h+=`<div class="meta" style="margin:0 0 8px;text-align:right">${CIC.i} de ${CIPASSOS.length-1}</div><div class="bar" style="margin-bottom:18px"><i style="width:${CIC.i/(CIPASSOS.length-1)*100}%"></i></div>`;
-  if(id==='res'){const x=cicloStats(c);
+  let h=`<div class="hd"><b>${CIC.meio?'Mudar meu objetivo':'Próximo ciclo'}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
+  if(id!=='res')h+=`<div class="meta" style="margin:0 0 8px;text-align:right">${CIC.i} de ${PS.length-1}</div><div class="bar" style="margin-bottom:18px"><i style="width:${CIC.i/(PS.length-1)*100}%"></i></div>`;
+  if(id==='res'&&CIC.meio){const x=cicloStats(c);
+    h+=ciHeroAtual(c,x)+ciRel(c,x)+`<div class="coach" style="margin:6px 0 0"><b>COACH // MUDANÇA DE OBJETIVO</b>Este ciclo fecha hoje com o que você já fez, e o relatório dele fica guardado em Perfil › Desempenho › Ciclos. Um novo ciclo começa amanhã, já com o objetivo que você escolher e partindo do que você correu de verdade.</div><button class="b pri full" style="margin-top:16px" onclick="ciGo(1)">Escolher o novo objetivo</button>`}
+  else if(id==='res'){const x=cicloStats(c);
     h+=ciHero(c,x,nm)+ciRel(c,x)+`<div class="coach" style="margin:6px 0 0"><b>COACH // BALANÇO</b>${x.pct>=.9?'Ciclo de quase 100%: constância é o que mais faz um corredor evoluir. Agora vamos ajustar o próximo para continuar subindo sem passar do ponto.':x.pct>=.7?'Ciclo sólido. O que ficou pelo caminho a gente entende melhor com as suas respostas, que mudam o próximo plano.':'Nem todo ciclo sai como planejado, e isso também é informação. Responda com sinceridade que o próximo plano parte do que você realmente aguenta.'}</div>
     <p class="obp" style="margin-top:16px">Agora, algumas perguntas rápidas sobre como foi para você. É com elas que o próximo plano é montado.</p><button class="b pri full" onclick="ciGo(1)">Montar o próximo ciclo</button>`}
   else if(id==='sent')h+=`<div class="obh">Como você se sentiu neste ciclo?</div><p class="obp">Pense no conjunto: cansaço, motivação e o quanto os treinos pesaram.</p>${op('sent',1,'Leve demais','Sobrou energia, dava para mais')}${op('sent',2,'Na medida certa','Desafiador, mas tranquilo')}${op('sent',3,'Pesado','Cansei, mas dei conta')}${op('sent',4,'Exaustivo','Precisei de mais descanso')}`;
   else if(id==='dor')h+=`<div class="obh">Sentiu alguma dor?</div><p class="obp">Marque onde incomodou nas últimas semanas. Se não houve nada, é só continuar.</p><div class="chips fbp">${PARTES.map(p=>`<button class="${a.dor.includes(p)?'on':''}" onclick="ciDor('${p}')">${p}</button>`).join('')}</div><button class="b pri full" style="margin-top:16px" onclick="ciGo(1)">${a.dor.length?'Continuar':'Sem dor, continuar'}</button>`;
   else if(id==='obj'){const ob=a.obj;
-    h+=`<div class="obh">Qual é o seu objetivo agora?</div><p class="obp">Pode seguir com o mesmo ou escolher um novo. É a hora de sonhar um pouco mais alto.</p>${PF&&PF.meta?op('meta','same','Seguir com o mesmo objetivo',esc(metaDe(PF).n)):''}${op('meta','c','Criar constância','Correr com regularidade')}${op('meta','5','Correr 5 km')}${op('meta','10','Correr 10 km')}${op('meta','21','Meia maratona (21 km)')}
+    h+=`<div class="obh">Qual é o seu objetivo agora?</div><p class="obp">${CIC.meio?'Escolha o novo objetivo, ou siga com o mesmo se só quer mudar dias e volume.':'Pode seguir com o mesmo ou escolher um novo. É a hora de sonhar um pouco mais alto.'}</p>${PF&&PF.meta?op('meta','same','Seguir com o mesmo objetivo',esc(metaDe(PF).n)):''}${op('meta','c','Criar constância','Correr com regularidade')}${op('meta','5','Correr 5 km')}${op('meta','10','Correr 10 km')}${op('meta','21','Meia maratona (21 km)')}
     <button class="opt ${a.meta==='x'?'on':''}" onclick="CIC.a.meta='x';ciRender()"><span>Outro objetivo (escrever)<small>Prova com data, tempo-alvo, TAF…</small></span></button>`;
     if(a.meta==='x'){
       h+=`<div class="card" style="margin-top:10px"><div class="lbl">Conte o seu objetivo com as suas palavras</div><textarea id="ci-txt" rows="3" style="width:100%;margin-top:6px" placeholder="Ex.: Correr 10 km em 50 minutos até fevereiro">${esc((ob&&ob.txt)||'')}</textarea><button class="b pri full" style="margin-top:8px" onclick="ciEntende()">Entender meu objetivo</button></div>`;
@@ -4199,7 +4203,7 @@ function ciRender(){
       <div class="grid g3"><div class="cell"><div class="lbl">Treinos</div><span class="num">${P.length}</span></div><div class="cell"><div class="lbl">Pico/sem.</div><span class="num">${Math.round(pico)}<small> km</small></span></div><div class="cell"><div class="lbl">Ritmo leve</div><span class="num" style="font-size:14px">${fmtP(Z.E[0])}–${fmtP(Z.E[1])}</span></div></div>
       ${pf.notas.length?`<div class="coach" style="margin-top:12px"><b>COACH // COMO ADAPTEI</b>${pf.notas.map(esc).join(' ')}</div>`:''}
       <div class="sec">PRIMEIRA SEMANA</div>${w1.map(p=>{const d=parseD(p.date),kd=tipoKind(p),du=durCurta(treinoDurMin(p));return `<div class="day" style="--k:${TK[kd].c}"><div class="d"><span>${DOW[d.getDay()]}</span><b>${pad(d.getDate())}</b></div><div style="min-width:0"><div class="kr">${kChip(kd)}<div style="min-width:0"><div class="pl"><b>${esc(p.titulo)}</b></div><div class="sub">${kmTxt(p.km)} km${du?' · '+du:''}</div></div></div></div><span></span></div>`}).join('')}
-      <button class="b pri full" style="margin-top:14px" onclick="ciDone()">Criar meu próximo ciclo</button>`}}
+      <button class="b pri full" style="margin-top:14px" onclick="ciDone()">${CIC.meio?'Começar o novo ciclo':'Criar meu próximo ciclo'}</button>`}}
   openSheet(h,1);
   const b=$('#sbox .shfx button');if(b){b.removeAttribute('onclick');b.onclick=e=>{e.preventDefault();ciGo(-1)}}}
 window.ciDone=()=>{const pf=cicloPF(CIC.a);delete pf.notas;const c=CIC.a.c||{};PF=pf;LS.set('pf',PF);if(c.fim)LS.set('ciclo',{fim:c.fim,feito:1,ate:'9999'});
@@ -4207,7 +4211,7 @@ window.ciDone=()=>{const pf=cicloPF(CIC.a);delete pf.notas;const c=CIC.a.c||{};P
   if(M&&M.d){const L=metas().filter(x=>x.id!=='plano');L.push({id:'plano',tipo:'corrida',nome:M.n.toUpperCase(),dist:M.dist,...(M.alvo?{tempo:M.alvo}:{}),ini:PF.inicio,fim:P.length?P[P.length-1].date:PF.inicio});L.sort((a,b)=>a.fim<b.fim?-1:1);LS.set('metas',L)}
   _pk='';closeSheet();toast('PRÓXIMO CICLO CRIADO');go('ini');render()};
 
-window.redoPlan=()=>{if(!confirm('Responder o questionário de novo? Quando terminar, o plano atual é trocado pelo novo. Os treinos que você criou à mão continuam.'))return;OB={i:0,a:null,force:1};closeSheet();go('ini')};
+window.redoPlan=()=>{if(PF||isIgor())return openCiclo(1);if(!confirm('Responder o questionário de novo? Quando terminar, o plano atual é trocado pelo novo. Os treinos que você criou à mão continuam.'))return;OB={i:0,a:null,force:1};closeSheet();go('ini')};
 // trocar a marca do relógio a qualquer momento (fica no plano; sem plano, guardado à parte)
 const trocaRel=mc=>`<label class="meta" style="display:block;margin-top:12px">Seu relógio<select class="inp" style="margin-top:4px;width:100%" onchange="setRel(this.value)">${[['nenhum','Não uso relógio'],...Object.entries(MARCAS)].map(([k,n])=>`<option value="${k}" ${k===(mc||'nenhum')?'selected':''}>${n}</option>`).join('')}</select></label>`;
 window.setRel=v=>{if(PF){PF.relogio=v;LS.set('pf',PF)}else LS.set('relogio',v);toast(v==='nenhum'?'Sem relógio':'Relógio: '+(MARCAS[v]||v));render()};
@@ -6015,8 +6019,10 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
    Tudo é calculado no aparelho, comparando o que o app vê agora com o que já viu antes (NT.base).
    Curtidas e comentários vêm do servidor; território, recordes, conquistas e disposição vêm dos próprios dados. */
 (()=>{try{const m=location.search.match(/[?&]seg=(i\d{3,12})/i);if(m){const id=m[1].toLowerCase();history.replaceState(null,'',location.pathname);setTimeout(()=>{if(temConta()&&id!==CFG.athlete)openPerfilAmigo(id)},3500)}}catch(e){}})();
-setTimeout(()=>{try{checaNivel()}catch(e){}},5000); // sobe de nível: a comemoração aparece também ao abrir o app
-const BUILD='2026-12-03o'; // troque a cada publicação: o app confere sozinho se há versão nova
+setTimeout(()=>{try{checaNivel()}catch(e){}},5000);
+// zonas de FC ainda estimadas: avisa uma vez para igualar às do relógio
+setTimeout(()=>{try{if(Array.isArray(CFG.zfc)||LS.get('zfcAsk')||!CFG.athlete||document.querySelector('#sbox .hd')||!D.acts.some(r=>isRun(r)&&(r.hr||r.hrmax)))return;LS.set('zfcAsk',ymd(TODAY()));openSheet(`<div class="hd"><b>Zonas de FC do relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="line-height:1.5;margin:0 0 14px">Hoje as suas zonas de frequência cardíaca são estimadas pela FC máxima (${maxHr()} bpm), então a Zona 5 pode não bater com a do seu relógio. Informe os números do relógio e o app passa a mostrar as mesmas zonas em todas as corridas.</p><button class="b pri full" onclick="closeSheet();openZonasFC()">Igualar às do relógio</button><button class="ciclx" onclick="closeSheet()">Agora não</button>`)}catch(e){}},9000); // sobe de nível: a comemoração aparece também ao abrir o app
+const BUILD='2026-12-03q'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
