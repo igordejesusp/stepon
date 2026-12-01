@@ -991,6 +991,13 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .rcsh{margin:6px 0 16px;display:flex;filter:drop-shadow(0 6px 22px rgba(74,158,255,.55))}
 .rcbt{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 .rcc{position:relative;overflow:hidden;cursor:pointer;background:linear-gradient(160deg,#1f6fe0,#0a1c4d 70%);border:1px solid rgba(143,196,255,.35);color:#fff}.rcc .rccg{position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(143,208,255,.55),transparent 70%)}.rcc>*{position:relative}.rcc .rck{color:#cfe6ff;margin-bottom:8px}.rcc h2{margin:0 0 6px;font-size:22px;color:#fff}.rcc p{margin:0 0 12px;color:rgba(255,255,255,.85);font-size:14px;line-height:1.45}.rccb{display:inline-block;padding:9px 16px;border-radius:999px;background:#fff;color:#0a1c4d;font-weight:800;font-size:14px}
+.cgg{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:6px 4px 12px}
+.cgc{position:relative;aspect-ratio:9/16;padding:0;border:0;border-radius:22px;overflow:hidden;background:conic-gradient(#3a3f46 25%,#2b3036 0 50%,#3a3f46 0 75%,#2b3036 0) 0 0/24px 24px;outline:3px solid transparent;outline-offset:3px;cursor:pointer}
+.cgc canvas{width:100%;height:100%;display:block}.cgc.on{outline-color:#fff}
+.cgk{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:#fff;display:none;place-items:center}.cgc.on .cgk{display:grid}.cgk svg{width:18px;height:18px;fill:none;stroke:#111;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.cgb{position:sticky;bottom:0;display:flex;justify-content:space-around;margin:0 -16px;padding:18px 8px calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(0,0,0,0),#000 30%)}
+.cgb button{background:none;border:0;color:#fff;font-size:14px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:84px;cursor:pointer}
+.cgb i{width:58px;height:58px;border-radius:50%;background:#3a3a3c;display:grid;place-items:center}.cgb svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -3730,7 +3737,7 @@ window.closeSheet=()=>{scanPara();$('#sheet').classList.remove('on')};
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
 /* ================= cartão para compartilhar (PNG com fundo transparente, para stories) ================= */
-const CART={id:null,corta:1};
+const CART={id:null,corta:0}; // sem esconder o começo e o fim do trajeto (Igor, 01/12/2026)
 const SIMB=[[19.20,77.67,8.20],[39.82,59.64,12.99],[69.18,33.94,19.82]]; // os três discos do símbolo (cx, cy, r num quadro de 100)
 // trajeto da corrida; por padrão sem os 200 m do começo e do fim, para não mostrar onde a pessoa mora
 function cartTrack(id,corta){
@@ -3802,22 +3809,28 @@ function drawCart(cv){
     cartNome(ctx,W/2,1565,92,'c');
   }
 }
-window.cartTpl=k=>{CART.tpl=k;document.querySelectorAll('.cartes button').forEach(b=>b.classList.toggle('pri',b.dataset.k===k));drawCart($('#cart'))};
+// modelos em grade, como no Strava: toque para escolher; embaixo, Salvar, Copiar e Compartilhar com ícones
+const CART_ICO={
+  salvar:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v7M8.800 11.800 12 15l3.200-3.200"/></svg>',
+  copiar:'<svg viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11" rx="2.500"/><path d="M15.500 8.500V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>',
+  compartilhar:'<svg viewBox="0 0 24 24"><path d="M12 15V4M8.200 7.600 12 3.800l3.800 3.800"/><path d="M6 11H5.500A1.500 1.500 0 0 0 4 12.500v6A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500v-6a1.500 1.500 0 0 0-1.500-1.500H18"/></svg>'};
+function cartMiniaturas(){ // desenha cada modelo no quadro cheio e copia reduzido para o cartão da grade
+  const full=document.createElement('canvas'),k0=CART.tpl;
+  CART_TPL.forEach(([k])=>{const m=document.getElementById('cm-'+k);if(!m)return;CART.tpl=k;drawCart(full);const c=m.getContext('2d');m.width=360;m.height=640;c.drawImage(full,0,0,360,640)});
+  CART.tpl=k0}
+window.cartTpl=k=>{CART.tpl=k;document.querySelectorAll('.cgc').forEach(b=>b.classList.toggle('on',b.dataset.k===k));drawCart($('#cart'))};
 window.openCartao=async id=>{
   CART.id=id;CART.tpl=CART.tpl||'c';
-  try{await LOGO_CART.decode()}catch(e){}
   if(!AX[id]){try{await loadAX(id);LS.set('ax5',AX)}catch(e){}}
+  try{await LOGO_CART.decode()}catch(e){}
   openSheet(`<div class="hd"><b>Compartilhar treino</b><button class="b sm" onclick="closeSheet()">✕</button></div>
-  <div class="cartes">${CART_TPL.map(([k,n])=>`<button class="b sm${k===CART.tpl?' pri':''}" data-k="${k}" onclick="cartTpl('${k}')">${n}</button>`).join('')}</div>
-  <div class="cartbg dark"><canvas id="cart" style="display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:58vh"></canvas></div>
-  <label class="row" style="gap:10px;margin-top:12px;flex-wrap:nowrap;font-size:13px"><input type="checkbox" ${CART.corta?'checked':''} onchange="cartCorta(this.checked)" style="width:22px;height:22px;flex:none"><span>Esconder os 200 m do começo e do fim, para não mostrar onde você mora</span></label>
-  <div class="grid g2" style="margin-top:12px"><button class="b pri" onclick="cartShare()">Compartilhar</button><button class="b" onclick="cartSave()">Salvar imagem</button></div>
-  <p class="meta" style="margin-top:8px">A imagem tem fundo transparente: dá para colocar em cima de uma foto nos stories.</p>
-  <div style="height:18px"></div>`,1);
+  <div class="cgg">${CART_TPL.map(([k,n])=>`<button class="cgc${k===CART.tpl?' on':''}" data-k="${k}" onclick="cartTpl('${k}')" aria-label="${n}"><canvas id="cm-${k}"></canvas><span class="cgk"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span></button>`).join('')}</div>
+  <canvas id="cart" hidden></canvas>
+  <div class="cgb"><button onclick="cartSave()"><i>${CART_ICO.salvar}</i>Salvar</button><button onclick="cartCopy()"><i>${CART_ICO.copiar}</i>Copiar</button><button onclick="cartShare()"><i>${CART_ICO.compartilhar}</i>Compartilhar</button></div>`,1);
   const bk=$('#sbox .shfx button');if(bk){bk.removeAttribute('onclick');bk.onclick=e=>{e.preventDefault();openAct(id)}}
-  drawCart($('#cart'));
+  drawCart($('#cart'));setTimeout(cartMiniaturas,30);
 };
-window.cartCorta=v=>{CART.corta=v?1:0;drawCart($('#cart'))};
+window.cartCopy=async()=>{const b=await cartBlob();if(!b)return toast('NÃO FOI POSSÍVEL GERAR A IMAGEM');try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('IMAGEM COPIADA')}catch(e){toast('NÃO FOI POSSÍVEL COPIAR')}};
 const cartBlob=()=>new Promise(r=>$('#cart').toBlob(r,'image/png'));
 window.cartSave=async()=>{const b=await cartBlob();if(!b)return toast('NÃO FOI POSSÍVEL GERAR A IMAGEM');const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='stepon.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('IMAGEM SALVA')};
 window.cartShare=async()=>{const b=await cartBlob();if(!b)return toast('NÃO FOI POSSÍVEL GERAR A IMAGEM');const f=new File([b],'stepon.png',{type:'image/png'});
@@ -6130,7 +6143,7 @@ function recapCard(visto){const ano=recapAno();if(!ano||!!LS.get('rcpVisto'+ano)
   :`<div class="card rcc" onclick="openRecap(${ano})"><div class="rccg"></div><div class="rck">NOVIDADE</div><h2>Seu ${ano} na corrida chegou</h2><p>${dkF1(d.dist/1000)} km, ${d.n} corridas e muita história. Toque para ver o seu ano.</p><span class="rccb">Ver meu resumo</span></div>`}
 function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length||!recapDados(ano))return;if(ntAdd('rcp:'+ano,'conquista','Seu '+ano+' na corrida chegou','Veja o resumo do seu ano em corrida',{go:{k:'recap',a:ano},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){}}
 
-const BUILD='2026-12-03w'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-03x'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
