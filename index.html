@@ -3764,7 +3764,7 @@ function cartTrack(id,corta){
 }
 const tempoCart=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${pad(m)}min`:`${m}min ${pad(x)}s`};
 // imagens com fundo transparente para stories (estilo dos modelos do Strava, na identidade do StepOn: azul, "StepOn" branco e o S com ponto)
-const CART_TPL=[['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
+const CART_TPL=[['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['g','Mapa gigante'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
 const CART_AZUL='#4a9eff',CART_F='-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif';
 const CART_S=[[66,24],[27,35],[73,65],[14,79]];
 // o S com o ponto (símbolo do StepOn), só em branco
@@ -3796,7 +3796,7 @@ function drawSticker(cv){
     L.forEach(([l,v],i)=>{const y=590+i*168;ctx.font=`600 40px ${F}`;ctx.fillText(l,W/2,y);ctx.font=`800 78px ${F}`;ctx.fillText(v,W/2,y+82)});
     cartNome(ctx,W/2,590+(L.length-1)*168+82+150,86,'c'); // logo logo abaixo do último dado
   }else if(t==='h'){
-    cartNome(ctx,60,885,104,'l');
+    cartNome(ctx,60,885,99,'l');
     ctx.textAlign='left';[['Distância',60],['Ritmo',385],['Tempo',705]].forEach(([l,x])=>{ctx.font=`600 38px ${F}`;ctx.fillText(l,x,1030);ctx.font=`800 62px ${F}`;ctx.fillText(st[l],x,1102)});
   }else if(t==='p'){
     const S=((AX[CART.id]||{}).splits||[]).filter(s=>!s.part).slice(0,14);
@@ -3808,18 +3808,13 @@ function drawSticker(cv){
         ctx.fillStyle='#fff';ctx.font=`600 36px ${F}`;ctx.textAlign='right';ctx.fillText(fmtP(s.t),1000,y+12)});
       ctx.shadowBlur=8;cartNome(ctx,W/2,990+S.length*66+70,60,'c');
     }else{ctx.font=`600 44px ${F}`;ctx.fillText('Este treino não tem parciais por km.',118,1000)}
-  }else if(t==='q'){ // parciais grandes: por etapa (tiros, fartlek...) ou, sem etapas, por km
-    const x0=AX[CART.id]||{};let Rw=[];
-    if(x0.etapas&&x0.etapas.length>=2){const N=nomearEtapas(x0.etapas,a);Rw=x0.etapas.map((e,i)=>({n:i+1,nm:(nm=>/^(Volta|Etapa) \d+$/.test(nm)?'':nm)(nomeCurto(N[i]||{nome:'Etapa '+(i+1)})),p:e.t/e.d*1000}))}
-    else Rw=(x0.splits||[]).filter(s=>!s.part).map(s=>({n:s.km,nm:'',p:s.t}));
-    Rw=Rw.slice(0,30);ctx.textAlign='left';ctx.font=`800 100px ${F}`;ctx.fillText('Parciais',100,290);ctx.textAlign='right';ctx.font=`500 34px ${F}`;ctx.fillStyle='rgba(255,255,255,.7)';ctx.fillText('ritmo /km',980,290);
-    if(Rw.length){const top=380,bot=1640,rh=Math.min(130,(bot-top)/Rw.length),fs=Math.round(rh*.5);
-      Rw.forEach((r,i)=>{const y=top+i*rh+rh*.66;ctx.shadowBlur=6;ctx.textAlign='left';ctx.font=`700 ${fs}px ${F}`;ctx.fillStyle='rgba(255,255,255,.72)';ctx.fillText(String(r.n),100,y);const nw=ctx.measureText(String(r.n)).width;
-        if(r.nm){ctx.font=`500 ${Math.round(fs*.62)}px ${F}`;ctx.fillText(r.nm,100+Math.max(nw,fs*1.1)+24,y)}
-        ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font=`800 ${fs}px ${F}`;ctx.fillText(fmtP(r.p),980,y);
-        ctx.shadowBlur=0;ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(100,top+(i+1)*rh-4);ctx.lineTo(980,top+(i+1)*rh-4);ctx.stroke()});
-      cartNome(ctx,W/2,Math.min(1790,top+Rw.length*rh+130),72,'c')
-    }else{ctx.textAlign='left';ctx.font=`600 44px ${F}`;ctx.fillText('Este treino não tem parciais.',100,420)}
+  }else if(t==='q'){ // parciais por etapa (só treinos com etapas): número, barra de ritmo e ritmo
+    const Rw=cartEtapas(a);ctx.textAlign='left';ctx.font=`800 96px ${F}`;ctx.fillText('Parciais',100,300);
+    if(Rw.length){const sp=Rw.map(r=>1/r.p),mn=Math.min(...sp),mx=Math.max(...sp),top=400,bot=1600,rh=Math.min(120,(bot-top)/Rw.length),fs=Math.round(rh*.42),bh=Math.round(rh*.42),x0=100+fs*2.1,xm=800;
+      Rw.forEach((r,i)=>{const y=top+i*rh+rh/2,w=(xm-x0)*(mx>mn?.35+.65*(1/r.p-mn)/(mx-mn):1);ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.font=`700 ${fs}px ${F}`;ctx.textAlign='left';ctx.fillText(String(r.n),100,y+fs*.36);
+        ctx.fillStyle=CART_AZUL;cartRR(ctx,x0,y-bh/2,w,bh,bh/2);ctx.fill();
+        ctx.fillStyle='#fff';ctx.font=`700 ${fs}px ${F}`;ctx.textAlign='right';ctx.fillText(fmtP(r.p),980,y+fs*.36)});
+      cartNome(ctx,W/2,Math.min(1790,top+Rw.length*rh+150),72,'c')}
   }else if(t==='l'){ // trajeto grande em cima; nome à esquerda e lista com pontinhos embaixo
     cartRota(ctx,CART.id,CART.corta,W/2,735,840,810,16);
     cartNome(ctx,116,1490,64,'l');
@@ -3829,14 +3824,22 @@ function drawSticker(cv){
       for(let x=116+lw+20;x<964-vw-20;x+=17){ctx.beginPath();ctx.arc(x,y-9,2.2,0,Math.PI*2);ctx.fill()}});
   }else if(t==='t'){ // trajeto grande, nome no meio, três dados e o S embaixo
     cartRota(ctx,CART.id,CART.corta,W/2,705,960,930,18);
-    ctx.textAlign='center';[['Distância',174],['Ritmo',534],['Tempo',860]].forEach(([l,x])=>{ctx.font=`600 34px ${F}`;ctx.fillText(l,x,1335);ctx.font=`800 56px ${F}`;ctx.fillText(st[l],x,1400)});
-    cartNome(ctx,W/2,1640,80,'c');
+    ctx.textAlign='center';[['Distância',174],['Ritmo',534],['Tempo',860]].forEach(([l,x])=>{ctx.font=`600 34px ${F}`;ctx.fillText(l,x,1255);ctx.font=`800 56px ${F}`;ctx.fillText(st[l],x,1320)});
+    cartNome(ctx,W/2,1560,80,'c');
+  }else if(t==='g'){ // mapa gigante; distância, ritmo e tempo em coluna no canto (o trajeto pode passar por trás); logo embaixo
+    cartRota(ctx,CART.id,CART.corta,W/2+20,930,1000,1380,22);
+    ctx.textAlign='left';[['Distância',250],['Ritmo',430],['Tempo',610]].forEach(([l,y])=>{ctx.shadowBlur=14;ctx.font=`600 36px ${F}`;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(l,84,y);ctx.font=`800 72px ${F}`;ctx.fillStyle='#fff';ctx.fillText(st[l],84,y+72)});
+    cartNome(ctx,84,1740,84,'l');
   }else{ // dados empilhados em cima, trajeto menor no meio e o nome embaixo
     ctx.textAlign='center';[['Distância',360],['Ritmo',585],['Tempo',808]].forEach(([l,y])=>{ctx.font=`600 38px ${F}`;ctx.fillText(l,W/2,y);ctx.font=`800 88px ${F}`;ctx.fillText(st[l],W/2,y+80)});
     cartRota(ctx,CART.id,CART.corta,W/2,1185,484,451,12);
     cartNome(ctx,W/2,1515,92,'c');
   }
 }
+// etapas do treino (tiros, fartlek...) para o modelo Parciais; vazio quando o treino não tem etapas
+function cartEtapas(a){const x=AX[CART.id]||{};if(!x.etapas||x.etapas.length<2)return [];return x.etapas.map((e,i)=>({n:i+1,p:e.t/e.d*1000})).filter(r=>r.p>0&&isFinite(r.p)).slice(0,30)}
+const cartTemEtapas=()=>cartEtapas(D.acts.find(x=>x.id===CART.id)).length>=2;
+const cartLista=()=>CART_TPL.filter(([k])=>k!=='q'||cartTemEtapas());
 // modelos em grade, como no Strava: toque para escolher; embaixo, Salvar, Copiar e Compartilhar com ícones
 const CART_ICO={
   editar:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19.500 8.500a2.100 2.100 0 0 0-3-3L5 17z"/><path d="M14.500 7.500l3 3"/></svg>',
@@ -3845,7 +3848,7 @@ const CART_ICO={
   compartilhar:'<svg viewBox="0 0 24 24"><path d="M12 15V4M8.200 7.600 12 3.800l3.800 3.800"/><path d="M6 11H5.500A1.500 1.500 0 0 0 4 12.500v6A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500v-6a1.500 1.500 0 0 0-1.500-1.500H18"/></svg>'};
 function cartMiniaturas(){ // desenha cada modelo no quadro cheio e copia reduzido para o cartão da grade
   const full=document.createElement('canvas'),k0=CART.tpl;
-  CART_TPL.forEach(([k])=>{const m=document.getElementById('cm-'+k);if(!m)return;CART.tpl=k;drawCart(full,{base:1});const c=m.getContext('2d');m.width=360;m.height=640;c.drawImage(full,0,0,360,640)});
+  cartLista().forEach(([k])=>{const m=document.getElementById('cm-'+k);if(!m)return;CART.tpl=k;drawCart(full,{base:1});const c=m.getContext('2d');m.width=360;m.height=640;c.drawImage(full,0,0,360,640)});
   CART.tpl=k0}
 /* VIDRO */
 /* ---------- modelos "vidro": painel de vidro fosco, com foto de fundo desfocada de verdade ou transparente ---------- */
@@ -3929,12 +3932,13 @@ window.openCartao=async id=>{
   try{await LOGO_CART.decode()}catch(e){}
   try{if(AX[id]&&AX[id].etapas===undefined&&temConta())await loadEtapas(id)}catch(e){}
   try{await fotosLoad(CFG.athlete)}catch(e){}
+  if(CART.tpl==='q'&&!cartTemEtapas())CART.tpl='c';
   CART.av=null;try{const src=myPic();if(src&&src!=='avatar.svg')await new Promise(r=>{const i=new Image();if(!/^data:/.test(src))i.crossOrigin='anonymous';i.onload=()=>{CART.av=i;r()};i.onerror=()=>r();i.src=src;setTimeout(r,2500)})}catch(e){}
   openSheet(`<div class="hd"><b>Compartilhar treino</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <div class="cgf"><div class="cgfh"><div><b>Foto de fundo</b><small id="cg-fs"></small></div><button id="cg-ck" class="cgck" onclick="cartUsaFoto()" aria-label="Usar foto de fundo"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button></div>
     <div id="cg-fo" style="display:none"><div class="cgfb"><button onclick="cartFoto()">Escolher foto</button><button onclick="cartFoto(1)">Tirar foto</button></div><div id="cg-fa" class="cgfa"></div></div>
     <input type="file" id="cart-f" accept="image/*" hidden onchange="cartFotoLida(this)"><input type="file" id="cart-fc" accept="image/*" capture="environment" hidden onchange="cartFotoLida(this)"></div>
-  <div class="cgg">${CART_TPL.map(([k,n])=>`<button class="cgc${k===CART.tpl?' on':''}" data-k="${k}" onclick="cartTpl('${k}')" aria-label="${n}"><canvas id="cm-${k}"></canvas><span class="cgk"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span></button>`).join('')}</div>
+  <div class="cgg">${cartLista().map(([k,n])=>`<button class="cgc${k===CART.tpl?' on':''}" data-k="${k}" onclick="cartTpl('${k}')" aria-label="${n}"><canvas id="cm-${k}"></canvas><span class="cgk"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span></button>`).join('')}</div>
   <canvas id="cart" hidden></canvas>
   <div class="cgb" id="cg-b"></div>`,1);
   $('#sheet').classList.add('cartsh');
@@ -6274,7 +6278,7 @@ function recapCard(visto){const ano=recapAno();if(!ano||!!LS.get('rcpVisto'+ano)
   :`<div class="card rcc" onclick="openRecap(${ano})"><div class="rccg"></div><div class="rck">NOVIDADE</div><h2>Seu ${ano} na corrida chegou</h2><p>${dkF1(d.dist/1000)} km, ${d.n} corridas e muita história. Toque para ver o seu ano.</p><span class="rccb">Ver meu resumo</span></div>`}
 function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length||!recapDados(ano))return;if(ntAdd('rcp:'+ano,'conquista','Seu '+ano+' na corrida chegou','Veja o resumo do seu ano em corrida',{go:{k:'recap',a:ano},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){}}
 
-const BUILD='2026-12-04b'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04c'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
