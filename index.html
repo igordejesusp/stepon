@@ -1016,6 +1016,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .cgeb{display:flex;gap:10px;justify-content:center}.cgeb button{padding:9px 16px;border-radius:999px;border:0;background:#2c2c2e;color:#fff;font-weight:600;font-size:13px}
 .rcgl>div{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.rcgl>div>span{display:block;min-width:0}
 .rcp{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 11px 5px 8px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:700;font-size:15px;color:#fff;margin-bottom:6px}.rcp svg{width:13px;height:13px;fill:currentColor}.rcp.up svg{color:#7ee2a0}.rcp.dn svg{color:#ff8f8f}.rcp small{display:inline;margin:0 0 0 3px;font-size:11px;font-weight:500;color:rgba(255,255,255,.7)}
+.feedseg{margin:2px 0 12px}.feedseg button{min-height:36px}
 </style>
 </head>
 <body>
@@ -1031,6 +1032,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
   <section class="view on" id="v-ini"><div class="wrap" id="ini"></div></section>
   <section class="view" id="v-cal"><div class="wrap" id="cal"></div></section>
   <section class="view" id="v-des"><div class="wrap" id="des"></div></section>
+  <section class="view" id="v-feed"><div class="wrap" id="feed"></div></section>
   <section class="view" id="v-comp"><div class="wrap" id="comp"></div></section>
   <section class="view" id="v-mais"><div class="wrap" id="mais"></div></section>
   <section class="view" id="v-perf"><div class="wrap" id="perf"></div></section>
@@ -1040,8 +1042,8 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 
 <nav id="tabbar">
   <button data-v="ini" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Início</button>
+  <button data-v="feed"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7.5" rx="1.8"/><rect x="4" y="13" width="16" height="7.5" rx="1.8"/></svg>Feed</button>
   <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
-  <button data-v="des"><svg viewBox="0 0 24 24"><path d="M6 3v18M6 4h11l-2 4 2 4H6"/></svg>Desafios</button>
   <button data-v="comp"><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mapa</button>
   <button data-v="perf"><span class="tabav"><img id="avimg" src="avatar.svg" alt=""><i id="avst"></i></span>Perfil</button>
 </nav>
@@ -2604,6 +2606,7 @@ function rCal(){
       h+=`<div class="mc ${d.getMonth()!==mo?'out':''} ${ds===ds0?'today':''}" style="${kd2?'--k:'+TK[kd2].c:''}" onclick="openDay('${ds}')"><span class="n">${d.getDate()}</span>${kd2?`<span class="ki">${kSvg(kd2)}</span>`:''}${rk?`<span class="k">${(rk/1000).toFixed(1)}</span>`:p?`<span class="k p">${p.km}</span>`:'<span></span>'}${p?`<span class="dot ${st==='cumprido'||st==='parcial'?'f':st==='perdido'?'x':''}"></span>`:rk?'<span class="dot f"></span>':'<span></span>'}</div>`}
     h+=`</div>${glw('e',2)}<div class="row meta" style="gap:14px;margin-top:8px"><span><span style="color:var(--blue)">●</span> concluído</span><span><span style="color:var(--blue)">○</span> planejado</span><span style="color:var(--bad)">● perdido</span></div><div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between"><span class="lbl">Total corrido no mês</span><span class="num">${km(tot)} km</span></div></div><p class="calleg"><a onclick="calLegenda()">ⓘ Legenda</a></p>`;
   }
+  try{const b=desBlocos();h+=b.prog+b.obj}catch(e){lgErro(e)}
   $('#cal').innerHTML=h;
 }
 window.calSet=m=>{calMode=m;rCal()};
@@ -2661,7 +2664,7 @@ function metaStatus(m){
   let best=null;for(const a of runs){const t=bestIn(a,m.dist)||a.mov;if(t&&(!best||t<best.t))best={t,a}}
   return {ok:!!best&&(!m.tempo||best.t<=m.tempo),best,prog:best?(m.tempo?Math.min(1,m.tempo/best.t):1):maior/m.dist,maior,dias,fora:hoje>m.fim,antes:hoje<m.ini};
 }
-function rDes(){
+function desBlocos(){
   const t=TODAY(),m=monday(t),runs=D.acts.filter(isRun);
   const sum=(a,b)=>runs.filter(x=>x.date.slice(0,10)>=a&&x.date.slice(0,10)<=b).reduce((s,x)=>s+(x.dist||0),0)/1000;
   const wk=sum(ymd(m),ymd(addD(m,6))),wkPlan=plan().filter(p=>p.date>=ymd(m)&&p.date<=ymd(addD(m,6))).reduce((s,p)=>s+p.km,0)||15;
@@ -2676,13 +2679,34 @@ function rDes(){
   const rgc=[['Semana',`${vg(wk.toFixed(1))} / ${vg(wkPlan)} km`,wk/wkPlan,'#4a9eff'],[MES[t.getMonth()].charAt(0)+MES[t.getMonth()].slice(1).toLowerCase(),`${vg(mo.toFixed(1))} / ${vg(moAlvo)} km`,mo/moAlvo,'#34c759'],['Constância',seq>4?`${seq} semanas seguidas com 2+ corridas`:`${seq} de 4 semanas com 2+ corridas`,seq/4,'#ff7a2f']];
   const arc=(r,v,c)=>{const C=2*Math.PI*r,f=isFinite(v)?clamp(v,0,1):0;return `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="12"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 80 80)"/>`};
   let h=`<div class="sec">PROGRESSO</div><div class="card dsr"><svg viewBox="0 0 160 160" width="148" height="148">${arc(68,rgc[0][2],rgc[0][3])}${arc(51,rgc[1][2],rgc[1][3])}${arc(34,rgc[2][2],rgc[2][3])}</svg><div class="dsl">${rgc.map(c=>`<div><b><i style="background:${c[3]}"></i>${c[0]}<em>${isFinite(c[2])?Math.round(clamp(c[2],0,1)*100):0}%</em></b><span>${c[1]}</span></div>`).join('')}</div></div>`;
-  h+=glw('e')+blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
+  const prog=h;h='';
   const M=PF&&metaDe(PF);
   h+=`<div class="sec">OBJETIVO DO PLANO</div><div class="card"><p class="empty" style="color:var(--txt)">${PF?`Seus treinos seguem o objetivo <b style="color:var(--hi)">${M?M.n:'do questionário'}</b>, com os dias e o volume que você informou.`:'Seus treinos seguem o plano de novembro montado pelo Coach.'}</p>
     <p class="empty" style="margin-top:6px">Mudou de objetivo, de dias ou de ritmo? O ciclo atual fecha hoje, com relatório guardado, e um novo começa amanhã.</p>
     <button class="b full" style="margin-top:10px" onclick="redoPlan()">Mudar meu objetivo</button></div>`;
-  $('#des').innerHTML=h;
+  return {prog,obj:h};
 }
+/*FEED*/
+/* ================= aba Feed: corridas de quem você segue (ou de todos) e as suas, da mais nova para a mais antiga ================= */
+let FEEDM=LS.get('feedm','g'),FEEDN=10;
+window.feedModo=m=>{FEEDM=m;LS.set('feedm',m);FEEDN=10;render();const v=$('#v-feed');if(v)v.scrollTop=0};
+function feedItens(){
+  const L=[],a0=D.athlete||{};
+  D.acts.filter(a=>isRun(a)&&PRIV[a.id]!=='e').forEach(a=>L.push({meu:1,mk:isMk(a),dono:CFG.athlete,id:a.id,date:a.date,nome:a0.name||'Você',pic:myPic(),titulo:a.name,dist:a.dist,mov:a.mov,hr:a.hr,src:devNome(a),cidade:a0.city,map:(AX[a.id]||{}).map?'own':null,priv:PRIV[a.id],run:1}));
+  PUBL.filter(u=>u.id!==CFG.athlete&&(FEEDM==='g'||(FR.fol||[]).includes(u.id))).forEach(u=>(u.runs||[]).slice(0,15).forEach(r=>L.push({dono:u.id,id:r.id,date:r.date,nome:frNome(u.id),pic:frPic(u.id),titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',map:r.map,run:1,abre:1})));
+  return L.sort((x,y)=>String(y.date)<String(x.date)?-1:1)}
+function rFeed(){
+  if(temConta()&&Date.now()-LS.get('pubAt',0)>60e3&&!window._feedPull){window._feedPull=1;Promise.resolve().then(()=>pullAll()).catch(e=>lgErro(e)).then(()=>frCall('lista').catch(e=>lgErro(e))).then(()=>{window._feedPull=0;LS.set('pubAt',Date.now());if(VIEW==='feed')render()})}
+  const L=feedItens(),vis=L.slice(0,FEEDN),outros=L.some(x=>!x.meu),DPA=(()=>{try{return desPorAtiv(D.acts.filter(isRun))}catch(e){return {}}})();
+  let h=`<div class="seg feedseg"><button class="${FEEDM==='a'?'on':''}" onclick="feedModo('a')">SEGUINDO</button><button class="${FEEDM==='g'?'on':''}" onclick="feedModo('g')">GERAL</button></div>`;
+  h+=recapCard(0);
+  try{h+=eventoBloco()||''}catch(e){lgErro(e)}
+  if(!outros)h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">${FEEDM==='a'?'NINGUÉM POR AQUI AINDA':'SÓ VOCÊ POR ENQUANTO'}</div><p class="empty" style="margin-top:4px;color:var(--txt)">${FEEDM==='a'?'Siga amigos para ver as corridas deles aqui.':'Quando mais gente entrar no ranking, as corridas aparecem aqui.'}</p><button class="b pri full" style="margin-top:10px" onclick="openAmigos()">Encontrar amigos</button></div>`;
+  h+=vis.length?'<div class="fflat">'+vis.map(x=>feedCard({...x,des:x.meu?DPA[x.id]:undefined})).join('')+'</div>':'<p class="empty" style="margin-top:14px">Ainda não há corridas para mostrar.</p>';
+  if(L.length>FEEDN)h+=`<button class="b more" onclick="FEEDN+=10;render()">Ver mais (${L.length-FEEDN} restantes)</button>`;
+  $('#feed').innerHTML=h;
+  setTimeout(()=>{const K=vis.map(x=>x.dono+':'+x.id);socLoad(K);juntosLoad(vis.filter(x=>x.meu).map(x=>x.dono+':'+x.id));[...new Set(vis.map(x=>x.dono))].slice(0,8).forEach(d=>fotosPede(d,()=>{if(VIEW==='feed')render()}))},0)}
+function rDes(){const b=desBlocos();$('#des').innerHTML=b.prog+glw('e')+blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()")+b.obj}
 window.openMeta=id=>{
   const m=metas().find(x=>x.id===id)||{tipo:'corrida',nome:'',dist:10000,ini:ymd(TODAY()),fim:ymd(addD(TODAY(),30))};
   const ex=!!id,opt=(arr,c)=>arr.map(([v,l])=>`<option value="${v}" ${v===c?'selected':''}>${l}</option>`).join('');
@@ -3001,6 +3025,8 @@ function rPerf(){
     {const me=(TD||[]).find(x=>x.u.me);h+=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Meu território</b><span>›</span></div>${me?linhaI(`<span class="li-ic" style="background:${me.cor}33"><span class="li-dot" style="background:${me.cor}"></span></span>`,fmtKm2(me.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(me.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo para dominar uma área','')}</div>`}
     h+=ciclosCard();
     if(!SIMPLES()){const tr=rMais(1);const k=tr.lastIndexOf('<div class="card blc"');h+=k>0?tr.slice(0,k)+glw('e')+tr.slice(k):tr}
+  }else if(PT==='des'){
+    h+=glw('e')+blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
   }else if(PT==='ativ'){
     SOCV=null;fotosPede(CFG.athlete,render);const L=D.acts.slice(0,FLIM),DPA=desPorAtiv(D.acts.filter(isRun));
     h+='<div class="fflat">'+L.map(x=>feedCard({id:x.id,dono:CFG.athlete,nome:a.name||'Atleta',pic:myPic(),date:x.date,titulo:x.name,src:devNome(x),cidade:a.city,dist:x.dist,mov:x.mov,hr:x.hr,run:isRun(x),map:(AX[x.id]||{}).map?'own':null,meu:1,mk:isMk(x),priv:PRIV[x.id],des:DPA[x.id],com:isMk(x)?[x.de]:null})).join('')+'</div>';if(!L.length)h+='<p class="empty">Sem atividades.</p>';
@@ -3153,8 +3179,8 @@ window.openBlk=(k,manter)=>{const B=BLK[k];if(!B)return;const sb=$('#sbox'),top=
   openSheet(`<div class="hd"><b>${B.t}</b><button class="b sm" onclick="closeSheet()">✕</button></div>${B.h}`,['cond','met','fis'].includes(k));sb.dataset.blk=k;if(manter)sb.scrollTop=top};
 let PT=LS.get('pt','prog'),FLIM=6;
 window.pTab=v=>{PT=v;LS.set('pt',v);render();$('#v-perf').scrollTop=0};
-const PTI={prog:'<svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-4M12 16V6M17 16v-7"/></svg>',ativ:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z"/></svg>',gal:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M9.5 4v16M14.5 4v16"/></svg>'};
-const pTabs=(_,cur,fn)=>`<div class="ptabs">${[['prog','Desempenho'],['ativ','Atividades'],['gal','Galeria']].map(([k,n])=>`<button class="${cur===k?'on':''}" onclick="${fn}('${k}')">${PTI[k]}<span>${n}</span></button>`).join('')}</div>`;
+const PTI={des:'<svg viewBox="0 0 24 24"><path d="M6 3v18M6 4h11l-2 4 2 4H6"/></svg>',prog:'<svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 16v-4M12 16V6M17 16v-7"/></svg>',ativ:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1l-5.2 2.2v4.7h2v-3.4l1.8-.7-1.6 8.1-4.9-1-.4 2 7 1.4z"/></svg>',gal:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M9.5 4v16M14.5 4v16"/></svg>'};
+const pTabs=(_,cur,fn)=>`<div class="ptabs">${[['prog','Desempenho'],['ativ','Atividades'],['gal','Galeria'],...(_==='PT'?[['des','Desafios']]:[])].map(([k,n])=>`<button class="${cur===k?'on':''}" onclick="${fn}('${k}')">${PTI[k]}<span>${n}</span></button>`).join('')}</div>`;
 // escudo com o número do nível
 let _esq=0;
 const escudo=(nv,on)=>{const gid='esg'+(++_esq);return `<button class="escudo" onclick="${on}" aria-label="Nível ${nv.L}"><svg viewBox="0 0 40 46"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4e9ff"/><stop offset=".3" stop-color="#4a9eff"/><stop offset="1" stop-color="#1f6fe0"/></linearGradient></defs><path d="M20 2 36 8v13c0 11-7 19-16 23C11 40 4 32 4 21V8z" fill="url(#${gid})"/><text x="20" y="29" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">${nv.L}</text></svg><small>${FAIXA[nv.faixa]}</small></button>`};
@@ -3265,7 +3291,7 @@ const desF=c=>(DES_CAT.find(x=>x[0]===c.cat)||[,,'cmd'])[2];
 const desEsc=(c)=>escConq({f:desF(c),k:c.ic,t:c.t,on:c.ok});
 let DSM={off:0,prev:'des'};
 window.openDesafios=()=>{DSM={off:0,prev:VIEW==='desaf'?DSM.prev:VIEW};go('desaf');const v=$('#v-desaf');if(v)v.scrollTop=0};
-window.desVolta=()=>go(DSM.prev&&DSM.prev!=='desaf'?DSM.prev:'des');
+window.desVolta=()=>{const pv=DSM.prev&&DSM.prev!=='desaf'&&DSM.prev!=='des'?DSM.prev:'perf';if(pv==='perf'){PT='des';LS.set('pt','des')}go(pv)};
 window.dsMes=n=>{DSM.off=Math.max(0,DSM.off+n);render();const v=$('#v-desaf');if(v)v.scrollTop=0};
 function rDesaf(){
   const runs=D.acts.filter(isRun),t=TODAY(),d=new Date(t.getFullYear(),t.getMonth()-DSM.off,1),atual=DSM.off===0,L=desafiosMes(runs,d.getFullYear(),d.getMonth());
@@ -6343,7 +6369,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04g'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04h'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -6473,10 +6499,10 @@ window.togTema=()=>{
 temaIcone();
 
 /* ================= navegação ================= */
-const TITLES={ini:'INÍCIO',cal:'CALENDÁRIO',des:'DESAFIOS',comp:'MAPA',mais:'MAIS',perf:'PERFIL',marc:'MELHORES MARCAS',desaf:'DESAFIOS'};
+const TITLES={ini:'INÍCIO',feed:'FEED',cal:'CALENDÁRIO',des:'DESAFIOS',comp:'MAPA',mais:'MAIS',perf:'PERFIL',marc:'MELHORES MARCAS',desaf:'DESAFIOS'};
 let VIEW='ini';
-function go2(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='marc'&&b.dataset.v==='perf')||(v==='desaf'&&b.dataset.v==='des')))}
-function go(v){VIEW=v;go2(v);render()}
+function go2(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='marc'&&b.dataset.v==='perf')||(v==='desaf'&&b.dataset.v==='perf')))}
+function go(v){if(v==='des'){PT='des';LS.set('pt','des');v='perf'}VIEW=v;go2(v);render()}
 // tocar na aba em que já está (ou no botão de configurações) rola suave até o topo, sem abrir a página de novo; no Mapa não faz sentido
 const rolaTopo=el=>{if(!el)return false;const alvo=[el,document.scrollingElement].find(x=>x&&x.scrollTop>4);if(!alvo)return false;
   const y0=alvo.scrollTop,dur=Math.min(520,260+y0/6),t0=performance.now();let parar=false;const p=()=>{parar=true};
@@ -6503,7 +6529,7 @@ function render2(){if(_desk===null)marcaDesk();
   $('#avimg').src=myPic();
   $('#avst').className=D.at&&Date.now()-D.at<864e5?'on':D.at?'off':'';
   document.body.classList.toggle('vmarc',VIEW==='marc'||VIEW==='desaf');document.body.classList.toggle('vperf',VIEW==='perf');
-  ({ini:rIni,cal:rCal,des:rDes,comp:rComp,mais:rMais,perf:rPerf,marc:rMarc,desaf:rDesaf})[VIEW]();
+  ({ini:rIni,feed:rFeed,cal:rCal,des:rDes,comp:rComp,mais:rMais,perf:rPerf,marc:rMarc,desaf:rDesaf})[VIEW]();
   if(['ini','des','mais','perf'].includes(VIEW)&&!(VIEW==='ini'&&DESK()))groupBlocks($('#'+VIEW));
   drawMaps();
 }
