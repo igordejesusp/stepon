@@ -1198,7 +1198,7 @@ async function analyzeRuns(full){
   const falta=a=>{const x=AX[a.id];return !x||(x.err&&(x.tent||0)<8)||(!x.map&&a.dist>=1000&&(x.tent||0)<3&&a.date.slice(0,10)>=ymd(addD(TODAY(),-3)))};
   const runs=D.acts.filter(isRun).filter(a=>!isMan(a)&&!isMk(a)&&(full||falta(a))).slice(0,60);
   // corridas com trajeto analisadas antes das áreas completas: refaz até 10 por sincronização
-  const velhas=D.acts.filter(a=>isRun(a)&&!isMan(a)&&!isMk(a)&&AX[a.id]&&AX[a.id].map&&(AX[a.id].tv!==TVN||AX[a.id].bv!==2)&&!runs.includes(a)).slice(0,10);runs.push(...velhas);
+  const velhas=D.acts.filter(a=>isRun(a)&&!isMan(a)&&!isMk(a)&&AX[a.id]&&AX[a.id].map&&(AX[a.id].tv!==TVN||AX[a.id].bv!==3)&&!runs.includes(a)).slice(0,10);runs.push(...velhas);
   for(const a of runs){const antes=AX[a.id],t0=(antes&&antes.tent)||0;
     try{await loadAX(a.id);if(!AX[a.id].map)AX[a.id].tent=t0+1}
     catch(e){if(antes&&antes.map)AX[a.id]=antes;else AX[a.id]={err:1,tent:t0+1}} // se já havia uma análise boa, ela fica
@@ -1208,7 +1208,7 @@ async function analyzeRuns(full){
 async function loadAX(id){
   const s=await api(`/activity/${id}/streams?types=time,distance,heartrate,velocity_smooth,altitude,latlng,cadence`);
   const f=k=>s.find(x=>x.type===k)||{},g=k=>f(k).data||[];
-  AX[id]=analyze(g('time'),g('distance'),g('heartrate'),g('altitude'),f('latlng'),g('cadence'));
+  AX[id]=analyze(g('time'),g('distance'),g('heartrate'),g('altitude'),f('latlng'),g('cadence'),g('velocity_smooth'));
   try{const tr=trajetoVal(f('latlng')),t2=trimTrack(tr,1),T=t2?laços(t2,extremos(tr)):[];AX[id].terr=T;AX[id].tv=TVN;AX[id].tg={g:gapFim(tr),a:T.length,ha:uniHa(T)};if(CONT[id]&&CONT[id].terr){AX[id].terr=CONT[id].terr;AX[id].tg={g:gapFim(tr),a:CONT[id].terr.length,ha:CONT[id].ha}}}catch(e){}
 }
 // áreas fechadas a partir do trajeto completo (não do resumo de 300 pontos): mais fiel às ruas por onde a pessoa passou
@@ -1226,8 +1226,8 @@ function lacosCompletos(ll){const tr=trajetoVal(ll),t2=trimTrack(tr,1);return t2
 function gapFim(tr){const e=extremos(tr);if(!e)return null;let m=1e9;for(const p of e.ini)for(const q of e.fim){const d=dM(p,q);if(d<m)m=d}return Math.round(m)}
 const haDe=p=>ringKm2(p.map(q=>[q[1],q[0]]))*100;
 function uniHa(T){if(!T.length)return 0;let U=null;for(const p of T){const ring=p.map(q=>[q[1],q[0]]);ring.push(ring[0]);const mp=[[ring]];U=U?(pcSeguro('union',U,mp)||U):mp}return Math.round(geoKm2(U)*1000)/10}
-function analyze(t,d,hr,alt,ll,cad){cad=cad||[];
-  const out={splits:[],best:{},dec:null,chart:null,bv:2};
+function analyze(t,d,hr,alt,ll,cad,vs){cad=cad||[];vs=vs||[];
+  const out={splits:[],best:{},dec:null,chart:null,bv:3};
   if(!t.length||!d.length)return out;
   // saltos de GPS: trecho acima de 6,5 m/s (2:34/km) não conta distância
   const c=[d[0]||0];for(let i=1;i<d.length;i++){const dd=(d[i]||0)-(d[i-1]||0),dt=(t[i]-t[i-1])||1;c.push(c[i-1]+(dd>0&&dd/dt<=6.5?dd:0))}
@@ -1268,8 +1268,9 @@ function analyze(t,d,hr,alt,ll,cad){cad=cad||[];
   }
   // gráfico reduzido (até 120 pontos)
   const n=Math.max(1,Math.floor(t.length/180));const P=[],H=[],T=[],A=[],C=[];
-  for(let i=n;i<t.length;i+=n){const dd=d[i]-d[i-n],tt=t[i]-t[i-n];P.push(dd>0?tt/dd*1000:null);H.push(hr[i]||null);T.push(Math.round(t[i]));A.push(alt.length&&alt[i]!=null?Math.round(alt[i]*10)/10:null);C.push(cad[i]?Math.round(cad[i]*2):null)}
-  out.chart={p:P,h:H,t:T,a:A,c:C};
+  const usaV=vs.length===t.length&&vs.some(x=>x>0),hw=8;
+  for(let i=n;i<t.length;i+=n){const dd=d[i]-d[i-n],tt=t[i]-t[i-n];let pv=dd>0?tt/dd*1000:null;if(usaV){let sm=0,c=0;for(let j=Math.max(0,i-hw);j<=Math.min(t.length-1,i+hw);j++){sm+=vs[j]>0?vs[j]:0;c++}const m=c?sm/c:0;pv=m>0.3?1000/m:null}P.push(pv);H.push(hr[i]||null);T.push(Math.round(t[i]));A.push(alt.length&&alt[i]!=null?Math.round(alt[i]*10)/10:null);C.push(cad[i]?Math.round(cad[i]*2):null)}
+  out.chart={p:P,h:H,t:T,a:A,c:C,...(usaV?{pv:1}:{})};
   // trajeto reduzido (até ~300 pontos); o Intervals manda a latitude em data e a longitude em data2
   if(ll&&ll.data&&ll.data2){const la=ll.data,lo=ll.data2,st=Math.max(1,Math.ceil(la.length/300)),tr=[];
     const ix=[];for(let i=0;i<la.length;i+=st)ix.push(i);if(ix[ix.length-1]!==la.length-1)ix.push(la.length-1);
@@ -3017,7 +3018,7 @@ const f2=v=>(+v).toFixed(1);
 // corridas analisadas antes das distâncias novas (400 m, milhas, 15, 20 e 50 km): busca de novo os dados do relógio, aos poucos
 let MK_RF=0;
 async function marcRefaz(){
-  if(MK_RF||!temConta())return;const fila=D.acts.filter(a=>isRun(a)&&!isMan(a)&&!isMk(a)&&a.dist>=400&&(!AX[a.id]||AX[a.id].bv!==2));if(!fila.length)return;
+  if(MK_RF||!temConta())return;const fila=D.acts.filter(a=>isRun(a)&&!isMan(a)&&!isMk(a)&&a.dist>=400&&(!AX[a.id]||!(AX[a.id].bv>=2)));if(!fila.length)return;
   MK_RF=1;let n=0;
   for(const a of fila){if(VIEW!=='marc')break;const el=$('#mk-prog');if(el)el.textContent=`Atualizando as marcas com as distâncias novas… ${n}/${fila.length}`;
     try{const et=AX[a.id]&&AX[a.id].etapas;await loadAX(a.id);if(et!==undefined)AX[a.id].etapas=et}catch(e){}n++}
@@ -3601,7 +3602,7 @@ function actCorpo(a,x,pace,am){
   <button class="smore" onclick="const e=this.previousElementSibling;e.hidden=!e.hidden;this.classList.toggle('on',!e.hidden);this.firstChild.textContent=e.hidden?'Mais estatísticas':'Menos estatísticas'">Mais estatísticas<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>`;
   if(x.chart&&x.chart.p.length>3){const ch=x.chart,len=ch.p.length,TT=ch.t&&ch.t.length===len?ch.t:ch.p.map((_,i)=>Math.round((i+1)/len*(a.mov||len)));
     // ritmo como no Garmin Connect: parado ou andando devagar desce até o fim do gráfico (teto de 15:00/km) em vez de sumir; e o piso de 2:20/km corta só picos de GPS
-    const CAPP=900,P=suavRitmo(ch.p,TT,30).map(v=>v==null||!(v>0)?CAPP:clamp(v,140,CAPP)),pv=P.filter(v=>v<CAPP).sort((u,w)=>u-w),hv=ch.h.filter(Boolean),pAvg=pace&&pace<CAPP?pace:null;
+    const CAPP=900,P=suavRitmo(ch.p,TT,ch.pv?16:45).map(v=>v==null||!(v>0)?CAPP:clamp(v,140,CAPP)),pv=P.filter(v=>v<CAPP).sort((u,w)=>u-w),hv=ch.h.filter(Boolean),pAvg=pace&&pace<CAPP?pace:null;
     if(pv.length>3)h+=`<div class="sec">RITMO</div>${areaChart({v:P,t:TT,color:'#4a9eff',top:'min',steps:[10,15,20,30,60,120,180],avg:pAvg,fv:fmtP,unit:'/km',label:'Ritmo',full:1})}
     ${sst([['Média',fmtP(pace)],['Mais rápido',fmtP(pv[0])],['Mais lento',fmtP(pv[pv.length-1])]],3)}`;
     if(hv.length>3){const hs=hv.slice().sort((u,w)=>u-w);h+=`<div class="sec">FREQUÊNCIA CARDÍACA</div>${areaChart({v:ch.h,t:TT,color:'#e0442f',top:'max',steps:[5,10,20],avg:a.hr||null,fv:v=>Math.round(v),unit:'bpm',label:'Frequência cardíaca'})}
@@ -6032,7 +6033,7 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
 setTimeout(()=>{try{checaNivel()}catch(e){}},5000);
 // zonas de FC ainda estimadas: avisa uma vez para igualar às do relógio
 setTimeout(()=>{try{if(Array.isArray(CFG.zfc)||LS.get('zfcAsk')||!CFG.athlete||document.querySelector('#sbox .hd')||!D.acts.some(r=>isRun(r)&&(r.hr||r.hrmax)))return;LS.set('zfcAsk',ymd(TODAY()));openSheet(`<div class="hd"><b>Zonas de FC do relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="line-height:1.5;margin:0 0 14px">Hoje as suas zonas de frequência cardíaca são estimadas pela FC máxima (${maxHr()} bpm), então a Zona 5 pode não bater com a do seu relógio. Informe os números do relógio e o app passa a mostrar as mesmas zonas em todas as corridas.</p><button class="b pri full" onclick="closeSheet();openZonasFC()">Igualar às do relógio</button><button class="ciclx" onclick="closeSheet()">Agora não</button>`)}catch(e){}},9000); // sobe de nível: a comemoração aparece também ao abrir o app
-const BUILD='2026-12-03s'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-03t'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
