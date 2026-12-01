@@ -1017,6 +1017,8 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .rcgl>div{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.rcgl>div>span{display:block;min-width:0}
 .rcp{flex:none;display:inline-flex;align-items:center;gap:5px;padding:5px 11px 5px 8px;border-radius:999px;background:rgba(255,255,255,.12);font-weight:700;font-size:15px;color:#fff;margin-bottom:6px}.rcp svg{width:13px;height:13px;fill:currentColor}.rcp.up svg{color:#7ee2a0}.rcp.dn svg{color:#ff8f8f}.rcp small{display:inline;margin:0 0 0 3px;font-size:11px;font-weight:500;color:rgba(255,255,255,.7)}
 .feedseg{margin:2px 0 12px}.feedseg button{min-height:36px}
+.fdc{padding:14px;border:1px solid rgba(240,194,75,.28);background:linear-gradient(160deg,rgba(240,194,75,.1),rgba(240,194,75,.02) 60%)}.fdch{display:flex;gap:12px;align-items:center;margin-bottom:12px}.fdch>div{min-width:0;flex:1}.fdch small{display:block;font-size:10.5px;letter-spacing:.12em;color:#f0c24b;font-weight:700}.fdch b{display:block;font-size:17px;color:var(--hi);margin:2px 0}.fdch span{display:block;font-size:13px;color:var(--dim);line-height:1.35}.fdx{flex:none;align-self:flex-start;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:var(--dim);font-size:13px}
+.desp{margin-top:4px;padding:6px 14px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:12px}
 </style>
 </head>
 <body>
@@ -1099,7 +1101,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('br.'+k);return v==null?d:JS
   }if(typeof BK_CHAVES!=='undefined'&&BK_CHAVES.includes(k))bkMarca()}};
 // o que vai para a cópia de segurança no servidor: o plano, os treinos editados ou movidos, testes, esforço, metas e preferências.
 // Lei do app: o que a pessoa mudou à mão nunca volta ao original, nem depois de reinstalar ou atualizar.
-const BK_CHAVES=['pf','ov','extra','fb','vhist','vt','vtests','metas','cor','relogio','ck','comp','man','foto','fix0711','fix1013','guia','mmode','pbk','priv','cont','nt','nomesLoc','perfil','meds','bonusTemp','evaj','histM'];
+const BK_CHAVES=['pf','ov','extra','fb','vhist','vt','vtests','metas','cor','relogio','ck','comp','man','foto','fix0711','fix1013','guia','mmode','pbk','priv','cont','nt','nomesLoc','perfil','meds','bonusTemp','evaj','histM','desPart'];
 // privacidade de cada treino: 'a' = só amigos, 'e' = só eu (sem marca = todos)
 let PRIV=LS.get('priv',{});
 let CONT=LS.get('cont',{}); // circuitos contestados e aprovados pelo app: o que foi aprovado nunca volta ao cálculo original
@@ -2688,21 +2690,33 @@ function desBlocos(){
 }
 /*FEED*/
 /* ================= aba Feed: corridas de quem você segue (ou de todos) e as suas, da mais nova para a mais antiga ================= */
-let FEEDM=LS.get('feedm','g'),FEEDN=10;
-window.feedModo=m=>{FEEDM=m;LS.set('feedm',m);FEEDN=10;render();const v=$('#v-feed');if(v)v.scrollTop=0};
+let FEEDN=10;
+// desafios do mês em que a pessoa ainda não entrou (e não dispensou): aparecem como cartões no Feed
+function feedDesCards(){const t=TODAY(),pre=ymd(t).slice(0,7);if(pre<DES_PART_INI)return [];
+  const disp=(LS.get('desDisp',{})[pre]||[]),ord=['10d','5k','10km','8x','25km','10k','12x','cedo','50km','5h','21k','subida','75km','100km'];
+  const L=desafiosMes(D.acts.filter(isRun),t.getFullYear(),t.getMonth()).filter(c=>!c.joined&&!disp.includes(c.k));
+  return ord.map(k=>L.find(c=>c.k===k)).filter(Boolean).slice(0,3).map(c=>`<div class="card fdc"><div class="fdch">${desEmb(c,56)}<div><small>DESAFIO DE ${MESC[t.getMonth()].toUpperCase()}</small><b>${esc(c.n)}</b><span>${esc(c.d)}</span></div><button class="fdx" onclick="desDisp('${c.k}')" aria-label="Dispensar este desafio">✕</button></div><button class="b pri full" onclick="desPart('${c.k}')">Participar do desafio</button></div>`)}
 function feedItens(){
-  const L=[],a0=D.athlete||{};
-  D.acts.filter(a=>isRun(a)&&PRIV[a.id]!=='e').forEach(a=>L.push({meu:1,mk:isMk(a),dono:CFG.athlete,id:a.id,date:a.date,nome:a0.name||'Você',pic:myPic(),titulo:a.name,dist:a.dist,mov:a.mov,hr:a.hr,src:devNome(a),cidade:a0.city,map:(AX[a.id]||{}).map?'own':null,priv:PRIV[a.id],run:1}));
-  PUBL.filter(u=>u.id!==CFG.athlete&&(FEEDM==='g'||(FR.fol||[]).includes(u.id))).forEach(u=>(u.runs||[]).slice(0,15).forEach(r=>L.push({dono:u.id,id:r.id,date:r.date,nome:frNome(u.id),pic:frPic(u.id),titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',map:r.map,run:1,abre:1})));
-  return L.sort((x,y)=>String(y.date)<String(x.date)?-1:1)}
+  const a0=D.athlete||{},fol=FR.fol||[],mine=[],main=[],disc=[];
+  D.acts.filter(a=>isRun(a)&&PRIV[a.id]!=='e').forEach(a=>mine.push({meu:1,mk:isMk(a),dono:CFG.athlete,id:a.id,date:a.date,nome:a0.name||'Você',pic:myPic(),titulo:a.name,dist:a.dist,mov:a.mov,hr:a.hr,src:devNome(a),cidade:a0.city,map:(AX[a.id]||{}).map?'own':null,priv:PRIV[a.id],run:1}));
+  PUBL.filter(u=>u.id!==CFG.athlete).forEach(u=>{const rs=(u.runs||[]).slice(0,15).map(r=>({dono:u.id,id:r.id,date:r.date,nome:frNome(u.id),pic:frPic(u.id),titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',map:r.map,run:1,abre:1}));
+    if(fol.includes(u.id))main.push(...rs);else if(rs.length)disc.push(rs.sort((x,y)=>String(y.date)<String(x.date)?-1:1)[0])}); // de quem não sigo, só a corrida mais recente de cada pessoa
+  const ord=a=>a.sort((x,y)=>String(y.date)<String(x.date)?-1:1),base=ord(mine.concat(main));ord(disc);
+  const out=[];let d=disc.slice(0,4);base.forEach((x,i)=>{out.push(x);if((i+1)%3===0&&d.length)out.push(d.shift())});
+  if(base.length<3)d.forEach(x=>out.push(x)); // com poucos amigos, as de fora completam o Feed
+  return out}
 function rFeed(){
   if(temConta()&&Date.now()-LS.get('pubAt',0)>60e3&&!window._feedPull){window._feedPull=1;Promise.resolve().then(()=>pullAll()).catch(e=>lgErro(e)).then(()=>frCall('lista').catch(e=>lgErro(e))).then(()=>{window._feedPull=0;LS.set('pubAt',Date.now());if(VIEW==='feed')render()})}
-  const L=feedItens(),vis=L.slice(0,FEEDN),outros=L.some(x=>!x.meu),DPA=(()=>{try{return desPorAtiv(D.acts.filter(isRun))}catch(e){return {}}})();
-  let h=`<div class="seg feedseg"><button class="${FEEDM==='a'?'on':''}" onclick="feedModo('a')">SEGUINDO</button><button class="${FEEDM==='g'?'on':''}" onclick="feedModo('g')">GERAL</button></div>`;
+  const L=feedItens(),vis=L.slice(0,FEEDN),outros=L.some(x=>!x.meu),DPA=(()=>{try{return desPorAtiv(D.acts.filter(isRun))}catch(e){return {}}})(),DC=feedDesCards();
+  let h='';
   h+=recapCard(0);
   try{h+=eventoBloco()||''}catch(e){lgErro(e)}
-  if(!outros)h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">${FEEDM==='a'?'NINGUÉM POR AQUI AINDA':'SÓ VOCÊ POR ENQUANTO'}</div><p class="empty" style="margin-top:4px;color:var(--txt)">${FEEDM==='a'?'Siga amigos para ver as corridas deles aqui.':'Quando mais gente entrar no ranking, as corridas aparecem aqui.'}</p><button class="b pri full" style="margin-top:10px" onclick="openAmigos()">Encontrar amigos</button></div>`;
-  h+=vis.length?'<div class="fflat">'+vis.map(x=>feedCard({...x,des:x.meu?DPA[x.id]:undefined})).join('')+'</div>':'<p class="empty" style="margin-top:14px">Ainda não há corridas para mostrar.</p>';
+  if(!outros)h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">SÓ VOCÊ POR ENQUANTO</div><p class="empty" style="margin-top:4px;color:var(--txt)">Siga amigos para ver as corridas deles aqui. Quando mais gente entrar no app, algumas aparecem sozinhas.</p><button class="b pri full" style="margin-top:10px" onclick="openAmigos()">Encontrar amigos</button></div>`;
+  // cartões de desafio entram entre as corridas (depois da 2ª, da 6ª e da 11ª); sem corridas, vão direto ao topo
+  const itens=vis.map(x=>feedCard({...x,des:x.meu?DPA[x.id]:undefined})),pos=[2,6,11];let corpo='';
+  itens.forEach((c,i)=>{corpo+=c;const q=pos.indexOf(i+1);if(q>=0&&DC[q])corpo+=DC[q]});
+  if(itens.length<pos[0])DC.forEach((c,q)=>{if(q>=itens.length)corpo+=c});
+  h+=corpo?'<div class="fflat">'+corpo+'</div>':'<p class="empty" style="margin-top:14px">Ainda não há corridas para mostrar.</p>';
   if(L.length>FEEDN)h+=`<button class="b more" onclick="FEEDN+=10;render()">Ver mais (${L.length-FEEDN} restantes)</button>`;
   $('#feed').innerHTML=h;
   setTimeout(()=>{const K=vis.map(x=>x.dono+':'+x.id);socLoad(K);juntosLoad(vis.filter(x=>x.meu).map(x=>x.dono+':'+x.id));[...new Set(vis.map(x=>x.dono))].slice(0,8).forEach(d=>fotosPede(d,()=>{if(VIEW==='feed')render()}))},0)}
@@ -3262,28 +3276,34 @@ const DESAF=[
   {k:'21k',cat:'dist',ic:'21',t:'km',n:'Correr 21 km',d:'Percorrer 21,1 km numa corrida',tipo:'um',alvo:21097},
   {k:'8x',cat:'freq',ic:'8',t:'corridas',n:'8 corridas',d:'Fazer 8 corridas no mês (2 por semana)',tipo:'conta',alvo:8},
   {k:'12x',cat:'freq',ic:'12',t:'corridas',n:'12 corridas',d:'Fazer 12 corridas no mês (3 por semana)',tipo:'conta',alvo:12},
+  {k:'10d',cat:'freq',ic:'10',t:'dias',n:'10 dias de atividade',d:'Correr em 10 dias diferentes no mês',tipo:'dias',alvo:10,desde:'2026-12'},
   {k:'cedo',cat:'freq',ic:'5',t:'antes 7h',n:'Madrugador',d:'5 corridas começando antes das 7h',tipo:'conta',alvo:5,filtro:r=>+String(r.date).slice(11,13)<7},
   {k:'5h',cat:'esp',ic:'5h',t:'correndo',n:'5 horas correndo',d:'Somar 5 horas de corrida no mês',tipo:'soma',campo:'mov',alvo:18000},
   {k:'subida',cat:'esp',ic:'500',t:'m subida',n:'Subida do mês',d:'Somar 500 m de subida no mês',tipo:'soma',campo:'elev',alvo:500}];
 const MESC=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 // resultado dos desafios de um mês a partir de uma lista de corridas {id,date,dist,mov,elev}
-function desafiosMes(runs,ano,mes){
-  const pre=ano+'-'+String(mes+1).padStart(2,'0'),R=runs.filter(r=>String(r.date).slice(0,7)===pre&&(r.dist||0)>=1000).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  return DESAF.map(c=>{let v=0,act=null,data=null;
+const DES_PART_INI='2026-12'; // a partir deste mês, o desafio só vale para quem apertou "Participar" (conta as corridas a partir do dia em que entrou)
+const desPartes=pre=>LS.get('desPart',{})[pre]||{};
+function desafiosMes(runs,ano,mes,livre){
+  const pre=ano+'-'+String(mes+1).padStart(2,'0'),regra=!livre&&pre>=DES_PART_INI,jo=regra?desPartes(pre):null,R0=runs.filter(r=>String(r.date).slice(0,7)===pre&&(r.dist||0)>=1000).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  return DESAF.map(c=>{let v=0,act=null,data=null;const ini=regra?(jo[c.k]||null):null,joined=!regra||!!ini,R=(c.desde&&pre<c.desde)?[]:regra?(ini?R0.filter(r=>String(r.date).slice(0,10)>=ini):[]):R0;
     if(c.tipo==='um'){for(const r of R){v=Math.max(v,r.dist||0);if(!act&&(r.dist||0)>=c.alvo*0.99){act=r.id;data=r.date}}}
     else if(c.tipo==='soma'){for(const r of R){v+=(r[c.campo]||0);if(!act&&v>=c.alvo){act=r.id;data=r.date}}}
+    else if(c.tipo==='dias'){const ds=new Set();for(const r of R){ds.add(String(r.date).slice(0,10));v=ds.size;if(!act&&v>=c.alvo){act=r.id;data=r.date}}}
     else{for(const r of R){if(c.filtro&&!c.filtro(r))continue;v++;if(!act&&v>=c.alvo){act=r.id;data=r.date}}}
-    return {...c,v,ok:!!act,act,data,p:clamp(v/c.alvo,0,1),ano,mes}});
+    return {...c,v,ok:!!act,act,data,p:clamp(v/c.alvo,0,1),ano,mes,regra,joined,ini}});
 }
-const desTxt=(c)=>c.tipo==='um'?`Maior corrida: ${km(c.v).replace('.',',')} de ${km(c.alvo).replace('.',',')} km`:c.campo==='dist'?`${km(c.v).replace('.',',')} de ${c.alvo/1000} km`:c.campo==='mov'?`${tempoCart(c.v)} de 5h`:c.campo==='elev'?`${Math.round(c.v)} de ${c.alvo} m`:`${c.v} de ${c.alvo} corridas`;
+const desTxt=(c)=>c.tipo==='um'?`Maior corrida: ${km(c.v).replace('.',',')} de ${km(c.alvo).replace('.',',')} km`:c.campo==='dist'?`${km(c.v).replace('.',',')} de ${c.alvo/1000} km`:c.campo==='mov'?`${tempoCart(c.v)} de 5h`:c.campo==='elev'?`${Math.round(c.v)} de ${c.alvo} m`:c.tipo==='dias'?`${c.v} de ${c.alvo} dias`:`${c.v} de ${c.alvo} corridas`;
 // emblema do desafio: anel dourado que enche com o progresso; concluído fica dourado cheio
 function desEmb(c,sz=46){const r=20,L=2*Math.PI*r,fs=String(c.ic).length>2?11:13;
   return `<svg class="desemb" viewBox="0 0 48 48" style="width:${sz}px;height:${sz}px"><circle cx="24" cy="24" r="${c.ok?22:r}" fill="${c.ok?'#f0c24b':'rgba(240,194,75,.12)'}"/>${c.ok?'':`<circle cx="24" cy="24" r="${r}" fill="none" stroke="#f0c24b" stroke-width="3.5" stroke-dasharray="${(L*c.p).toFixed(1)} ${L.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 24 24)"/>`}<text x="24" y="${24+fs*.36}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${c.ok?'#3a2a05':'#f0c24b'}">${c.ic}</text></svg>`}
 const desLinha=c=>`<div class="mrow"><span class="desi">${desEsc(c)}</span><div class="mt"><b>${c.n}</b><span>${c.ok?'Concluído em '+fmtD(String(c.data).slice(0,10)):desTxt(c)}</span>${c.ok?'':`<div class="dsb"><i style="width:${(c.p*100).toFixed(0)}%"></i></div>`}</div>${c.ok?'<span class="mv" style="color:var(--blue)">✓</span>':''}</div>`;
+window.desPart=k=>{const m=ymd(TODAY()).slice(0,7),o=LS.get('desPart',{});o[m]=o[m]||{};if(!o[m][k])o[m][k]=ymd(TODAY());LS.set('desPart',o);toast('VOCÊ ENTROU NO DESAFIO');render()};
+window.desDisp=k=>{const m=ymd(TODAY()).slice(0,7),o=LS.get('desDisp',{});o[m]=(o[m]||[]).concat(k);LS.set('desDisp',o);render()};
 function blocoDes(runs,t,on){
   const L=desafiosMes(runs,t.getFullYear(),t.getMonth()),feitos=L.filter(c=>c.ok).length;
-  const top=[...L].sort((a,b)=>(a.ok-b.ok)||(b.p-a.p)).slice(0,3);
-  return `<div class="card blc" onclick="${on}"><div class="blh"><b>Desafios de ${MESC[t.getMonth()]}</b><span>${feitos}/${L.length} ›</span></div>${top.map(desLinha).join('')}</div>`;
+  const em=L.filter(c=>c.joined),top=[...em].sort((a,b)=>(a.ok-b.ok)||(b.p-a.p)).slice(0,3);
+  return `<div class="card blc" onclick="${on}"><div class="blh"><b>Desafios de ${MESC[t.getMonth()]}</b><span>${feitos}/${em.length||L.length} ›</span></div>${top.length?top.map(desLinha).join(''):`<p class="empty" style="margin:4px 0 2px">Você ainda não entrou em nenhum desafio deste mês. Toque para ver os disponíveis e participar.</p>`}</div>`;
 }
 /* ---------- DESAFIOS: página inteira com voltar, por categoria, e navegação pelos meses (meses anteriores: só os concluídos) ---------- */
 const DES_CAT=[['vol','Volume do mês','raio'],['dist','Distância numa corrida','fe2'],['freq','Frequência','cmd'],['esp','Especiais','cmd']];
@@ -3303,15 +3323,15 @@ function rDesaf(){
   let algum=0;
   for(const [cat,nome] of DES_CAT){
     const I=L.filter(c=>c.cat===cat&&(atual||c.ok));if(!I.length)continue;algum=1;
-    h+=`<div class="cqh"><span class="sec">${nome}</span><small>${I.filter(c=>c.ok).length}/${atual?I.length:L.filter(c=>c.cat===cat).length}</small></div><div class="grid g3 cqg dsg">${I.map(c=>`<div class="badge cq ${c.ok?'':'lock'}">${desEsc(c)}<b>${esc(c.n)}</b>${c.ok?`<small>Concluído em ${fmtD(String(c.data).slice(0,10))}</small>`:`<small>${desTxt(c)}</small><div class="dsb"><i style="width:${(c.p*100).toFixed(0)}%"></i></div>`}</div>`).join('')}</div>`}
+    h+=`<div class="cqh"><span class="sec">${nome}</span><small>${I.filter(c=>c.ok).length}/${atual?I.length:L.filter(c=>c.cat===cat).length}</small></div><div class="grid g3 cqg dsg">${I.map(c=>`<div class="badge cq ${c.ok?'':'lock'}">${desEsc(c)}<b>${esc(c.n)}</b>${c.ok?`<small>Concluído em ${fmtD(String(c.data).slice(0,10))}</small>`:`${c.joined?`<small>${desTxt(c)}</small><div class="dsb"><i style="width:${(c.p*100).toFixed(0)}%"></i></div>`:`<small>${esc(c.d)}</small><button class="desp" onclick="desPart('${c.k}')">Participar</button>`}`}</div>`).join('')}</div>`}
   if(!algum)h+=`<div class="mke">${escConq({f:'cmd',k:'0',t:'desafios',on:false})}<b>Nenhum desafio concluído em ${MESC[d.getMonth()]}</b><p>Use as setas para ver outros meses.</p></div>`;
   $('#desaf').innerHTML=h;
 }
 
 // desafios que cada atividade concluiu (para o selo amarelo no cartão)
-function desPorAtiv(runs){
+function desPorAtiv(runs,livre){
   const o={},meses=new Set(runs.map(r=>String(r.date).slice(0,7)));
-  meses.forEach(m=>desafiosMes(runs,+m.slice(0,4),+m.slice(5,7)-1).filter(c=>c.ok).forEach(c=>{(o[c.act]=o[c.act]||[]).push(c)}));
+  meses.forEach(m=>desafiosMes(runs,+m.slice(0,4),+m.slice(5,7)-1,livre).filter(c=>c.ok).forEach(c=>{(o[c.act]=o[c.act]||[]).push(c)}));
   return o;
 }
 const TROFEU='<svg viewBox="0 0 24 24"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 12v4M9 20h6M10 16h4v4h-4z"/></svg>';
@@ -5140,7 +5160,7 @@ window.openPerfilAmigo=(id,tab)=>{
       if(med.length)h+=`<div class="card blc"><div class="blh"><b>Conquistas</b><span>${med.length}</span></div><div class="grid g3 bgrid">${[...med].reverse().slice(0,3).map(badgeHtml).join('')}</div></div>`;
       if(tdo)h+=`<div class="card blc" onclick="openTerr('${esc(id)}')"><div class="blh"><b>Área dominada</b><span>›</span></div>${linhaI(`<span class="li-ic" style="background:${tdo.cor}33"><span class="li-dot" style="background:${tdo.cor}"></span></span>`,fmtKm2(tdo.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(tdo.geom).length),'')}</div>`;
     }else if(FT==='ativ'){
-      const L=ord.slice(0,15),DPA=desPorAtiv(runs);fotosPede(id,()=>openPerfilAmigo(id));
+      const L=ord.slice(0,15),DPA=desPorAtiv(runs,1);fotosPede(id,()=>openPerfilAmigo(id));
       h+='<div class="fflat">'+L.map(r=>feedCard({id:r.id,dono:id,nome:frNome(id),pic:frPic(id),date:r.date,titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',run:1,map:r.map,des:DPA[r.id],abre:1})).join('')+'</div>';
       setTimeout(()=>socLoad(L.map(r=>id+':'+r.id)),0);
     }else{fotosPede(id,()=>openPerfilAmigo(id));h+=galeria(id)}
@@ -6369,7 +6389,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04h'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04i'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
