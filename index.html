@@ -3764,7 +3764,7 @@ function cartTrack(id,corta){
 }
 const tempoCart=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${pad(m)}min`:`${m}min ${pad(x)}s`};
 // imagens com fundo transparente para stories (estilo dos modelos do Strava, na identidade do StepOn: azul, "StepOn" branco e o S com ponto)
-const CART_TPL=[['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['g','Mapa gigante'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
+const CART_TPL=[['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['g','Mapa gigante'],['r','Na rua'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
 const CART_AZUL='#4a9eff',CART_F='-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif';
 const CART_S=[[66,24],[27,35],[73,65],[14,79]];
 // o S com o ponto (símbolo do StepOn), só em branco
@@ -3826,6 +3826,16 @@ function drawSticker(cv){
     cartRota(ctx,CART.id,CART.corta,W/2,705,960,930,18);
     ctx.textAlign='center';[['Distância',174],['Ritmo',534],['Tempo',860]].forEach(([l,x])=>{ctx.font=`600 34px ${F}`;ctx.fillText(l,x,1255);ctx.font=`800 56px ${F}`;ctx.fillText(st[l],x,1320)});
     cartNome(ctx,W/2,1560,80,'c');
+  }else if(t==='r'){ // "na rua": o conteúdo é desenhado de frente e inclinado como se estivesse deitado no chão (perspectiva), para encostar na rua da foto
+    const SW=1080,SH=1500,src=document.createElement('canvas');src.width=SW;src.height=SH;const g=src.getContext('2d');
+    g.fillStyle='#fff';g.textAlign='center';g.textBaseline='alphabetic';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=18;g.shadowOffsetY=6;
+    [['Distância',st.Distância,130],['Ritmo',st.Ritmo+'',390],['Tempo',st.Tempo,650]].forEach(([l,v,y])=>{g.font=`600 54px ${F}`;g.fillText(l,SW/2,y);g.font=`800 140px ${F}`;g.fillText(v,SW/2,y+135)});
+    const rc=document.createElement('canvas');rc.width=SW;rc.height=SH;{const sv=CART.id;cartRota(g,CART.id,CART.corta,SW/2,1040,660,360,16)}
+    cartNome(g,SW/2,1400,110,'c');
+    // projeção: a escala horizontal cresce linearmente de cima (longe) para baixo (perto); a linha de origem acompanha 1/escala
+    const y0=560,y1=1780,sTop=.68,n=y1-y0;
+    for(let i=0;i<n;i++){const tt=i/(n-1),sc=sTop+(1-sTop)*tt,v=(1/sTop-1/sc)/(1/sTop-1),v2=(1/sTop-1/(sTop+(1-sTop)*Math.min(1,(i+1)/(n-1))))/(1/sTop-1),vy=v*SH,vh=Math.max(1,(v2-v)*SH);
+      ctx.drawImage(src,0,Math.min(SH-1,vy),SW,Math.min(vh,SH-vy),(W-SW*sc)/2,y0+i,SW*sc,1)}
   }else if(t==='g'){ // mapa gigante; distância, ritmo e tempo em coluna no canto (o trajeto pode passar por trás); logo embaixo
     cartRota(ctx,CART.id,CART.corta,W/2+20,930,1000,1380,22);
     ctx.textAlign='left';[['Distância',250],['Ritmo',430],['Tempo',610]].forEach(([l,y])=>{ctx.shadowBlur=14;ctx.font=`600 36px ${F}`;ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText(l,84,y);ctx.font=`800 72px ${F}`;ctx.fillStyle='#fff';ctx.fillText(st[l],84,y+72)});
@@ -6278,7 +6288,7 @@ function recapCard(visto){const ano=recapAno();if(!ano||!!LS.get('rcpVisto'+ano)
   :`<div class="card rcc" onclick="openRecap(${ano})"><div class="rccg"></div><div class="rck">NOVIDADE</div><h2>Seu ${ano} na corrida chegou</h2><p>${dkF1(d.dist/1000)} km, ${d.n} corridas e muita história. Toque para ver o seu ano.</p><span class="rccb">Ver meu resumo</span></div>`}
 function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length||!recapDados(ano))return;if(ntAdd('rcp:'+ano,'conquista','Seu '+ano+' na corrida chegou','Veja o resumo do seu ano em corrida',{go:{k:'recap',a:ano},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){}}
 
-const BUILD='2026-12-04c'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04d'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
