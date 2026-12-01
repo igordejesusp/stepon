@@ -2400,6 +2400,10 @@ const avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
 const CHR={};let CHN=0,CHA=null;
 const fmtClk=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+pad(m)+':'+pad(x):m+':'+pad(x)};
 function scrubWrap(inner,o,cls,st){const id='ch'+(++CHN);CHR[id]=o;return `<div class="aw ${cls||''}" data-ch="${id}" style="${st||''}">${inner}<div class="acur"></div><div class="atip"></div></div>`}
+// ritmo suavizado como no Garmin Connect: média da velocidade numa janela de ~30 s (tira os picos do GPS). Parado conta como velocidade zero
+function suavRitmo(p,t,seg){const n=p.length,sp=p.map(v=>v>0?1000/v:0),h=seg/2,o=[];let a=0,b=0;
+  for(let i=0;i<n;i++){while(a<i&&t[i]-t[a]>h)a++;while(b<n-1&&t[b+1]-t[i]<=h)b++;let s=0;for(let j=a;j<=b;j++)s+=sp[j];const m=s/(b-a+1);o.push(m>0.3?1000/m:null)}
+  return o}
 function areaChart(o){ // o:{v,t,color,top:'min'|'max',steps,avg,fv,unit,label}
   const n=o.v.length,vs=o.v.filter(x=>x!=null).sort((a,b)=>a-b);if(n<4||!vs.length)return '';
   let lo=o.full?vs[0]:vs[Math.floor(vs.length*.02)],hi=o.full?vs[vs.length-1]:vs[Math.min(vs.length-1,Math.ceil(vs.length*.98)-1)]; // full: usa o menor e o maior valor de verdade (ritmo), sem cortar os extremos
@@ -3597,7 +3601,7 @@ function actCorpo(a,x,pace,am){
   <button class="smore" onclick="const e=this.previousElementSibling;e.hidden=!e.hidden;this.classList.toggle('on',!e.hidden);this.firstChild.textContent=e.hidden?'Mais estatísticas':'Menos estatísticas'">Mais estatísticas<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>`;
   if(x.chart&&x.chart.p.length>3){const ch=x.chart,len=ch.p.length,TT=ch.t&&ch.t.length===len?ch.t:ch.p.map((_,i)=>Math.round((i+1)/len*(a.mov||len)));
     // ritmo como no Garmin Connect: parado ou andando devagar desce até o fim do gráfico (teto de 15:00/km) em vez de sumir; e o piso de 2:20/km corta só picos de GPS
-    const CAPP=900,P=ch.p.map(v=>v==null||!(v>0)?CAPP:clamp(v,140,CAPP)),pv=P.filter(v=>v<CAPP).sort((u,w)=>u-w),hv=ch.h.filter(Boolean),pAvg=pace&&pace<CAPP?pace:null;
+    const CAPP=900,P=suavRitmo(ch.p,TT,30).map(v=>v==null||!(v>0)?CAPP:clamp(v,140,CAPP)),pv=P.filter(v=>v<CAPP).sort((u,w)=>u-w),hv=ch.h.filter(Boolean),pAvg=pace&&pace<CAPP?pace:null;
     if(pv.length>3)h+=`<div class="sec">RITMO</div>${areaChart({v:P,t:TT,color:'#4a9eff',top:'min',steps:[10,15,20,30,60,120,180],avg:pAvg,fv:fmtP,unit:'/km',label:'Ritmo',full:1})}
     ${sst([['Média',fmtP(pace)],['Mais rápido',fmtP(pv[0])],['Mais lento',fmtP(pv[pv.length-1])]],3)}`;
     if(hv.length>3){const hs=hv.slice().sort((u,w)=>u-w);h+=`<div class="sec">FREQUÊNCIA CARDÍACA</div>${areaChart({v:ch.h,t:TT,color:'#e0442f',top:'max',steps:[5,10,20],avg:a.hr||null,fv:v=>Math.round(v),unit:'bpm',label:'Frequência cardíaca'})}
@@ -5018,13 +5022,18 @@ const BONUS_TEMP=[30,20,10],BONUS_INI='2026-11';
 const bonusTotal=()=>Object.values(LS.get('bonusTemp',{})).reduce((s,x)=>s+(x.b||0),0);
 function bonusTemporada(atualTeste){
   try{
-    const me=CFG.athlete,B=LS.get('bonusTemp',{}),hj=new Date(),atual=atualTeste||hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0'),meses=new Set();let mud=false;
-    for(const u of PUBL)for(const r of (u.runs||[])){const m=String(r.date).slice(0,7);if(m>=BONUS_INI&&m<atual)meses.add(m)}
-    if(!PUBL.some(u=>u.id===me))return;
+    // o PUBL não traz a própria pessoa (é filtrado ao baixar), então o meu placar sai das minhas corridas locais
+    const me=CFG.athlete;if(!me)return;
+    const B=LS.get('bonusTemp',{}),hj=new Date(),atual=atualTeste||hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0'),meses=new Set(),eu=D.acts.filter(isRun).map(r=>({date:r.date,dist:r.dist}));let mud=false;
+    const gente=PUBL.map(u=>({id:u.id,runs:u.runs||[]})).concat([{id:me,runs:eu}]);
+    for(const u of gente)for(const r of u.runs){const m=String(r.date).slice(0,7);if(m>=BONUS_INI&&m<atual)meses.add(m)}
     for(const m of [...meses].sort()){if(B[m])continue;
-      const L=PUBL.map(u=>{const rm=(u.runs||[]).filter(r=>String(r.date).slice(0,7)===m),km=rm.reduce((t,r)=>t+(r.dist||0),0)/1000,tr=rm.filter(r=>(r.dist||0)>=1000).length;return {id:u.id,pts:Math.round(km)+3*tr}}).filter(x=>x.pts>0).sort((a,b)=>b.pts-a.pts);
-      const i=L.findIndex(x=>x.id===me),pos=L.length>=3&&i>=0&&i<3?i+1:0;B[m]={pos,b:pos?BONUS_TEMP[pos-1]:0,n:L.length};mud=true;
-      if(pos)ntAdd('bt:'+m,'ranking',`Você foi ${pos}º na temporada de ${MESES[+m.slice(5,7)-1]}`,`Bônus de ${B[m].b} pontos de nível pelo ${pos}º lugar. Parabéns!`,{go:{k:'comp'},av:{k:'rp'}})}
+      const L=gente.map(u=>{const rm=u.runs.filter(r=>String(r.date).slice(0,7)===m),km=rm.reduce((t,r)=>t+(r.dist||0),0)/1000,tr=rm.filter(r=>(r.dist||0)>=1000).length;return {id:u.id,pts:Math.round(km)+3*tr}}).filter(x=>x.pts>0).sort((a,b)=>b.pts-a.pts);
+      const i=L.findIndex(x=>x.id===me),pos=L.length>=3&&i>=0&&i<3?i+1:0,mn=MESES[+m.slice(5,7)-1];
+      if(i<0)continue;
+      B[m]={pos,b:pos?BONUS_TEMP[pos-1]:0,n:L.length,p:i+1,pts:L[i].pts};mud=true;
+      if(pos)ntAdd('bt:'+m,'ranking',`Você foi ${pos}º na temporada de ${mn}`,`Bônus de ${B[m].b} pontos de nível pelo ${pos}º lugar. Parabéns!`,{go:{k:'niveis'},av:{k:'rp'}});
+      else ntAdd('bt:'+m,'ranking',`Temporada de ${mn} encerrada`,`Você ficou em ${i+1}º com ${L[i].pts} pontos. ${L.length<3?'O bônus só vale quando pelo menos 3 pessoas pontuam no mês.':'O bônus é para o 1º, 2º e 3º colocados.'}`,{go:{k:'niveis'},av:{k:'rp'}})}
     if(mud)LS.set('bonusTemp',B);
   }catch(e){}
 }
@@ -5090,6 +5099,7 @@ window.openNiveis=()=>{
     <div class="cirow">${ciI('corrida',1)}<div class="cit"><b>Cada km corrido</b><span>Vale também corrida marcada à mão</span></div><em>+1</em></div>
     <div class="cirow">${ciI('c_completa',1)}<div class="cit"><b>Cada treino</b><span>A partir de 1 km</span></div><em>+3</em></div>
     <div class="cirow">${ciI('c_rec',1)}<div class="cit"><b>Bônus de temporada</b><span>1º, 2º e 3º do mês no ranking</span></div><em>30 · 20 · 10</em></div></div>
+  ${(()=>{const B=LS.get('bonusTemp',{}),ms=Object.keys(B).sort().reverse();return ms.length?`<div class="card dk ci"><div class="dkh"><b>Temporadas</b></div>${ms.map(m=>{const x=B[m];return `<div class="cirow">${ciI(x.pos?'c_rec':'c_completa',1)}<div class="cit"><b style="text-transform:capitalize">${MESES[+m.slice(5,7)-1]}</b><span>${x.p?x.p+'º lugar · '+(x.pts||0)+' pontos':'Temporada encerrada'}${x.pos?'':(x.n<3?' · sem bônus (menos de 3 pessoas)':' · sem bônus')}</span></div><em>${x.b?'+'+x.b:'--'}</em></div>`}).join('')}</div>`:''})()}
   <p class="meta" style="margin:2px 4px 14px;line-height:1.5">O ranking zera todo mês, mas os pontos não se perdem: eles ficam na sua conta e sobem o seu nível.</p>
   <div class="card dk ci"><div class="dkh"><b>Sua jornada</b><span class="dkp">${J.length?J.length+(J.length===1?' nível':' níveis')+' alcançados':''}</span></div><div class="nvlist">${linhas}</div><p class="meta" style="margin:8px 2px 0">Depois do ${topo}, os níveis continuam subindo.</p></div>`,1)};
 /* ================= eventos: corridas online ================= */
@@ -6022,7 +6032,7 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
 setTimeout(()=>{try{checaNivel()}catch(e){}},5000);
 // zonas de FC ainda estimadas: avisa uma vez para igualar às do relógio
 setTimeout(()=>{try{if(Array.isArray(CFG.zfc)||LS.get('zfcAsk')||!CFG.athlete||document.querySelector('#sbox .hd')||!D.acts.some(r=>isRun(r)&&(r.hr||r.hrmax)))return;LS.set('zfcAsk',ymd(TODAY()));openSheet(`<div class="hd"><b>Zonas de FC do relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="line-height:1.5;margin:0 0 14px">Hoje as suas zonas de frequência cardíaca são estimadas pela FC máxima (${maxHr()} bpm), então a Zona 5 pode não bater com a do seu relógio. Informe os números do relógio e o app passa a mostrar as mesmas zonas em todas as corridas.</p><button class="b pri full" onclick="closeSheet();openZonasFC()">Igualar às do relógio</button><button class="ciclx" onclick="closeSheet()">Agora não</button>`)}catch(e){}},9000); // sobe de nível: a comemoração aparece também ao abrir o app
-const BUILD='2026-12-03q'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-03s'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
