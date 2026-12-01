@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Testes do StepOn</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{font:14px/1.5 -apple-system,Helvetica,sans-serif;background:#0b0b0d;color:#eee;padding:20px;max-width:760px;margin:auto}h1{font-size:20px}.ok{color:#7ee2a0}.bad{color:#ff8f8f}li{margin:3px 0}code{background:#222;padding:1px 5px;border-radius:4px}iframe{width:1px;height:1px;border:0;position:absolute;left:-9999px}</style></head>
+<body><h1>Testes das regras do StepOn</h1>
+<p>Rode só em <code>localhost</code> (<code>python3 -m http.server</code> na pasta <code>corrida</code>, depois abra <code>/tests/</code>). Eles mexem no armazenamento do navegador e restauram no fim, mas não rode no endereço de verdade.</p>
+<ul id="r"></ul><p id="res"></p><iframe id="app" src="../index.html"></iframe>
+<script>
+const out=document.getElementById('r'),T=[];let falhas=0,oks=0;
+const teste=(nome,f)=>T.push([nome,f]);
+const igual=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' esperado '+JSON.stringify(b)+' mas veio '+JSON.stringify(a))};
+const ok=(c,m)=>{if(!c)throw new Error(m||'falhou')};
+if(/github\.io$/.test(location.hostname)){document.body.innerHTML='<h1>Não rode os testes no site de verdade.</h1>';throw new Error('bloqueado')}
+const fr=document.getElementById('app');
+fr.onload=()=>setTimeout(rodar,1500);
+async function rodar(){
+  const w=fr.contentWindow,E=c=>w.eval(c),snap=JSON.stringify(Object.assign({},w.localStorage));
+  const reset=()=>{w.localStorage.clear()};
+  // ----- formatação
+  teste('km usa vírgula',()=>{igual(E("km(5000)"),'5,00');igual(E("km(12345)"),'12,3');igual(E("vg(18.5)"),'18,5')});
+  // ----- desafios
+  const runsDez=(L)=>L.map((x,i)=>({id:'t'+i,date:x[0]+'T07:00:00',dist:x[1],mov:x[1]*0.33,elev:10}));
+  teste('desafio de dezembro não conta sem participar',()=>{reset();const r=runsDez([['2026-12-05',10500]]);const L=E("desafiosMes("+JSON.stringify(r)+",2026,11)");igual(L.filter(c=>c.ok).length,0);ok(L.every(c=>!c.joined),'alguém marcado como participando')});
+  teste('desafio de dezembro conta depois de participar',()=>{reset();E("LS.set('desPart',{'2026-12':{'10km':'2026-12-05','5k':'2026-12-05'}})");const r=runsDez([['2026-12-05',10500]]);const L=E("desafiosMes("+JSON.stringify(r)+",2026,11)");igual(L.filter(c=>c.ok).map(c=>c.k).sort(),['10km','5k'])});
+  teste('só conta a partir do dia da entrada',()=>{reset();E("LS.set('desPart',{'2026-12':{'10km':'2026-12-06'}})");const r=runsDez([['2026-12-05',10500]]);const c=E("desafiosMes("+JSON.stringify(r)+",2026,11)").find(c=>c.k==='10km');igual(c.ok,false)});
+  teste('o que já estava concluído até 01/12 continua valendo',()=>{reset();const r=runsDez([['2026-12-01',10500]]);const L=E("desafiosMes("+JSON.stringify(r)+",2026,11)");igual(L.filter(c=>c.ok).map(c=>c.k).sort(),['10k','10km','5k'])});
+  teste('meses antes de dezembro seguem a regra antiga',()=>{reset();const r=runsDez([['2026-11-05',10500]]);const L=E("desafiosMes("+JSON.stringify(r)+",2026,10)");ok(L.filter(c=>c.ok).length>=2,'novembro deveria concluir sem participar')});
+  teste('desafio de 10 dias só vale de dezembro em diante',()=>{reset();const d=[];for(let i=1;i<=12;i++)d.push(['2026-11-'+String(i).padStart(2,'0'),3000]);const L=E("desafiosMes("+JSON.stringify(runsDez(d))+",2026,10)");igual(L.find(c=>c.k==='10d').ok,false)});
+  teste('10 dias de atividade conta dias diferentes',()=>{reset();const a={};for(let i=1;i<=10;i++)a['x']=1;const d=[];for(let i=1;i<=10;i++)d.push(['2026-12-'+String(i+1).padStart(2,'0'),3000]);E("LS.set('desPart',{'2026-12':{'10d':'2026-12-02'}})");const c=E("desafiosMes("+JSON.stringify(runsDez(d))+",2026,11)").find(c=>c.k==='10d');igual(c.ok,true)});
+  teste('corridas de amigos não passam pela regra de participação',()=>{reset();const r=runsDez([['2026-12-05',10500]]);const o=E("desPorAtiv("+JSON.stringify(r)+",1)");ok(Object.keys(o).length===1,'amigo deveria mostrar o desafio')});
+  // ----- ranking e bônus
+  teste('ranking mantém quem não correu no mês',()=>{reset();E("D.acts=[];PUBL=[{id:'u1',name:'A',runs:[{id:'1',date:'2020-01-01T07:00:00',dist:5000}]},{id:'u2',name:'B',runs:[{id:'2',date:'2020-01-02T07:00:00',dist:5000}]}]");const L=E("ranking().L");igual(L.length,3)});
+  teste('bônus de temporada é calculado com as minhas corridas',()=>{reset();E("CFG.athlete='eu';D.acts=[{id:'a',type:'Run',date:'2026-11-10T07:00:00',dist:30000,mov:9000},{id:'b',type:'Run',date:'2026-11-12T07:00:00',dist:20000,mov:6000}];PUBL=[{id:'u1',runs:[{date:'2026-11-05T07:00:00',dist:60000}]},{id:'u2',runs:[{date:'2026-11-05T07:00:00',dist:10000}]},{id:'u3',runs:[{date:'2026-11-05T07:00:00',dist:5000}]}];bonusTemporada('2026-12')");const B=E("LS.get('bonusTemp',{})");igual(B['2026-11'].pos,2);igual(B['2026-11'].b,20)});
+  // ----- armazenamento e histórico
+  teste('armazenamento cheio apaga só cache e grava o dado importante',()=>{reset();const real=w.Storage.prototype.setItem;let lim=300*1024;const tot=()=>{let t=0;for(let i=0;i<w.localStorage.length;i++){const k=w.localStorage.key(i);t+=k.length+w.localStorage.getItem(k).length}return t};
+    w.Storage.prototype.setItem=function(k,v){if(tot()-(this.getItem(k)||'').length+k.length+String(v).length>lim){throw new w.DOMException('x','QuotaExceededError')}return real.call(this,k,v)};
+    try{w.localStorage.setItem('br.ax5','x'.repeat(130*1024));w.localStorage.setItem('br.pub','y'.repeat(130*1024));w._lsAviso=0;E("LS.set('pf',{meta:'10',x:'p'.repeat(90*1024)})");ok(w.localStorage.getItem('br.pf'),'plano não foi gravado');ok(!w.localStorage.getItem('br.pub'),'cache do ranking deveria ter sido apagado')}finally{w.Storage.prototype.setItem=real}});
+  teste('resumo mensal guarda meses fechados e zera os vazios',()=>{reset();E("D.acts=[{id:'a',type:'Run',date:'2026-10-05T07:00:00',dist:5000,mov:1500,elev:10}];histMensal()");const H=E("LS.get('histM',{})");igual(H['2026-10'].km,5);ok(H['2026-09']&&H['2026-09'].km===0,'mês sem corrida deveria ficar zerado')});
+  teste('Resumo do ano compara com o ano anterior só com 10 meses guardados',()=>{reset();E("D.acts=[{id:'a',type:'Run',date:'2025-05-05T07:00:00',dist:10000,mov:3000,elev:10}]");const H={};for(let m=1;m<=12;m++)H['2024-'+String(m).padStart(2,'0')]={km:5,n:1,mov:1500,elev:5,dias:1};E("LS.set('histM',"+JSON.stringify(H)+")");const d=E("recapDados(2025)");igual(d.cmp.dist,Math.round((10-60)/60*100));E("LS.set('histM',{})");igual(E("recapDados(2025)").cmp,null)});
+  // ----- ritmo e etapas
+  teste('suavização do ritmo corta picos de GPS',()=>{const t=[],p=[];for(let i=1;i<=180;i++){t.push(i*8);p.push(300)}p[50]=217;const s=E("suavRitmo("+JSON.stringify(p)+","+JSON.stringify(t)+",30)").filter(Boolean);ok(Math.min(...s)>255,'pico não foi suavizado')});
+  teste('modelo Parciais só com etapas',()=>{reset();E("D.acts=[{id:'a',type:'Run',date:'2026-12-02T07:00:00',dist:5000,mov:1500}];AX['a']={etapas:null};CART.id='a'");igual(E("cartTemEtapas()"),false);E("AX['a']={etapas:[{d:400,t:95},{d:200,t:60}]}");igual(E("cartTemEtapas()"),true)});
+  // ----- resumo da semana
+  teste('resumo da semana soma a semana certa e compara com a anterior',()=>{reset();E("D.acts=[{id:'a',type:'Run',date:'2026-11-23T07:00:00',dist:10000,mov:3000},{id:'b',type:'Run',date:'2026-11-30T07:00:00',dist:5000,mov:1500},{id:'c',type:'Run',date:'2026-12-02T07:00:00',dist:5000,mov:1500}]");const d=E("semanaDados('2026-11-30')");igual(d.n,2);igual(d.dist,10000);igual(d.pc,0)});
+  // ----- plano e nível
+  teste('plano gerado respeita os dias escolhidos',()=>{reset();const P=E("genPlan({meta:'10',dias:[2,4,0],longo:0,km0:10,L0:6,V:34,Vsrc:'historico',inicio:'2026-12-07',ciclo:1,tests:{},semN:4})");ok(P.length>=8,'poucos treinos: '+P.length);ok(P.every(p=>[2,4,0].includes(new Date(p.date+'T12:00:00').getDay())),'treino em dia fora da escolha')});
+  teste('níveis crescem de forma contínua',()=>{igual(E("nivelXp(0).L"),1);let a=-1;for(let L=1;L<30;L++){const n=E("NIVT("+L+")");ok(n>=a,'NIVT diminuiu');a=n}});
+  // ----- ranking guardado
+  teste('armazenamento do ranking tira mapas antigos',()=>{const u=[{id:'u',runs:Array.from({length:20},(_,i)=>({id:i,map:[[0,0]],best:{1000:300}}))}];const r=E("pubEnxuto("+JSON.stringify(u)+")");ok(r[0].runs[0].map&&!r[0].runs[19].map,'corte errado')});
+  // ----- executa
+  for(const [nome,f] of T){try{reset();await f();oks++;out.insertAdjacentHTML('beforeend','<li class="ok">✔ '+nome+'</li>')}catch(e){falhas++;out.insertAdjacentHTML('beforeend','<li class="bad">✘ '+nome+' — '+String(e.message).replace(/</g,'&lt;')+'</li>')}}
+  w.localStorage.clear();const o=JSON.parse(snap);for(const k in o)w.localStorage.setItem(k,o[k]);
+  document.getElementById('res').innerHTML='<b class="'+(falhas?'bad':'ok')+'">'+oks+' passaram, '+falhas+' falharam</b>';document.title='TESTES: '+oks+' ok, '+falhas+' falhas';
+}
+</script></body></html>

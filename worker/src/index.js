@@ -551,6 +551,8 @@ export default {
       const pr = b.perfil && typeof b.perfil === 'object' ? b.perfil : {};
       const limpa = (x, n) => String(x || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
       const perfil = {
+        // fd:0 = a pessoa não quer aparecer no Feed de quem não a segue
+        fd: pr.fd === 0 ? 0 : undefined,
         bio: limpa(pr.bio, 160),
         link: /^https?:\/\/[^\s<>"']{3,118}$/i.test(String(pr.link || '')) ? String(pr.link) : '',
         capaImg: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(pr.capaImg || '')) && String(pr.capaImg).length <= 60000 ? String(pr.capaImg) : '',

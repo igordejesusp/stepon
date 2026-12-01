@@ -1019,6 +1019,10 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .feedseg{margin:2px 0 12px}.feedseg button{min-height:36px}
 .fdc{padding:14px;border:1px solid rgba(240,194,75,.28);background:linear-gradient(160deg,rgba(240,194,75,.1),rgba(240,194,75,.02) 60%)}.fdch{display:flex;gap:12px;align-items:center;margin-bottom:12px}.fdch>div{min-width:0;flex:1}.fdch small{display:block;font-size:10.5px;letter-spacing:.12em;color:#f0c24b;font-weight:700}.fdch b{display:block;font-size:17px;color:var(--hi);margin:2px 0}.fdch span{display:block;font-size:13px;color:var(--dim);line-height:1.35}.fdx{flex:none;align-self:flex-start;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:var(--dim);font-size:13px}
 .desp{margin-top:4px;padding:6px 14px;border-radius:999px;border:0;background:var(--blue);color:#fff;font-weight:700;font-size:12px}
+.cgph{display:flex;justify-content:space-between;align-items:center;margin:2px 6px 8px}.cgph b{font-size:15px;color:var(--hi)}.cgph button{background:none;border:0;color:var(--blue);font-weight:700;font-size:13px;padding:6px 0}
+.cgc.off{opacity:.38}.cgvv{position:absolute;left:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700}
+#tabbar button.nv::after{content:'';position:absolute;top:5px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#ff5a5f;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
+#feedptr{display:grid;place-items:center;height:0;overflow:hidden;font-size:12px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -2291,7 +2295,7 @@ function rIni(){
   let h='';const mA=h.length;
   // a conexão foi recusada (chave trocada ou acesso revogado): mostra o caminho para entrar de novo
   if(LS.get('authRuim',0))h+=CFG.token?`<div class="card alert"><div class="lbl bad">VOCÊ ENTROU EM OUTRO APARELHO</div><p class="empty" style="margin-top:4px">O Intervals só mantém um acesso ativo por vez. Como você entrou em outro aparelho, este perdeu o acesso. Toque em Reconectar para voltar a usar aqui. As suas corridas continuam todas lá.</p>${btnEntrar('margin-top:10px','Reconectar')}<p class="meta" style="margin-top:8px;line-height:1.5">Reconectar aqui desconecta o outro aparelho. Para usar dois aparelhos ao mesmo tempo, entre com o ID e a chave de API, em Mais.</p><button class="b full" style="margin-top:8px" onclick="sairConta()">Sair da conta</button></div>`:`<div class="card alert"><div class="lbl bad">O INTERVALS NÃO ACEITOU A CONEXÃO</div><p class="empty" style="margin-top:4px">A chave ou o acesso deixou de valer. Entre de novo com a sua conta; as suas corridas continuam lá.</p>${btnEntrar('margin-top:10px')}<button class="b full" style="margin-top:8px" onclick="sairConta()">Sair da conta</button></div>`;
-  h+=cicloCard();h+=recapCard(0);
+  h+=cicloCard();h+=recapCard(0);h+=semanaCard();
   if(!LS.get('guia'))h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">COMO USAR</div><p class="empty" style="margin-top:4px">Toque no <b style="color:var(--hi)">?</b> ao lado de cada título para ver o que o número significa. Os cartões de sono, VO2 e FC abrem um resumo com o histórico.</p><button class="b sm pri" style="margin-top:8px" onclick="LS.set('guia',1);render()">Entendi</button></div>`;
   if(D.athlete&&!D.athlete.gAct&&marcaRel()==='garmin'&&D.acts.filter(isRun).length>=3)h+=`<div class="card alert"><div class="lbl bad">ALERTA // SINCRONIZAÇÃO</div><p class="empty" style="margin-top:4px">As corridas do Garmin não estão chegando ao Intervals.icu (último treino recebido: ${last?last.date.slice(0,10).split('-').reverse().join('/'):'nenhum'}). Veja MAIS → Dispositivos.</p></div>`;
   // pessoa nova: corridas que chegam pelo Strava não podem ser lidas; sem nenhuma corrida, mostra como ligar o relógio
@@ -2691,16 +2695,28 @@ function desBlocos(){
 /*FEED*/
 /* ================= aba Feed: corridas de quem você segue (ou de todos) e as suas, da mais nova para a mais antiga ================= */
 let FEEDN=10;
+// bolinha na aba Feed: há corrida de outra pessoa mais nova que a última vez que a aba foi aberta
+function feedDot(){try{const b=document.querySelector('#tabbar button[data-v="feed"]');if(!b)return;const v=LS.get('feedVisto',null);let nv=false;
+  if(v==null){LS.set('feedVisto',Date.now())}else if(VIEW!=='feed'){nv=PUBL.some(u=>u.id!==CFG.athlete&&(u.runs||[]).some(r=>Date.parse(String(r.date).slice(0,16))>v))}
+  b.classList.toggle('nv',nv)}catch(e){lgErro(e)}}
+// puxar para atualizar (no topo da lista, arrastando para baixo)
+function feedPuxa(){const el=$('#v-feed');if(!el||el._puxa)return;el._puxa=1;let y0=null,dy=0;
+  const ind=()=>{let i=document.getElementById('feedptr');if(!i){i=document.createElement('div');i.id='feedptr';i.textContent='Solte para atualizar';el.prepend(i)}return i};
+  el.addEventListener('touchstart',e=>{y0=el.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
+  el.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>10){const i=ind();i.style.height=Math.min(56,dy/2)+'px';i.style.opacity=Math.min(1,dy/120)}},{passive:true});
+  el.addEventListener('touchend',()=>{const i=document.getElementById('feedptr');if(i)i.remove();if(y0!=null&&dy>110&&!window._feedPull){window._feedPull=1;toast('ATUALIZANDO…',1500);Promise.resolve().then(()=>pullAll()).catch(e=>lgErro(e)).then(()=>frCall('lista').catch(e=>lgErro(e))).then(()=>{window._feedPull=0;LS.set('pubAt',Date.now());if(VIEW==='feed')render();toast('FEED ATUALIZADO',1500)})}y0=null;dy=0})}
 // desafios do mês em que a pessoa ainda não entrou (e não dispensou): aparecem como cartões no Feed
 function feedDesCards(){const t=TODAY(),pre=ymd(t).slice(0,7);if(pre<DES_PART_INI)return [];
   const disp=(LS.get('desDisp',{})[pre]||[]),ord=['10d','5k','10km','8x','25km','10k','12x','cedo','50km','5h','21k','subida','75km','100km'];
   const L=desafiosMes(D.acts.filter(isRun),t.getFullYear(),t.getMonth()).filter(c=>!c.joined&&!disp.includes(c.k));
   return ord.map(k=>L.find(c=>c.k===k)).filter(Boolean).slice(0,3).map(c=>`<div class="card fdc"><div class="fdch">${desEmb(c,56)}<div><small>DESAFIO DE ${MESC[t.getMonth()].toUpperCase()}</small><b>${esc(c.n)}</b><span>${esc(c.d)}</span></div><button class="fdx" onclick="desDisp('${c.k}')" aria-label="Dispensar este desafio">✕</button></div><button class="b pri full" onclick="desPart('${c.k}')">Participar do desafio</button></div>`)}
+const feedAbertoOn=()=>LS.get('feedAberto',1)!==0;
+window.feedAbertoSet=v=>{LS.set('feedAberto',v?1:0);if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha);toast(v?'SUA CORRIDA PODE APARECER PARA QUEM NÃO SEGUE VOCÊ':'SÓ QUEM SEGUE VOCÊ VÊ NO FEED',4000)};
 function feedItens(){
   const a0=D.athlete||{},fol=FR.fol||[],mine=[],main=[],disc=[];
   D.acts.filter(a=>isRun(a)&&PRIV[a.id]!=='e').forEach(a=>mine.push({meu:1,mk:isMk(a),dono:CFG.athlete,id:a.id,date:a.date,nome:a0.name||'Você',pic:myPic(),titulo:a.name,dist:a.dist,mov:a.mov,hr:a.hr,src:devNome(a),cidade:a0.city,map:(AX[a.id]||{}).map?'own':null,priv:PRIV[a.id],run:1}));
   PUBL.filter(u=>u.id!==CFG.athlete).forEach(u=>{const rs=(u.runs||[]).slice(0,15).map(r=>({dono:u.id,id:r.id,date:r.date,nome:frNome(u.id),pic:frPic(u.id),titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',map:r.map,run:1,abre:1}));
-    if(fol.includes(u.id))main.push(...rs);else if(rs.length)disc.push(rs.sort((x,y)=>String(y.date)<String(x.date)?-1:1)[0])}); // de quem não sigo, só a corrida mais recente de cada pessoa
+    if(fol.includes(u.id))main.push(...rs);else if(rs.length&&!(u.perfil&&u.perfil.fd===0))disc.push(rs.sort((x,y)=>String(y.date)<String(x.date)?-1:1)[0])}); // de quem não sigo, só a corrida mais recente de cada pessoa
   const ord=a=>a.sort((x,y)=>String(y.date)<String(x.date)?-1:1),base=ord(mine.concat(main));ord(disc);
   const out=[];let d=disc.slice(0,4);base.forEach((x,i)=>{out.push(x);if((i+1)%3===0&&d.length)out.push(d.shift())});
   if(base.length<3)d.forEach(x=>out.push(x)); // com poucos amigos, as de fora completam o Feed
@@ -2709,16 +2725,18 @@ function rFeed(){
   if(temConta()&&Date.now()-LS.get('pubAt',0)>60e3&&!window._feedPull){window._feedPull=1;Promise.resolve().then(()=>pullAll()).catch(e=>lgErro(e)).then(()=>frCall('lista').catch(e=>lgErro(e))).then(()=>{window._feedPull=0;LS.set('pubAt',Date.now());if(VIEW==='feed')render()})}
   const L=feedItens(),vis=L.slice(0,FEEDN),outros=L.some(x=>!x.meu),DPA=(()=>{try{return desPorAtiv(D.acts.filter(isRun))}catch(e){return {}}})(),DC=feedDesCards();
   let h='';
-  h+=recapCard(0);
+  h+=recapCard(0);h+=semanaCard();
   try{h+=eventoBloco()||''}catch(e){lgErro(e)}
-  if(!outros)h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">SÓ VOCÊ POR ENQUANTO</div><p class="empty" style="margin-top:4px;color:var(--txt)">Siga amigos para ver as corridas deles aqui. Quando mais gente entrar no app, algumas aparecem sozinhas.</p><button class="b pri full" style="margin-top:10px" onclick="openAmigos()">Encontrar amigos</button></div>`;
+  const semRank=LS.get('comp',null)!=='sim';
+  if(semRank)h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">ENTRE NO RANKING</div><p class="empty" style="margin-top:4px;color:var(--txt)">As corridas de outras pessoas só aparecem aqui para quem está no ranking, e as suas passam a aparecer para elas.</p><button class="b pri full" style="margin-top:10px" onclick="openCompCfg()">Entrar no ranking</button></div>`;
+  if(!outros&&!semRank)h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">SÓ VOCÊ POR ENQUANTO</div><p class="empty" style="margin-top:4px;color:var(--txt)">Siga amigos para ver as corridas deles aqui. Quando mais gente entrar no app, algumas aparecem sozinhas.</p><button class="b pri full" style="margin-top:10px" onclick="openAmigos()">Encontrar amigos</button></div>`;
   // cartões de desafio entram entre as corridas (depois da 2ª, da 6ª e da 11ª); sem corridas, vão direto ao topo
   const itens=vis.map(x=>feedCard({...x,des:x.meu?DPA[x.id]:undefined})),pos=[2,6,11];let corpo='';
   itens.forEach((c,i)=>{corpo+=c;const q=pos.indexOf(i+1);if(q>=0&&DC[q])corpo+=DC[q]});
   if(itens.length<pos[0])DC.forEach((c,q)=>{if(q>=itens.length)corpo+=c});
   h+=corpo?'<div class="fflat">'+corpo+'</div>':'<p class="empty" style="margin-top:14px">Ainda não há corridas para mostrar.</p>';
   if(L.length>FEEDN)h+=`<button class="b more" onclick="FEEDN+=10;render()">Ver mais (${L.length-FEEDN} restantes)</button>`;
-  $('#feed').innerHTML=h;
+  $('#feed').innerHTML=h;LS.set('feedVisto',Date.now());feedDot();feedPuxa();
   setTimeout(()=>{const K=vis.map(x=>x.dono+':'+x.id);socLoad(K);juntosLoad(vis.filter(x=>x.meu).map(x=>x.dono+':'+x.id));[...new Set(vis.map(x=>x.dono))].slice(0,8).forEach(d=>fotosPede(d,()=>{if(VIEW==='feed')render()}))},0)}
 function rDes(){const b=desBlocos();$('#des').innerHTML=b.prog+glw('e')+blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()")+b.obj}
 window.openMeta=id=>{
@@ -2866,7 +2884,7 @@ window.denunciaEnvia=async()=>{
 window.bloquearPessoa=async id=>{
   if(!confirm('Bloquear '+frNome(id)+'? Vocês dois deixam de se seguir e você não vê mais o que essa pessoa publica.'))return;
   try{const nome=frNome(id),j=await srvPost('/bloquear',{acao:'bloquear',alvo:id});BLOQ=j.bloqueados||[];LS.set('bloq',BLOQ);const N=LS.get('bloqN',{});N[id]=nome;LS.set('bloqN',N);
-    PUBL=PUBL.filter(u=>u.id!==id);LS.set('pub',PUBL);await frCall('lista').catch(()=>{});closeSheet();toast('Pessoa bloqueada',2500);render();if(VIEW==='comp')rComp()}
+    PUBL=PUBL.filter(u=>u.id!==id);LS.set('pub',pubEnxuto(PUBL));await frCall('lista').catch(()=>{});closeSheet();toast('Pessoa bloqueada',2500);render();if(VIEW==='comp')rComp()}
   catch(e){toast('Não foi possível bloquear: '+e.message,4000)}};
 window.desbloquearPessoa=async id=>{
   try{const j=await srvPost('/bloquear',{acao:'desbloquear',alvo:id});BLOQ=j.bloqueados||[];LS.set('bloq',BLOQ);toast('Pessoa desbloqueada',2500);await pullAll().catch(()=>{});maisBloq();render()}
@@ -3282,16 +3300,16 @@ const DESAF=[
   {k:'subida',cat:'esp',ic:'500',t:'m subida',n:'Subida do mês',d:'Somar 500 m de subida no mês',tipo:'soma',campo:'elev',alvo:500}];
 const MESC=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 // resultado dos desafios de um mês a partir de uma lista de corridas {id,date,dist,mov,elev}
-const DES_PART_INI='2026-12'; // a partir deste mês, o desafio só vale para quem apertou "Participar" (conta as corridas a partir do dia em que entrou)
+const DES_PART_INI='2026-12',DES_LEGADO='2026-12-01'; // a partir deste mês, o desafio só vale para quem apertou "Participar" (conta as corridas a partir do dia em que entrou)
 const desPartes=pre=>LS.get('desPart',{})[pre]||{};
 function desafiosMes(runs,ano,mes,livre){
   const pre=ano+'-'+String(mes+1).padStart(2,'0'),regra=!livre&&pre>=DES_PART_INI,jo=regra?desPartes(pre):null,R0=runs.filter(r=>String(r.date).slice(0,7)===pre&&(r.dist||0)>=1000).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  return DESAF.map(c=>{let v=0,act=null,data=null;const ini=regra?(jo[c.k]||null):null,joined=!regra||!!ini,R=(c.desde&&pre<c.desde)?[]:regra?(ini?R0.filter(r=>String(r.date).slice(0,10)>=ini):[]):R0;
+  return DESAF.map(c=>{let v=0,act=null,data=null;const ini=regra?(jo[c.k]||null):null,joined=!regra||!!ini,leg=regra&&!ini&&pre==='2026-12'&&!(c.desde&&pre<c.desde),R=(c.desde&&pre<c.desde)?[]:regra?(ini?R0.filter(r=>String(r.date).slice(0,10)>=ini):leg?R0.filter(r=>String(r.date).slice(0,10)<=DES_LEGADO):[]):R0; // leg: em dezembro, o que já estava concluído até 01/12 continua valendo
     if(c.tipo==='um'){for(const r of R){v=Math.max(v,r.dist||0);if(!act&&(r.dist||0)>=c.alvo*0.99){act=r.id;data=r.date}}}
     else if(c.tipo==='soma'){for(const r of R){v+=(r[c.campo]||0);if(!act&&v>=c.alvo){act=r.id;data=r.date}}}
     else if(c.tipo==='dias'){const ds=new Set();for(const r of R){ds.add(String(r.date).slice(0,10));v=ds.size;if(!act&&v>=c.alvo){act=r.id;data=r.date}}}
     else{for(const r of R){if(c.filtro&&!c.filtro(r))continue;v++;if(!act&&v>=c.alvo){act=r.id;data=r.date}}}
-    return {...c,v,ok:!!act,act,data,p:clamp(v/c.alvo,0,1),ano,mes,regra,joined,ini}});
+    if(leg&&!act)v=0;return {...c,v,ok:!!act,act,data,p:clamp(v/c.alvo,0,1),ano,mes,regra,joined:joined||(leg&&!!act),ini}});
 }
 const desTxt=(c)=>c.tipo==='um'?`Maior corrida: ${km(c.v).replace('.',',')} de ${km(c.alvo).replace('.',',')} km`:c.campo==='dist'?`${km(c.v).replace('.',',')} de ${c.alvo/1000} km`:c.campo==='mov'?`${tempoCart(c.v)} de 5h`:c.campo==='elev'?`${Math.round(c.v)} de ${c.alvo} m`:c.tipo==='dias'?`${c.v} de ${c.alvo} dias`:`${c.v} de ${c.alvo} corridas`;
 // emblema do desafio: anel dourado que enche com o progresso; concluído fica dourado cheio
@@ -3910,13 +3928,20 @@ function drawSticker(cv){
 // etapas do treino (tiros, fartlek...) para o modelo Parciais; vazio quando o treino não tem etapas
 function cartEtapas(a){const x=AX[CART.id]||{};if(!x.etapas||x.etapas.length<2)return [];return x.etapas.map((e,i)=>({n:i+1,p:e.t/e.d*1000})).filter(r=>r.p>0&&isFinite(r.p)).slice(0,30)}
 const cartTemEtapas=()=>cartEtapas(D.acts.find(x=>x.id===CART.id)).length>=2;
-const cartLista=()=>CART_TPL.filter(([k])=>k!=='q'||cartTemEtapas());
+const cartOcultos=()=>LS.get('cartOcultos',[]);
+const cartLista=()=>CART_TPL.filter(([k])=>(k!=='q'||cartTemEtapas())&&(CART.editM||!cartOcultos().includes(k)));
 // modelos em grade, como no Strava: toque para escolher; embaixo, Salvar, Copiar e Compartilhar com ícones
 const CART_ICO={
   editar:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19.500 8.500a2.100 2.100 0 0 0-3-3L5 17z"/><path d="M14.500 7.500l3 3"/></svg>',
   salvar:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.500v7M8.800 11.800 12 15l3.200-3.200"/></svg>',
   copiar:'<svg viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="11" height="11" rx="2.500"/><path d="M15.500 8.500V6.500a2 2 0 0 0-2-2h-7a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h2"/></svg>',
   compartilhar:'<svg viewBox="0 0 24 24"><path d="M12 15V4M8.200 7.600 12 3.800l3.800 3.800"/><path d="M6 11H5.500A1.500 1.500 0 0 0 4 12.500v6A1.500 1.500 0 0 0 5.500 20h13a1.500 1.500 0 0 0 1.500-1.500v-6a1.500 1.500 0 0 0-1.500-1.500H18"/></svg>'};
+function cartGrade(){const oc=cartOcultos();return cartLista().map(([k,n])=>`<button class="cgc${k===CART.tpl&&!CART.editM?' on':''}${CART.editM&&oc.includes(k)?' off':''}" data-k="${k}" onclick="cartClique('${k}')" aria-label="${n}"><canvas id="cm-${k}"></canvas>${CART.editM?`<span class="cgvv">${oc.includes(k)?'Oculto':'Visível'}</span>`:`<span class="cgk"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span>`}</button>`).join('')}
+window.cartClique=k=>{if(!CART.editM)return cartTpl(k);const oc=cartOcultos(),vis=cartLista().filter(([x])=>!oc.includes(x)).length;
+  if(oc.includes(k))LS.set('cartOcultos',oc.filter(x=>x!==k));else if(vis<=1)return toast('DEIXE PELO MENOS UM MODELO VISÍVEL');else LS.set('cartOcultos',oc.concat(k));
+  const g=document.getElementById('cg-g');if(g){g.innerHTML=cartGrade();cartMiniaturas()}}
+window.cartEditaModelos=()=>{CART.editM=!CART.editM;const oc=cartOcultos();if(!CART.editM&&oc.includes(CART.tpl))CART.tpl=(cartLista()[0]||['c'])[0];
+  const b=document.getElementById('cg-em');if(b)b.textContent=CART.editM?'Concluir':'Escolher modelos';const g=document.getElementById('cg-g');if(g){g.innerHTML=cartGrade();cartMiniaturas()}if(!CART.editM)drawCart($('#cart'))};
 function cartMiniaturas(){ // desenha cada modelo no quadro cheio e copia reduzido para o cartão da grade
   const full=document.createElement('canvas'),k0=CART.tpl;
   cartLista().forEach(([k])=>{const m=document.getElementById('cm-'+k);if(!m)return;CART.tpl=k;drawCart(full,{base:1});const c=m.getContext('2d');m.width=360;m.height=640;c.drawImage(full,0,0,360,640)});
@@ -3998,7 +4023,7 @@ window.cartFotoLida=inp=>{const f=inp.files&&inp.files[0];if(!f)return;const im=
 window.cartTpl=k=>{CART.tpl=k;document.querySelectorAll('.cgc').forEach(b=>b.classList.toggle('on',b.dataset.k===k));drawCart($('#cart'))};
 window.openCartao=async id=>{
   if(CART.id!==id){CART.bg=null;CART.useBg=false;CART.pos={x:0,y:0,s:1};CART.ph={x:0,y:0,s:1}}
-  CART.id=id;CART.tpl=CART.tpl||'c';
+  CART.id=id;CART.tpl=CART.tpl||'c';CART.editM=false;{const oc=cartOcultos();if(oc.includes(CART.tpl))CART.tpl=(CART_TPL.find(([k])=>!oc.includes(k)&&k!=='q')||['c'])[0]}
   if(!AX[id]){try{await loadAX(id);LS.set('ax5',AX)}catch(e){lgErro(e)}}
   try{await LOGO_CART.decode()}catch(e){lgErro(e)}
   try{if(AX[id]&&AX[id].etapas===undefined&&temConta())await loadEtapas(id)}catch(e){lgErro(e)}
@@ -4009,7 +4034,7 @@ window.openCartao=async id=>{
   <div class="cgf"><div class="cgfh"><div><b>Foto de fundo</b><small id="cg-fs"></small></div><button id="cg-ck" class="cgck" onclick="cartUsaFoto()" aria-label="Usar foto de fundo"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button></div>
     <div id="cg-fo" style="display:none"><div class="cgfb"><button onclick="cartFoto()">Escolher foto</button><button onclick="cartFoto(1)">Tirar foto</button></div><div id="cg-fa" class="cgfa"></div></div>
     <input type="file" id="cart-f" accept="image/*" hidden onchange="cartFotoLida(this)"><input type="file" id="cart-fc" accept="image/*" capture="environment" hidden onchange="cartFotoLida(this)"></div>
-  <div class="cgg">${cartLista().map(([k,n])=>`<button class="cgc${k===CART.tpl?' on':''}" data-k="${k}" onclick="cartTpl('${k}')" aria-label="${n}"><canvas id="cm-${k}"></canvas><span class="cgk"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></span></button>`).join('')}</div>
+  <div class="cgph"><b>Modelos</b><button id="cg-em" onclick="cartEditaModelos()">Escolher modelos</button></div><div class="cgg" id="cg-g">${cartGrade()}</div>
   <canvas id="cart" hidden></canvas>
   <div class="cgb" id="cg-b"></div>`,1);
   $('#sheet').classList.add('cartsh');
@@ -4777,6 +4802,8 @@ function ranking(){
 // servidor público do Competitivo: cada app publica o resumo das próprias corridas e lê o de todos
 const PUBURL='https://stepon.igordejesusp.workers.dev';
 let PUBL=LS.get('pub',[]);
+// o que fica guardado no aparelho: das corridas além das 15 mais recentes de cada pessoa, sem trajeto nem melhores tempos (o Feed e o ranking não usam)
+const pubEnxuto=L=>L.map(u=>({...u,runs:(u.runs||[]).map((r,i)=>i<15?r:{...r,map:undefined,best:undefined})}));
 // tira 200 m do começo e do fim (para não mostrar onde a pessoa mora) e reduz a até 80 pontos
 function trimTrack(tr,full){
   if(!tr||tr.length<6)return null;let a=0,d=0;while(a<tr.length-1&&d<200){d+=dM(tr[a],tr[a+1]);a++}
@@ -4789,10 +4816,10 @@ async function publishMine(force,entrar){
   if(!LS.get('restOk',0)){try{await pullAll()}catch(e){return}} // antes de enviar, confere o que já existe no servidor
   const mxHr=maxHr(),runs=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).map((a,i)=>{const x=AX[a.id]||{};return {id:a.id,...(i<20?{x:xDe(a,x,mxHr)}:{}),date:a.date.slice(0,16),name:String(a.name||'').slice(0,60),dist:Math.round(a.dist||0),mov:a.mov,best:bestsOf(a,x.best),map:x.map?trimTrack(x.map):null,dev:devNome(a).slice(0,40),...(PRIV[a.id]==='a'?{v:'a'}:{})}});
   const foto=await fotoMini();
-  const terr=meusLacos(true).slice(0,160).map(({id,...z})=>z),cor=minhaCor(),xp=meuXp(),sig='dv5|'+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
+  const terr=meusLacos(true).slice(0,160).map(({id,...z})=>z),cor=minhaCor(),xp=meuXp(),sig='dv6|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
   if(!force&&sig===LS.get('pubh',''))return;
   while(terr.length&&JSON.stringify({runs,terr,foto,m:medsPub()}).length>640000)terr.pop();
-  const r=await fetch(PUBURL+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),runs,foto,xp,terr,cor,perfil:(p=>({bio:p.bio,link:p.link,capa:p.capa,capaImg:p.capa==='foto'?p.capaImg:undefined,meds:medsPub(),seg:(FR.seg||[]).length,sgd:(FR.fol||[]).length}))(LS.get('perfil',null)||{}),...(entrar?{entrar:true}:{})})});
+  const r=await fetch(PUBURL+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),runs,foto,xp,terr,cor,perfil:(p=>({fd:feedAbertoOn()?undefined:0,bio:p.bio,link:p.link,capa:p.capa,capaImg:p.capa==='foto'?p.capaImg:undefined,meds:medsPub(),seg:(FR.seg||[]).length,sgd:(FR.fol||[]).length}))(LS.get('perfil',null)||{}),...(entrar?{entrar:true}:{})})});
   if(!r.ok)throw new Error('HTTP '+r.status);
   {const j=await r.clone().json().catch(()=>({}));if(j.excluido){contaExcluidaRemota();return}if(j.fora){LS.set('comp','nao');return}}
   LS.set('pubh',sig);LS.set('pubErr',null);LS.set('pubOk',Date.now());
@@ -4821,7 +4848,7 @@ async function pullAll(){
     LS.set('restOk',1)}catch(e){lgErro(e)}
   L.forEach(u=>(u.runs||[]).forEach(r=>{if(r.name&&NOME_GEN.test(r.name))r.name=nomeTraduz(r.name,r.date)}));
   await bloqSync();
-  PUBL=L.filter(u=>u.id!==CFG.athlete&&!ehBloq(u.id));LS.set('pub',PUBL);LS.set('pubAt',Date.now());
+  PUBL=L.filter(u=>u.id!==CFG.athlete&&!ehBloq(u.id));LS.set('pub',pubEnxuto(PUBL));LS.set('pubAt',Date.now());
 }
 /* ---------- áreas dominadas ---------- */
 const COR=['#4a9eff','#34c759','#ff5a5f','#ffb020','#b06cff','#ff6ec7','#19c9c0','#ff7a2f','#a3e635','#f43f5e'];
@@ -5247,6 +5274,7 @@ window.openCompCfg=first=>{
   openSheet(`<div class="hd"><b>${first?'Bem-vindo ao mapa':'Seu perfil no ranking'}</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <p class="empty" style="color:var(--txt)">No Mapa você domina áreas. Quando uma corrida fecha um circuito (você volta a um ponto por onde já passou, ou cruza o próprio caminho), tudo o que ficou dentro vira seu, na cor que você escolher. Em Amigos, se alguém correr por cima depois, toma aquela parte. Em Geral, vale o ritmo: só toma quem fechar o circuito com ritmo melhor que o do dono. Em Amigos você vê só você e quem aceitou o seu pedido; em Geral, todo mundo que entrou no ranking.</p>
   <p class="empty" style="margin-top:8px">Para aparecer no mapa e no ranking, o app publica o resumo das suas corridas e as áreas fechadas, sem os primeiros e os últimos 200 m de cada corrida, para não mostrar onde você mora. A sua chave do Intervals só é usada para provar que as corridas são suas e não fica guardada. <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--blue)">Política de privacidade</a>.</p>
+  <div class="card" style="margin-top:10px"><label class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="checkbox" ${feedAbertoOn()?'checked':''} onchange="feedAbertoSet(this.checked)" style="width:22px;height:22px;flex:none;margin-top:2px"><span style="min-width:0"><b style="display:block;color:var(--hi)">Aparecer no Feed de quem não me segue</b><span class="meta" style="display:block;margin-top:3px;line-height:1.45">Suas corridas aparecem no Feed de quem segue você. Com esta opção ligada, a sua corrida mais recente também pode aparecer para algumas pessoas que não seguem você. Desligada, só quem segue você vê. Para esconder uma corrida só, use o menu ⋯ dela.</span></span></label></div>
   <div class="card gcard" style="margin-top:10px"><div class="blh"><b>Sua cor no mapa</b></div>${swatches(minhaCor())}</div>
   ${first?'':`<div class="card ${on?'cur':''}" style="margin-top:10px"><div class="row" style="justify-content:space-between"><span class="lbl" style="color:var(--txt)">Situação</span><span class="tag ${on?'ok':''}">${on?'No ranking':'Só olhando'}</span></div></div>`}
   <div class="grid g2" style="margin-top:12px">${on?`<button class="b red" onclick="compSet('nao')">Sair do ranking</button><button class="b" onclick="compSet('sim',1)">Atualizar áreas</button>`:`<button class="b pri" onclick="compSet('sim')">Entrar no ranking</button><button class="b" onclick="compSet('nao')">Só olhar</button>`}</div>`);
@@ -6282,7 +6310,7 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
    Tudo é calculado no aparelho, comparando o que o app vê agora com o que já viu antes (NT.base).
    Curtidas e comentários vêm do servidor; território, recordes, conquistas e disposição vêm dos próprios dados. */
 (()=>{try{const m=location.search.match(/[?&]seg=(i\d{3,12})/i);if(m){const id=m[1].toLowerCase();history.replaceState(null,'',location.pathname);setTimeout(()=>{if(temConta()&&id!==CFG.athlete)openPerfilAmigo(id)},3500)}}catch(e){lgErro(e)}})();
-setTimeout(()=>{try{histMensal()}catch(e){lgErro(e)}try{checaNivel()}catch(e){lgErro(e)}try{recapAviso()}catch(e){lgErro(e)}},5000);
+setTimeout(()=>{try{histMensal()}catch(e){lgErro(e)}try{checaNivel()}catch(e){lgErro(e)}try{recapAviso()}catch(e){lgErro(e)}try{semanaAviso()}catch(e){lgErro(e)}},5000);
 // zonas de FC ainda estimadas: avisa uma vez para igualar às do relógio
 setTimeout(()=>{try{if(Array.isArray(CFG.zfc)||LS.get('zfcAsk')||!CFG.athlete||document.querySelector('#sbox .hd')||!D.acts.some(r=>isRun(r)&&(r.hr||r.hrmax)))return;LS.set('zfcAsk',ymd(TODAY()));openSheet(`<div class="hd"><b>Zonas de FC do relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="line-height:1.5;margin:0 0 14px">Hoje as suas zonas de frequência cardíaca são estimadas pela FC máxima (${maxHr()} bpm), então a Zona 5 pode não bater com a do seu relógio. Informe os números do relógio e o app passa a mostrar as mesmas zonas em todas as corridas.</p><button class="b pri full" onclick="closeSheet();openZonasFC()">Igualar às do relógio</button><button class="ciclx" onclick="closeSheet()">Agora não</button>`)}catch(e){lgErro(e)}},9000); // sobe de nível: a comemoração aparece também ao abrir o app
 /* ================= resumo do ano (estilo stories) ================= */
@@ -6367,17 +6395,57 @@ function rcPausa(p){const o=document.getElementById('rcp');if(!o||!RC)return;con
   if(p){RC.hold=Date.now();o.classList.add('pausa');clearTimeout(RC.t);RC.rest-=Date.now()-RC.t0}
   else{o.classList.remove('pausa');RC.t0=Date.now();RC.t=setTimeout(()=>rcGo(1),Math.max(50,RC.rest));if(RC.hold&&Date.now()-RC.hold>260){RC.held=1;setTimeout(()=>RC&&(RC.held=0),60)}RC.hold=0}}
 window.closeRecap=()=>{const o=document.getElementById('rcp');if(RC)clearTimeout(RC.t);RC=null;if(o){o.classList.add('sai');setTimeout(()=>o.remove(),220)}try{render()}catch(e){lgErro(e)}};
-window.openRecap=ano=>{ano=ano||recapAno();if(!ano)return;const d=recapDados(ano);if(!d)return toast('Ainda não há corridas em '+ano);
-  const ex=document.getElementById('rcp');if(ex)ex.remove();RC={d,i:0,S:recapSlides(d),t:null,rest:0,hold:0,held:0};
+window.openRecap=(ano,cu)=>{let d,S;if(cu){d=cu.d;S=cu.S}else{ano=ano||recapAno();if(!ano)return;d=recapDados(ano);if(!d)return toast('Ainda não há corridas em '+ano);S=recapSlides(d)}
+  const ex=document.getElementById('rcp');if(ex)ex.remove();RC={d,i:0,S,t:null,rest:0,hold:0,held:0,semana:!!cu};
   const o=document.createElement('div');o.id='rcp';o.innerHTML=`<div class="rcbg"></div><div class="rcz"><i></i><i></i></div><div class="rctop"><div class="rcbs"></div><div class="rchd"><span>STEPON</span><button onclick="closeRecap()" aria-label="Fechar">✕</button></div></div><div class="rcst"></div>`;
   document.body.appendChild(o);
   o.querySelectorAll('.rcz i').forEach((z,k)=>{z.addEventListener('pointerdown',()=>rcPausa(1));['pointerup','pointercancel','pointerleave'].forEach(ev=>z.addEventListener(ev,()=>{if(RC&&RC.hold)rcPausa(0)}));z.addEventListener('click',()=>rcGo(k?1:-1))});
-  LS.set('rcpVisto'+ano,1);try{const i=NT.items.find(x=>x.id==='rcp:'+ano);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}}catch(e){lgErro(e)}
+  if(cu){if(cu.marca)cu.marca()}else{LS.set('rcpVisto'+ano,1);try{const i=NT.items.find(x=>x.id==='rcp:'+ano);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}}catch(e){lgErro(e)}}
   rcShow(0)};
 // cartão no Início: antes de ver ele chama atenção; depois de visto desce para o fim da página
 function recapCard(visto){const ano=recapAno();if(!ano||!!LS.get('rcpVisto'+ano)!==!!visto)return '';const d=recapDados(ano);if(!d)return '';
   return visto?`<div class="card tap" onclick="openRecap(${ano})"><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="font-size:22px">🏁</span><div style="flex:1;min-width:0"><b style="color:var(--hi)">Rever o seu ${ano} na corrida</b></div><span class="dim" style="font-size:18px">›</span></div></div>`
   :`<div class="card rcc" onclick="openRecap(${ano})"><div class="rccg"></div><div class="rck">NOVIDADE</div><h2>Seu ${ano} na corrida chegou</h2><p>${dkF1(d.dist/1000)} km, ${d.n} corridas e muita história. Toque para ver o seu ano.</p><span class="rccb">Ver meu resumo</span></div>`}
+/*SEMANA*/
+/* ================= Resumo da semana (do domingo às 18h até a segunda à noite) ================= */
+function semanaIni(){if(window.SEMANA_TESTE)return window.SEMANA_TESTE;const t=new Date(),dw=t.getDay(),h=t.getHours();if(dw===0&&h>=18)return ymd(monday(TODAY()));if(dw===1)return ymd(addD(monday(TODAY()),-7));return null}
+function semanaDados(ini){ini=ini||semanaIni();if(!ini)return null;const seg=parseD(ini),fim=ymd(addD(seg,6)),a0=ymd(addD(seg,-7)),a1=ymd(addD(seg,-1)),dt=r=>String(r.date).slice(0,10);
+  const R=D.acts.filter(r=>isRun(r)&&dt(r)>=ini&&dt(r)<=fim);if(!R.length)return null;
+  const A=D.acts.filter(r=>isRun(r)&&dt(r)>=a0&&dt(r)<=a1),sm=(L,k)=>L.reduce((t,r)=>t+(r[k]||0),0),dist=sm(R,'dist'),distA=sm(A,'dist');
+  const longa=R.reduce((m,r)=>(r.dist||0)>(m.dist||0)?r:m,R[0]);let plano=null;
+  try{const P=plan().filter(p=>p.date>=ini&&p.date<=fim&&!p.off);if(P.length)plano={total:P.length,ok:P.filter(p=>{const st=status(p);return st==='cumprido'||st==='parcial'}).length}}catch(e){lgErro(e)}
+  let seq=0;try{seq=semanasSeguidas()}catch(e){lgErro(e)}
+  return {ini,fim,runs:R,n:R.length,dist,mov:sm(R,'mov'),elev:sm(R,'elev'),dias:new Set(R.map(dt)).size,pc:distA>0?Math.round((dist-distA)/distA*100):null,longa,plano,seq}}
+const semTxt=d=>{const a=parseD(d.ini),b=parseD(d.fim);return `${a.getDate()} ${MES3[a.getMonth()]} – ${b.getDate()} ${MES3[b.getMonth()]}`};
+function semanaSlides(d){
+  const S=[],h2=t=>`<h2 class="rch">${t}</h2>`,sub=t=>`<p class="rcs">${t}</p>`,nm=((D.athlete||{}).name||'').split(' ')[0];
+  const pil=v=>v==null||!isFinite(v)||v===0?'':`<span class="rcp ${v>0?'up':'dn'}"><svg viewBox="0 0 24 24"><path d="${v>0?'M12 6l7 11H5z':'M12 18L5 7h14z'}"/></svg>${Math.abs(v)}%<small>vs. anterior</small></span>`;
+  S.push({bg:['#1b6fe0','#04060c'],dur:5000,html:`<div class="rck">SUA SEMANA NA CORRIDA</div><h2 class="rch" style="font-size:46px">${semTxt(d)}</h2>${sub(nm?`${esc(nm)}, vem ver como foi.`:'Vem ver como foi.')}`});
+  S.push({bg:['#2a62ff','#05070f'],dur:7000,html:`<div class="rck">NA SEMANA</div><div class="rcgl"><div><span><small>Distância</small><b>${rcN(d.dist/1000,'km1')}<i> km</i></b></span>${pil(d.pc)}</div><div><span><small>Corridas</small><b>${rcN(d.n)}</b></span></div><div><span><small>Tempo</small><b>${dkHm(d.mov)}</b></span></div><div><span><small>Dias correndo</small><b>${rcN(d.dias)}</b></span></div>${d.elev>0?`<div><span><small>Subida acumulada</small><b>${rcN(Math.round(d.elev))}<i> m</i></b></span></div>`:''}</div>`});
+  {const r=d.longa,m=(AX[r.id]||{}).map,rit=r.mov&&r.dist?r.mov/r.dist*1000:null;
+   S.push({bg:['#0a8f8a','#031014'],dur:6500,html:`<div class="rck">SUA MAIOR CORRIDA</div><div class="rcmap">${m&&m.length>1?rotaSvg(m,300,200).replace('#4a9eff','#9ee0ff'):`<div class="rcmp0">${km(r.dist)}<small> km</small></div>`}</div>${h2(esc(r.name||'Corrida'))}${sub(esc(dataLonga(String(r.date).slice(0,10))))}<div class="rcrow"><div><small>Distância</small><b>${km(r.dist)} km</b></div><div><small>Ritmo</small><b>${rit?fmtP(rit)+'/km':'--'}</b></div><div><small>Tempo</small><b>${fmtT(r.mov)}</b></div></div>`})}
+  if(d.plano)S.push({bg:['#118f5a','#03100a'],dur:6000,html:`<div class="rck">SEU PLANO</div>${h2(`${d.plano.ok} de ${d.plano.total} treinos feitos`)}${sub(d.plano.ok>=d.plano.total?'Semana completa. Isso é constância de verdade.':d.plano.ok/d.plano.total>=.6?'Boa semana. O que ficou para trás o plano ajusta sozinho.':'Semana difícil acontece. A próxima começa do zero, sem culpa.')}`});
+  S.push({bg:['#1b6fe0','#04060c'],dur:0,html:`<div class="rck">BOA SEMANA</div>${h2(d.seq>=2?`${d.seq} semanas seguidas correndo`:'Bora para a próxima')}${sub('O StepOn vai estar com você em cada km.')}<div class="rcbt"><button class="b pri full" onclick="semCompartilha()">Compartilhar a minha semana</button><button class="b full" onclick="closeRecap()">Fechar</button><button class="ciclx" onclick="rcGoTo(0)">Rever do começo</button></div>`});
+  return S}
+window.openSemana=()=>{const d=semanaDados();if(!d)return toast('O resumo da semana aparece no domingo à noite');openRecap(null,{d,S:semanaSlides(d),marca:()=>{LS.set('wkVisto'+d.ini,1);try{const i=NT.items.find(x=>x.id==='wk:'+d.ini);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}}catch(e){lgErro(e)}}})};
+function semanaImagem(d){
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=CART_F;
+  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#1d4fd8');bg.addColorStop(.55,'#0a1a4a');bg.addColorStop(1,'#04060c');x.fillStyle=bg;x.fillRect(0,0,W,H);
+  const gl=x.createRadialGradient(W*.7,H*.12,10,W*.7,H*.12,700);gl.addColorStop(0,'rgba(120,190,255,.45)');gl.addColorStop(1,'rgba(120,190,255,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
+  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle='rgba(255,255,255,.75)';x.font=`700 38px ${F}`;x.fillText('MINHA SEMANA NA CORRIDA',90,250);
+  x.fillStyle='#fff';x.font=`900 120px ${F}`;x.fillText(semTxt(d),82,400);const nm=((D.athlete||{}).name||'').trim();if(nm){x.font=`600 48px ${F}`;x.fillStyle='rgba(255,255,255,.85)';x.fillText(nm,90,490)}
+  const L=[['Distância',dkF1(d.dist/1000),'km',d.pc],['Corridas',String(d.n),'',null],['Tempo',dkHm(d.mov),'',null],['Dias correndo',String(d.dias),'',null]];if(d.elev>0)L.push(['Subida acumulada',String(Math.round(d.elev)),'m',null]);
+  const top=660,rh=190;L.forEach((r,i)=>{const y=top+i*rh;x.font=`500 38px ${F}`;x.fillStyle='rgba(255,255,255,.75)';x.fillText(r[0],90,y);x.font=`850 110px ${F}`;x.fillStyle='#fff';x.fillText(r[1],90,y+110);const w=x.measureText(r[1]).width;if(r[2]){x.font=`700 46px ${F}`;x.fillStyle='rgba(255,255,255,.8)';x.fillText(' '+r[2],90+w,y+110)}
+    if(r[3]!=null&&isFinite(r[3])&&r[3]!==0){x.font=`700 38px ${F}`;x.textAlign='right';x.fillStyle=r[3]>0?'#7ee2a0':'#ff8f8f';x.fillText((r[3]>0?'▲ ':'▼ ')+Math.abs(r[3])+'% vs. semana anterior',W-90,y+100);x.textAlign='left'}});
+  if(d.plano){const y=top+L.length*rh+10;x.font=`500 38px ${F}`;x.fillStyle='rgba(255,255,255,.75)';x.fillText('Plano',90,y);x.font=`800 64px ${F}`;x.fillStyle='#fff';x.fillText(d.plano.ok+' de '+d.plano.total+' treinos',90,y+78)}
+  cartNome(x,W/2,1800,84,'c');return c}
+window.semCompartilha=async()=>{if(!RC||!RC.semana)return;const c=semanaImagem(RC.d),b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return toast('NÃO FOI POSSÍVEL GERAR A IMAGEM');
+  const f=new File([b],'stepon-semana.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Minha semana na corrida'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('IMAGEM SALVA')};
+function semanaCard(){const d=semanaDados();if(!d||LS.get('wkVisto'+d.ini))return '';
+  return `<div class="card rcc" onclick="openSemana()"><div class="rccg"></div><div class="rck">SUA SEMANA</div><h2>Sua semana chegou</h2><p>${dkF1(d.dist/1000)} km em ${d.n} ${d.n===1?'corrida':'corridas'}. Toque para ver como foi.</p><span class="rccb">Ver minha semana</span></div>`}
+function semanaAviso(){try{const d=semanaDados();if(!d||!D.acts||!D.acts.length)return;if(ntAdd('wk:'+d.ini,'conquista','Sua semana na corrida chegou',dkF1(d.dist/1000)+' km em '+d.n+(d.n===1?' corrida':' corridas')+'. Veja o resumo.',{go:{k:'semana'},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){lgErro(e)}}
 function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length||!recapDados(ano))return;if(ntAdd('rcp:'+ano,'conquista','Seu '+ano+' na corrida chegou','Veja o resumo do seu ano em corrida',{go:{k:'recap',a:ano},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){lgErro(e)}}
 
 // rede de segurança de formatação: número com ponto decimal junto de unidade (km, min, bpm, %, "/ 18.5") vira vírgula no texto visível (pt-BR)
@@ -6389,7 +6457,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04i'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04j'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -6502,7 +6570,7 @@ window.ntLerTudo=()=>{NT.items.forEach(i=>i.lido=1);ntSave();sinoIcone();ntRende
 window.ntFecha=()=>{const e=$('#ntp');if(e)e.remove()};
 window.openNotif=()=>{closeSheet();ntRender();const n0=NT.items.length;notifRefresh(1).then(()=>{if(ntMostrando()&&NT.items.length!==n0)ntRender()})};
 window.ntGo=id=>{const i=NT.items.find(x=>x.id===id);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}ntFecha();if(!i||!i.go)return;const g=i.go;
-  if(g.k==='act')openAct(g.id);else if(g.k==='soc')socAbrir(g.dono,g.act);else if(g.k==='comp')go('comp');else if(g.k==='marc')openMarcas();else if(g.k==='badges')openBadges();else if(g.k==='niveis')openNiveis();else if(g.k==='recap')openRecap(g.a);else if(g.k==='home')go('ini');else if(g.k==='perfil')openPerfilAmigo(g.id);else if(g.k==='evento')openEvento(g.id);else if(g.k==='medctl')medCtl();else if(g.k==='medlista'){window._medL={eu:medsGet()};medLista('eu')}};
+  if(g.k==='act')openAct(g.id);else if(g.k==='soc')socAbrir(g.dono,g.act);else if(g.k==='comp')go('comp');else if(g.k==='marc')openMarcas();else if(g.k==='badges')openBadges();else if(g.k==='niveis')openNiveis();else if(g.k==='recap')openRecap(g.a);else if(g.k==='semana')openSemana();else if(g.k==='home')go('ini');else if(g.k==='perfil')openPerfilAmigo(g.id);else if(g.k==='evento')openEvento(g.id);else if(g.k==='medctl')medCtl();else if(g.k==='medlista'){window._medL={eu:medsGet()};medLista('eu')}};
 
 /* ================= tema claro (gelo) e escuro ================= */
 const SOL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
@@ -6549,6 +6617,7 @@ function render2(){if(_desk===null)marcaDesk();
   $('#avimg').src=myPic();
   $('#avst').className=D.at&&Date.now()-D.at<864e5?'on':D.at?'off':'';
   document.body.classList.toggle('vmarc',VIEW==='marc'||VIEW==='desaf');document.body.classList.toggle('vperf',VIEW==='perf');
+  try{feedDot()}catch(e){lgErro(e)}
   ({ini:rIni,feed:rFeed,cal:rCal,des:rDes,comp:rComp,mais:rMais,perf:rPerf,marc:rMarc,desaf:rDesaf})[VIEW]();
   if(['ini','des','mais','perf'].includes(VIEW)&&!(VIEW==='ini'&&DESK()))groupBlocks($('#'+VIEW));
   drawMaps();
