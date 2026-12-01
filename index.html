@@ -968,6 +968,29 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .nvt2{flex:1;min-width:0}.nvt2 b{display:block;font-size:14.5px;color:var(--hi);font-weight:600}.nvt2 span{display:block;font-size:12.5px;color:var(--dim);margin-top:1px}.nvl em{font-style:normal;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
 .nvl.lock .nvt2 b{color:var(--dim);font-weight:500}.nvl.cur .nvt2 b{color:var(--blue)}
 .cidots i.pl{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--blue) 70%,transparent)}.cileg i.pl{background:transparent;box-shadow:inset 0 0 0 2px var(--blue)}
+#rcp{position:fixed;inset:0;z-index:9600;background:#04060c;color:#fff;display:flex;flex-direction:column;animation:nvin .25s ease-out;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}#rcp.sai{opacity:0;transition:opacity .2s}
+#rcp .rcbg{position:absolute;inset:0;transition:background .5s}
+#rcp .rcz{position:absolute;inset:0;z-index:2;display:flex}#rcp .rcz i{flex:1}#rcp .rcz i:first-child{flex:0 0 32%}
+#rcp .rctop{position:relative;z-index:4;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 0;pointer-events:none}
+.rcbs{display:flex;gap:4px}.rcbs i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.28);overflow:hidden}.rcbs i b{display:block;height:100%;width:0;background:#fff;border-radius:2px}.rcbs i.ok b{width:100%}.rcbs i.on b{animation:rbar var(--dur) linear forwards}@keyframes rbar{to{width:100%}}
+#rcp.pausa .rcbs i.on b{animation-play-state:paused}
+.rchd{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-weight:800;letter-spacing:.16em;font-size:13px}.rchd button{pointer-events:auto;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:16px}
+#rcp .rcst{position:relative;z-index:3;flex:1;display:flex;flex-direction:column;justify-content:center;padding:6px 26px calc(env(safe-area-inset-bottom,0px) + 34px);pointer-events:none;text-align:left}
+#rcp .rcst>*{opacity:0}#rcp .rcst.in>*{animation:rup .65s cubic-bezier(.2,.8,.2,1) both}#rcp .rcst.in>*:nth-child(2){animation-delay:.12s}#rcp .rcst.in>*:nth-child(3){animation-delay:.24s}#rcp .rcst.in>*:nth-child(4){animation-delay:.36s}#rcp .rcst.in>*:nth-child(5){animation-delay:.48s}@keyframes rup{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+#rcp button{pointer-events:auto}
+.rck{font-size:12px;letter-spacing:.2em;font-weight:800;color:rgba(255,255,255,.7);margin-bottom:14px}
+.rcbig{font-size:104px;line-height:1;font-weight:900;letter-spacing:-.04em;background:linear-gradient(180deg,#fff,#a9d1ff);-webkit-background-clip:text;background-clip:text;color:transparent}.rcbig.sm{font-size:88px}
+.rch{font-size:34px;line-height:1.1;margin:0 0 10px;font-weight:850;color:#fff;letter-spacing:-.02em}
+.rcs{font-size:16px;line-height:1.5;color:rgba(255,255,255,.78);margin:0 0 18px}
+.rcav{width:92px;height:92px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,.85);display:grid;place-items:center;background:rgba(255,255,255,.12);margin-bottom:26px;font-size:38px;font-weight:800}.rcav img{width:100%;height:100%;object-fit:cover}
+.rcgl{display:flex;flex-direction:column;gap:20px;padding:24px 22px;border-radius:26px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.rcgl small{display:block;font-size:14px;color:rgba(255,255,255,.7);margin-bottom:2px}.rcgl b{font-size:46px;line-height:1.05;font-weight:850;letter-spacing:-.02em}.rcgl b i{font-style:normal;font-size:22px;font-weight:700;opacity:.8}
+.rcbars{display:flex;align-items:flex-end;gap:6px;height:190px;margin-top:6px}.rcbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}.rcbars i{display:block;width:100%;height:var(--h);border-radius:6px 6px 3px 3px;background:rgba(255,255,255,.28);transform-origin:bottom;animation:rgr .9s cubic-bezier(.2,.8,.2,1) both}.rcbars .top i{background:linear-gradient(180deg,#fff,#b9a6ff)}.rcbars span{font-size:11px;color:rgba(255,255,255,.65);font-weight:700}@keyframes rgr{from{transform:scaleY(.02)}to{transform:none}}
+.rcmap{height:200px;margin:0 0 14px;display:grid;place-items:center}.rcmap svg{width:100%;height:100%;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}.rcmp0{font-size:76px;font-weight:900}.rcmp0 small{font-size:26px;opacity:.8}
+.rcrow{display:flex;gap:12px;margin-top:2px}.rcrow>div{flex:1;padding:14px 12px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}.rcrow small{display:block;font-size:11px;color:rgba(255,255,255,.7);margin-bottom:3px}.rcrow b{font-size:19px;font-weight:800;white-space:nowrap}
+.rcsh{margin:6px 0 16px;display:flex;filter:drop-shadow(0 6px 22px rgba(74,158,255,.55))}
+.rcbt{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.rcc{position:relative;overflow:hidden;cursor:pointer;background:linear-gradient(160deg,#1f6fe0,#0a1c4d 70%);border:1px solid rgba(143,196,255,.35);color:#fff}.rcc .rccg{position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(143,208,255,.55),transparent 70%)}.rcc>*{position:relative}.rcc .rck{color:#cfe6ff;margin-bottom:8px}.rcc h2{margin:0 0 6px;font-size:22px;color:#fff}.rcc p{margin:0 0 12px;color:rgba(255,255,255,.85);font-size:14px;line-height:1.45}.rccb{display:inline-block;padding:9px 16px;border-radius:999px;background:#fff;color:#0a1c4d;font-weight:800;font-size:14px}
 </style>
 </head>
 <body>
@@ -2227,7 +2250,7 @@ function rIni(){
   let h='';const mA=h.length;
   // a conexão foi recusada (chave trocada ou acesso revogado): mostra o caminho para entrar de novo
   if(LS.get('authRuim',0))h+=CFG.token?`<div class="card alert"><div class="lbl bad">VOCÊ ENTROU EM OUTRO APARELHO</div><p class="empty" style="margin-top:4px">O Intervals só mantém um acesso ativo por vez. Como você entrou em outro aparelho, este perdeu o acesso. Toque em Reconectar para voltar a usar aqui. As suas corridas continuam todas lá.</p>${btnEntrar('margin-top:10px','Reconectar')}<p class="meta" style="margin-top:8px;line-height:1.5">Reconectar aqui desconecta o outro aparelho. Para usar dois aparelhos ao mesmo tempo, entre com o ID e a chave de API, em Mais.</p><button class="b full" style="margin-top:8px" onclick="sairConta()">Sair da conta</button></div>`:`<div class="card alert"><div class="lbl bad">O INTERVALS NÃO ACEITOU A CONEXÃO</div><p class="empty" style="margin-top:4px">A chave ou o acesso deixou de valer. Entre de novo com a sua conta; as suas corridas continuam lá.</p>${btnEntrar('margin-top:10px')}<button class="b full" style="margin-top:8px" onclick="sairConta()">Sair da conta</button></div>`;
-  h+=cicloCard();
+  h+=cicloCard();h+=recapCard(0);
   if(!LS.get('guia'))h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">COMO USAR</div><p class="empty" style="margin-top:4px">Toque no <b style="color:var(--hi)">?</b> ao lado de cada título para ver o que o número significa. Os cartões de sono, VO2 e FC abrem um resumo com o histórico.</p><button class="b sm pri" style="margin-top:8px" onclick="LS.set('guia',1);render()">Entendi</button></div>`;
   if(D.athlete&&!D.athlete.gAct&&marcaRel()==='garmin'&&D.acts.filter(isRun).length>=3)h+=`<div class="card alert"><div class="lbl bad">ALERTA // SINCRONIZAÇÃO</div><p class="empty" style="margin-top:4px">As corridas do Garmin não estão chegando ao Intervals.icu (último treino recebido: ${last?last.date.slice(0,10).split('-').reverse().join('/'):'nenhum'}). Veja MAIS → Dispositivos.</p></div>`;
   // pessoa nova: corridas que chegam pelo Strava não podem ser lidas; sem nenhuma corrida, mostra como ligar o relógio
@@ -2302,6 +2325,7 @@ function rIni(){
     const bP=h.slice(mP,mE); // a próxima atividade fica como cartão completo: um toque já manda ao relógio
     const fim=h.slice(mE);h=h.slice(0,mD);mD2=h.length;h+=bD;mC2=h.length;h+=bV;mV2=h.length;mP2=h.length;h+=bP;mE2=h.length;h+=fim;
   }
+  h+=recapCard(1);
   if(DESK()){el.innerHTML=painelDesk(h.slice(0,mU),h.slice(mU,mD2),SIMPLES()?'':h.slice(mD2,mC2),SIMPLES()?'':h.slice(mC2,mV2),h.slice(mP2,mE2),h.slice(mE2));return}
   if(SIMPLES())h=h.slice(0,mU)+h.slice(mP2,mE2)+h.slice(mU,mD2)+h.slice(mE2); // treino de hoje primeiro
   el.innerHTML=h.slice(0,mU)+h.slice(mP2,mE2)+h.slice(mU,mP2)+h.slice(mE2); // celular: próxima atividade primeiro, depois o último treino
@@ -3778,13 +3802,14 @@ window.cartTpl=k=>{CART.tpl=k;document.querySelectorAll('.cartes button').forEac
 window.openCartao=async id=>{
   CART.id=id;CART.tpl=CART.tpl||'c';
   if(!AX[id]){try{await loadAX(id);LS.set('ax5',AX)}catch(e){}}
-  openSheet(`<div class="hd"><b>COMPARTILHAR TREINO</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  openSheet(`<div class="hd"><b>Compartilhar treino</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <div class="cartes">${CART_TPL.map(([k,n])=>`<button class="b sm${k===CART.tpl?' pri':''}" data-k="${k}" onclick="cartTpl('${k}')">${n}</button>`).join('')}</div>
-  <div class="cartbg dark"><canvas id="cart" style="display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:52vh"></canvas></div>
+  <div class="cartbg dark"><canvas id="cart" style="display:block;margin:0 auto;width:auto;height:auto;max-width:100%;max-height:58vh"></canvas></div>
   <label class="row" style="gap:10px;margin-top:12px;flex-wrap:nowrap;font-size:13px"><input type="checkbox" ${CART.corta?'checked':''} onchange="cartCorta(this.checked)" style="width:22px;height:22px;flex:none"><span>Esconder os 200 m do começo e do fim, para não mostrar onde você mora</span></label>
   <div class="grid g2" style="margin-top:12px"><button class="b pri" onclick="cartShare()">Compartilhar</button><button class="b" onclick="cartSave()">Salvar imagem</button></div>
   <p class="meta" style="margin-top:8px">A imagem tem fundo transparente: dá para colocar em cima de uma foto nos stories.</p>
-  <button class="b full" style="margin-top:10px" onclick="openAct('${esc(id)}')">◀ Voltar ao treino</button>`);
+  <div style="height:18px"></div>`,1);
+  const bk=$('#sbox .shfx button');if(bk){bk.removeAttribute('onclick');bk.onclick=e=>{e.preventDefault();openAct(id)}}
   drawCart($('#cart'));
 };
 window.cartCorta=v=>{CART.corta=v?1:0;drawCart($('#cart'))};
@@ -4519,7 +4544,7 @@ const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agos
 function ranking(){
   const n=new Date(),ini=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-01',P=people(),R={};
   for(const u of P){const rm=u.runs.filter(r=>String(r.date).slice(0,10)>=ini),km=rm.reduce((t,r)=>t+(r.dist||0),0)/1000,tr=rm.filter(r=>(r.dist||0)>=1000).length;R[u.id]={u,km,tr}}
-  const L=Object.values(R).map(o=>({...o,pts:Math.round(o.km)+3*o.tr})).filter(o=>o.pts>0||o.u.me).sort((a,b)=>b.pts-a.pts);
+  const L=Object.values(R).map(o=>({...o,pts:Math.round(o.km)+3*o.tr})).sort((a,b)=>b.pts-a.pts);
   return {L,mes:MESES[n.getMonth()],dias:Math.ceil((new Date(n.getFullYear(),n.getMonth()+1,1)-n)/864e5)};
 }
 // servidor público do Competitivo: cada app publica o resumo das próprias corridas e lê o de todos
@@ -4981,7 +5006,7 @@ window.terrNoMapa=i=>{const g=(window.__REG||[])[i];if(!g)return;closeSheet();go
   const f=()=>{if(CM&&CM.isStyleLoaded&&CM.isStyleLoaded()){CM.fitBounds([[g.b[2],g.b[0]],[g.b[3],g.b[1]]],{padding:70,maxZoom:16,duration:600});return}if(++t<40)setTimeout(f,200)};setTimeout(f,300)};
 function rkAtualiza(){const d=$('#c-rkd');if(!d)return;try{const {L}=ranking(),j=L.findIndex(x=>x.u.me),v=LS.get('rkv',null);if(j<0){d.style.display='none';return}if(!v){LS.set('rkv',{j});d.style.display='none';return}d.style.display=v.j!==j?'block':'none'}catch(e){}}
 window.openRank=()=>{
-  const {L,mes,dias}=ranking(),M=MODO(),meI=L.findIndex(x=>x.u.me),row=(x,j)=>`<div class="row" ${!x.u.me?`onclick="openPerfilAmigo('${esc(x.u.id)}')" `:''}style="flex-wrap:nowrap;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)"><span class="num" style="width:28px;text-align:center;font-size:${j<3?17:12}px">${medal(j)}</span>${avatar(x.u,34)}<span style="flex:1;min-width:0"><b style="display:block;font-size:14px;${x.u.me?'color:var(--blue)':''}">${esc(x.u.name)}</b><span class="meta">Nível ${nivelXp(x.u.me?meuXp():xpDe(x.u)).L} · ${km(x.km*1000)} km · ${x.tr} ${x.tr===1?'treino':'treinos'}${!x.u.me&&x.u.at?` · ${atrasoTxt(x.u.at)}`:''}</span></span><span class="num" style="font-size:18px">${x.pts}<small class="dim"> pts</small></span></div>`;
+  const {L,mes,dias}=ranking(),M=MODO(),meI=L.findIndex(x=>x.u.me),row=(x,j)=>`<div class="row" ${!x.u.me?`onclick="openPerfilAmigo('${esc(x.u.id)}')" `:''}style="flex-wrap:nowrap;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)"><span class="num" style="width:28px;text-align:center;font-size:${j<3&&x.pts>0?17:12}px">${x.pts>0?medal(j):'–'}</span>${avatar(x.u,34)}<span style="flex:1;min-width:0"><b style="display:block;font-size:14px;${x.u.me?'color:var(--blue)':''}">${esc(x.u.name)}</b><span class="meta">Nível ${nivelXp(x.u.me?meuXp():xpDe(x.u)).L} · ${km(x.km*1000)} km · ${x.tr} ${x.tr===1?'treino':'treinos'}${!x.u.me&&x.u.at?` · ${atrasoTxt(x.u.at)}`:''}</span></span><span class="num" style="font-size:18px">${x.pts}<small class="dim"> pts</small></span></div>`;
   const vis=L.map((x,j)=>[x,j]).filter(([x,j])=>j<10||x.u.me),noRk=LS.get('comp',null)==='sim';LS.set('rkv',{j:meI});setTimeout(rkAtualiza,0);
   openSheet(`<div class="hd"><b>${M==='a'?'Ranking dos amigos':'Ranking geral'}</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <div class="rkst"><div><b>${noRk?'Você está no ranking':'Você está só olhando'}</b><small>${noRk?'As suas corridas somam pontos.':'Entre para aparecer na lista e disputar.'}</small></div><button class="sgb ${noRk?'':'pri'}" onclick="openCompCfg()">${noRk?'Opções':'Entrar'}</button></div>
@@ -6030,10 +6055,77 @@ if(recLive()){recWatch(1);RTK=setInterval(recUI,1000);
    Tudo é calculado no aparelho, comparando o que o app vê agora com o que já viu antes (NT.base).
    Curtidas e comentários vêm do servidor; território, recordes, conquistas e disposição vêm dos próprios dados. */
 (()=>{try{const m=location.search.match(/[?&]seg=(i\d{3,12})/i);if(m){const id=m[1].toLowerCase();history.replaceState(null,'',location.pathname);setTimeout(()=>{if(temConta()&&id!==CFG.athlete)openPerfilAmigo(id)},3500)}}catch(e){}})();
-setTimeout(()=>{try{checaNivel()}catch(e){}},5000);
+setTimeout(()=>{try{checaNivel()}catch(e){}try{recapAviso()}catch(e){}},5000);
 // zonas de FC ainda estimadas: avisa uma vez para igualar às do relógio
 setTimeout(()=>{try{if(Array.isArray(CFG.zfc)||LS.get('zfcAsk')||!CFG.athlete||document.querySelector('#sbox .hd')||!D.acts.some(r=>isRun(r)&&(r.hr||r.hrmax)))return;LS.set('zfcAsk',ymd(TODAY()));openSheet(`<div class="hd"><b>Zonas de FC do relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="line-height:1.5;margin:0 0 14px">Hoje as suas zonas de frequência cardíaca são estimadas pela FC máxima (${maxHr()} bpm), então a Zona 5 pode não bater com a do seu relógio. Informe os números do relógio e o app passa a mostrar as mesmas zonas em todas as corridas.</p><button class="b pri full" onclick="closeSheet();openZonasFC()">Igualar às do relógio</button><button class="ciclx" onclick="closeSheet()">Agora não</button>`)}catch(e){}},9000); // sobe de nível: a comemoração aparece também ao abrir o app
-const BUILD='2026-12-03t'; // troque a cada publicação: o app confere sozinho se há versão nova
+/* ================= resumo do ano (estilo stories) ================= */
+// aparece a partir de 15/12 (e até o fim de janeiro, referente ao ano que passou). window.RECAP_TESTE força um ano nos testes
+const recapAno=()=>{if(window.RECAP_TESTE)return window.RECAP_TESTE;const t=TODAY(),m=t.getMonth();return (m===11&&t.getDate()>=15)?t.getFullYear():m===0?t.getFullYear()-1:null};
+function recapDados(ano){
+  const runs=D.acts.filter(r=>isRun(r)&&String(r.date).slice(0,4)==ano).sort((a,b)=>a.date<b.date?-1:1);
+  if(!runs.length)return null;
+  const dist=runs.reduce((s,r)=>s+(r.dist||0),0),mov=runs.reduce((s,r)=>s+(r.mov||0),0),elev=runs.reduce((s,r)=>s+(r.elev||0),0),dias=new Set(runs.map(r=>r.date.slice(0,10))).size;
+  const mes=Array(12).fill(0);runs.forEach(r=>mes[+r.date.slice(5,7)-1]+=(r.dist||0)/1000);
+  const mx=Math.max(...mes),mf=mes.indexOf(mx);
+  const longa=runs.reduce((m,r)=>(r.dist||0)>(m.dist||0)?r:m,runs[0]);
+  const rap=runs.filter(r=>(r.dist||0)>=3000&&r.mov>0).reduce((m,r)=>!m||r.mov/r.dist<m.mov/m.dist?r:m,null);
+  const sem={},kmS={};runs.forEach(r=>{const k=ymd(monday(parseD(r.date.slice(0,10))));sem[k]=(sem[k]||0)+1;kmS[k]=(kmS[k]||0)+(r.dist||0)/1000});
+  const nS=Object.keys(sem).length,s2=Object.values(sem).filter(n=>n>=2).length,kb=Object.keys(kmS).sort((a,b)=>kmS[b]-kmS[a])[0];
+  let subiu=0,areas=0,ciclos=[];
+  try{subiu=nivelJornada().filter(x=>x.L>1&&x.run&&String(x.run.date).slice(0,4)==ano).length}catch(e){}
+  try{areas=meusLacos().filter(z=>String(z.d).slice(0,4)==ano).length}catch(e){}
+  try{ciclos=ciclosLista().filter(c=>!c.atual&&String(c.fim).slice(0,4)==ano)}catch(e){}
+  return {ano,runs,n:runs.length,dist,mov,elev,dias,mes,mx,mf,longa,rap,nS,s2,semBest:kb?{k:kb,km:kmS[kb]}:null,subiu,areas,ciclos,xp:meuXp()};
+}
+let RC=null;
+const rcN=(v,fmt)=>`<span class="rcn" data-v="${v}" data-f="${fmt||''}">0</span>`;
+function recapSlides(d){
+  const nm=((D.athlete||{}).name||'').split(' ')[0],N=nivelXp(d.xp),pic=D.athlete&&D.athlete.pic,S=[];
+  const h2=t=>`<h2 class="rch">${t}</h2>`,sub=t=>`<p class="rcs">${t}</p>`;
+  S.push({bg:['#1b6fe0','#04060c'],dur:5500,html:`<div class="rcav">${pic?`<img src="${esc(pic)}" alt="">`:`<b>${esc((nm||'S').charAt(0))}</b>`}</div><div class="rck">SEU ANO NA CORRIDA</div><div class="rcbig">${d.ano}</div>${sub(nm?`${esc(nm)}, vem ver o que você fez.`:'Vem ver o que você fez.')}`});
+  S.push({bg:['#2a62ff','#05070f'],dur:7000,html:`<div class="rck">NO TOTAL</div><div class="rcgl">
+    <div><small>Dias correndo</small><b>${rcN(d.dias)}</b></div>
+    <div><small>Distância</small><b>${rcN(d.dist/1000,'km1')}<i> km</i></b></div>
+    <div><small>Tempo</small><b>${rcN(Math.round(d.mov/3600),'')}<i> h</i></b></div>
+    <div><small>Corridas</small><b>${rcN(d.n)}</b></div>${d.elev>0?`<div><small>Subida acumulada</small><b>${rcN(Math.round(d.elev))}<i> m</i></b></div>`:''}</div>`});
+  if(d.mx>0){const mn=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],ini=['J','F','M','A','M','J','J','A','S','O','N','D'];
+    S.push({bg:['#6a3df0','#06040f'],dur:6500,html:`<div class="rck">SEU MÊS MAIS FORTE</div>${h2(mn[d.mf])}${sub(`${dkF1(d.mx)} km corridos em ${mn[d.mf].toLowerCase()}.`)}<div class="rcbars">${d.mes.map((v,i)=>`<div class="${i===d.mf?'top':''}"><i style="--h:${Math.max(3,v/d.mx*100).toFixed(0)}%"></i><span>${ini[i]}</span></div>`).join('')}</div>`})}
+  const act=(r,tit,cor,bg)=>{const m=(AX[r.id]||{}).map,rit=r.mov&&r.dist?r.mov/r.dist*1000:null;
+    return {bg,dur:6500,html:`<div class="rck">${tit}</div><div class="rcmap">${m&&m.length>1?rotaSvg(m,300,200).replace('#4a9eff',cor):`<div class="rcmp0">${km(r.dist).replace('.',',')}<small> km</small></div>`}</div>${h2(esc(r.name||'Corrida'))}${sub(esc(dataLonga(r.date.slice(0,10))))}<div class="rcrow"><div><small>Distância</small><b>${km(r.dist).replace('.',',')} km</b></div><div><small>Ritmo</small><b>${rit?fmtP(rit)+'/km':'--'}</b></div><div><small>Tempo</small><b>${fmtT(r.mov)}</b></div></div>`}};
+  S.push(act(d.longa,'SUA CORRIDA MAIS LONGA','#9ee0ff',['#0a8f8a','#031014']));
+  if(d.rap&&d.rap.id!==d.longa.id)S.push(act(d.rap,'SUA CORRIDA MAIS RÁPIDA','#ffd37a',['#d9741a','#120803']));
+  if(d.nS>=2)S.push({bg:['#118f5a','#03100a'],dur:6500,html:`<div class="rck">CONSTÂNCIA</div>${h2(`${d.s2} de ${d.nS} semanas com 2 corridas ou mais`)}${sub(d.s2/d.nS>=.7?'Isso é o que mais faz um corredor evoluir. Continue assim.':'Cada semana que você aparece conta. Em 2027, é só somar mais uma.')}<div class="rcrow">${d.semBest?`<div><small>Semana mais forte</small><b>${dkF1(d.semBest.km)} km</b></div>`:''}${d.ciclos.length?`<div><small>Ciclos concluídos</small><b>${d.ciclos.length}</b></div>`:''}${d.areas?`<div><small>Áreas dominadas</small><b>${d.areas}</b></div>`:''}</div>`});
+  S.push({bg:['#1f6fe0','#040810'],dur:6500,html:`<div class="rck">SEU NÍVEL</div><div class="rcsh">${nvShield(N.L,120)}</div>${h2('Nível '+N.L)}${sub(`${FAIXA[N.faixa]} · ${d.xp} pontos${d.subiu?`<br>Você subiu ${d.subiu} ${d.subiu===1?'nível':'níveis'} em ${d.ano}.`:''}`)}`});
+  S.push({bg:['#1b6fe0','#04060c'],dur:0,html:`<div class="rck">E AGORA?</div><div class="rcbig sm">${d.ano+1}</div>${sub('Mais um ano de estrada pela frente.<br>O StepOn vai estar com você em cada km.')}<div class="rcbt"><button class="b pri full" onclick="closeRecap()">Fechar</button><button class="ciclx" onclick="rcGoTo(0)">Rever do começo</button></div>`});
+  return S}
+function rcShow(i){
+  const o=document.getElementById('rcp');if(!o||!RC)return;RC.i=clamp(i,0,RC.S.length-1);const s=RC.S[RC.i];
+  clearTimeout(RC.t);o.classList.remove('pausa');
+  o.querySelector('.rcbg').style.background=`radial-gradient(120% 70% at 50% 0%,${s.bg[0]}cc,transparent 70%),${s.bg[1]}`;
+  o.querySelector('.rcbs').innerHTML=RC.S.map((x,k)=>`<i class="${k<RC.i?'ok':k===RC.i&&s.dur?'on':k===RC.i?'ok':''}" style="--dur:${s.dur}ms"><b></b></i>`).join('');
+  const st=o.querySelector('.rcst');st.innerHTML=s.html;st.className='rcst';void st.offsetWidth;st.className='rcst in';
+  st.querySelectorAll('.rcn').forEach(e=>{const v=+e.dataset.v,f=e.dataset.f,t0=performance.now(),F=x=>f==='km1'?dkF1(x):String(Math.round(x));const run=t=>{const p=clamp((t-t0)/1100,0,1),q=1-Math.pow(1-p,3);e.textContent=F(v*q);if(p<1)requestAnimationFrame(run)};requestAnimationFrame(run)});
+  RC.t0=Date.now();RC.rest=s.dur;if(s.dur)RC.t=setTimeout(()=>rcGo(1),s.dur)}
+window.rcGo=n=>{if(!RC)return;if(RC.held)return;const j=RC.i+n;if(j>=RC.S.length)return;if(j<0)return rcShow(0);rcShow(j)};
+window.rcGoTo=i=>rcShow(i);
+function rcPausa(p){const o=document.getElementById('rcp');if(!o||!RC)return;const s=RC.S[RC.i];if(!s.dur)return;
+  if(p){RC.hold=Date.now();o.classList.add('pausa');clearTimeout(RC.t);RC.rest-=Date.now()-RC.t0}
+  else{o.classList.remove('pausa');RC.t0=Date.now();RC.t=setTimeout(()=>rcGo(1),Math.max(50,RC.rest));if(RC.hold&&Date.now()-RC.hold>260){RC.held=1;setTimeout(()=>RC&&(RC.held=0),60)}RC.hold=0}}
+window.closeRecap=()=>{const o=document.getElementById('rcp');if(RC)clearTimeout(RC.t);RC=null;if(o){o.classList.add('sai');setTimeout(()=>o.remove(),220)}try{render()}catch(e){}};
+window.openRecap=ano=>{ano=ano||recapAno();if(!ano)return;const d=recapDados(ano);if(!d)return toast('Ainda não há corridas em '+ano);
+  const ex=document.getElementById('rcp');if(ex)ex.remove();RC={d,i:0,S:recapSlides(d),t:null,rest:0,hold:0,held:0};
+  const o=document.createElement('div');o.id='rcp';o.innerHTML=`<div class="rcbg"></div><div class="rcz"><i></i><i></i></div><div class="rctop"><div class="rcbs"></div><div class="rchd"><span>STEPON</span><button onclick="closeRecap()" aria-label="Fechar">✕</button></div></div><div class="rcst"></div>`;
+  document.body.appendChild(o);
+  o.querySelectorAll('.rcz i').forEach((z,k)=>{z.addEventListener('pointerdown',()=>rcPausa(1));['pointerup','pointercancel','pointerleave'].forEach(ev=>z.addEventListener(ev,()=>{if(RC&&RC.hold)rcPausa(0)}));z.addEventListener('click',()=>rcGo(k?1:-1))});
+  LS.set('rcpVisto'+ano,1);try{const i=NT.items.find(x=>x.id==='rcp:'+ano);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}}catch(e){}
+  rcShow(0)};
+// cartão no Início: antes de ver ele chama atenção; depois de visto desce para o fim da página
+function recapCard(visto){const ano=recapAno();if(!ano||!!LS.get('rcpVisto'+ano)!==!!visto)return '';const d=recapDados(ano);if(!d)return '';
+  return visto?`<div class="card tap" onclick="openRecap(${ano})"><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="font-size:22px">🏁</span><div style="flex:1;min-width:0"><b style="color:var(--hi)">Rever o seu ${ano} na corrida</b></div><span class="dim" style="font-size:18px">›</span></div></div>`
+  :`<div class="card rcc" onclick="openRecap(${ano})"><div class="rccg"></div><div class="rck">NOVIDADE</div><h2>Seu ${ano} na corrida chegou</h2><p>${dkF1(d.dist/1000)} km, ${d.n} corridas e muita história. Toque para ver o seu ano.</p><span class="rccb">Ver meu resumo</span></div>`}
+function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length||!recapDados(ano))return;if(ntAdd('rcp:'+ano,'conquista','Seu '+ano+' na corrida chegou','Veja o resumo do seu ano em corrida',{go:{k:'recap',a:ano},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){}}
+
+const BUILD='2026-12-03v'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -6146,7 +6238,7 @@ window.ntLerTudo=()=>{NT.items.forEach(i=>i.lido=1);ntSave();sinoIcone();ntRende
 window.ntFecha=()=>{const e=$('#ntp');if(e)e.remove()};
 window.openNotif=()=>{closeSheet();ntRender();const n0=NT.items.length;notifRefresh(1).then(()=>{if(ntMostrando()&&NT.items.length!==n0)ntRender()})};
 window.ntGo=id=>{const i=NT.items.find(x=>x.id===id);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}ntFecha();if(!i||!i.go)return;const g=i.go;
-  if(g.k==='act')openAct(g.id);else if(g.k==='soc')socAbrir(g.dono,g.act);else if(g.k==='comp')go('comp');else if(g.k==='marc')openMarcas();else if(g.k==='badges')openBadges();else if(g.k==='niveis')openNiveis();else if(g.k==='home')go('ini');else if(g.k==='perfil')openPerfilAmigo(g.id);else if(g.k==='evento')openEvento(g.id);else if(g.k==='medctl')medCtl();else if(g.k==='medlista'){window._medL={eu:medsGet()};medLista('eu')}};
+  if(g.k==='act')openAct(g.id);else if(g.k==='soc')socAbrir(g.dono,g.act);else if(g.k==='comp')go('comp');else if(g.k==='marc')openMarcas();else if(g.k==='badges')openBadges();else if(g.k==='niveis')openNiveis();else if(g.k==='recap')openRecap(g.a);else if(g.k==='home')go('ini');else if(g.k==='perfil')openPerfilAmigo(g.id);else if(g.k==='evento')openEvento(g.id);else if(g.k==='medctl')medCtl();else if(g.k==='medlista'){window._medL={eu:medsGet()};medLista('eu')}};
 
 /* ================= tema claro (gelo) e escuro ================= */
 const SOL='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>';
