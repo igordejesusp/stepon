@@ -335,6 +335,24 @@ async function denunciar(env, eu, b) {
   await env.BR.put('repl', JSON.stringify(L.slice(-500)));
   return { ok: true };
 }
+// lista de todo mundo que já usou o StepOn (só o administrador): data da entrada, se está no ranking, última atividade e e-mail da conta
+async function usuarios(env) {
+  const ids = new Map(); let cur;
+  do { const l = await env.BR.list({ prefix: 'pio:', cursor: cur }); l.keys.forEach((k) => ids.set(k.name.slice(4), {})); cur = l.list_complete ? null : l.cursor; } while (cur);
+  const snap = (await env.BR.get(SNAP, 'json').catch(() => null)) || await todos(env);
+  const A = new Map(snap.filter(Boolean).map((u) => [u.id, u]));
+  A.forEach((u, id) => { if (!ids.has(id)) ids.set(id, {}); });
+  const lista = [...ids.keys()], comEmail = lista.length <= 25;
+  const out = [];
+  for (const id of lista) {
+    const [pio, uid] = await Promise.all([env.BR.get('pio:' + id, 'json'), comEmail ? env.BR.get('prov:intervals:' + id) : null]);
+    const c = uid ? await env.BR.get('acc:' + uid, 'json') : null, a = A.get(id);
+    out.push({ id, name: (a && a.name) || id, t: (pio && pio.t) || null, fonte: pio && pio.fonte, rank: !!a, at: a && a.at || null,
+      corridas: a ? (a.runs || []).length : 0, pic: a && typeof a.pic === 'string' && a.pic.startsWith('http') ? a.pic : '', email: c && c.email || '', emailOk: !!(c && c.emailOk) });
+  }
+  out.sort((x, y) => (y.t || 0) - (x.t || 0));
+  return { ok: true, n: out.length, noRanking: out.filter((u) => u.rank).length, usuarios: out };
+}
 // só o administrador lê e encerra as denúncias
 async function denuncias(env, b) {
   const L = (await env.BR.get('repl', 'json')) || [];
@@ -757,12 +775,13 @@ export default {
       return json(req, r, r.erro ? 400 : 200);
     }
 
-    if (req.method === 'POST' && ['/excluir', '/bloquear', '/denunciar', '/denuncias', '/conta', '/pioneiros'].includes(url.pathname)) {
+    if (req.method === 'POST' && ['/excluir', '/bloquear', '/denunciar', '/denuncias', '/conta', '/pioneiros', '/usuarios'].includes(url.pathname)) {
       let b;
       try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json inválido' }, 400); }
       const a = await confere(b.athlete, b.key, b.token);
       if (!a) return json(req, { erro: 'chave não confere com o atleta' }, 403);
       if (url.pathname === '/pioneiros') { if (b.athlete !== ADMIN_MED) return json(req, { erro: 'só o administrador' }, 403); return json(req, await pioneiros(env)); }
+      if (url.pathname === '/usuarios') { if (b.athlete !== ADMIN_MED) return json(req, { erro: 'só o administrador' }, 403); return json(req, await usuarios(env)); }
       if (url.pathname === '/conta') { if (await contaExcluida(env, b.athlete, b.novo)) return json(req, { erro: 'conta excluída', excluido: true }, 410); await marcaEntrada(env, b.athlete); const r = await contaStepOn(env, b.athlete, a, b.acao || 'ver', b); return json(req, r, r.erro ? 400 : 200); }
       if (url.pathname === '/excluir') { if (b.confirmar !== 'EXCLUIR') return json(req, { erro: 'confirmação ausente' }, 400); return json(req, await excluirConta(env, b.athlete)); }
       if (url.pathname === '/bloquear') { const r = await bloquear(env, b.athlete, b.acao || 'lista', b.alvo); return json(req, r, r.erro ? 400 : 200); }
