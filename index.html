@@ -1023,6 +1023,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .cgc.off{opacity:.38}.cgvv{position:absolute;left:8px;bottom:8px;padding:4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700}
 #tabbar button.nv::after{content:'';position:absolute;top:5px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#ff5a5f;box-shadow:0 0 0 2px rgba(0,0,0,.45)}
 #feedptr{display:grid;place-items:center;height:0;overflow:hidden;font-size:12px;color:var(--dim)}
+.vbars{display:flex;align-items:flex-end;gap:6px;height:130px;margin:8px 0 6px}.vbars>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%;min-width:0}.vbars i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#8fc4ff,#3b82f6);animation:vgr .7s ease both;transform-origin:bottom}.vbars .pv i{background:linear-gradient(180deg,#f0c24b,#d9741a)}.vbars b{font-size:11px;color:var(--hi)}.vbars span{font-size:9px;color:var(--dim)}@keyframes vgr{from{transform:scaleY(.1)}to{transform:none}}
 </style>
 </head>
 <body>
@@ -1558,6 +1559,62 @@ const RW=[[1,2],[2,2],[3,2],[5,1],[8,1]];
 const CAMW=[[20,30],[25,35],[30,40],[35,45]];
 // dia de caminhada no plano: a atividade gravada vai como caminhada (Walk) e uma caminhada cumpre o treino
 const ehCam=ds=>{const p=planOn(ds);return !!p&&p.tipo==='caminhada'};
+/* ---------- longão e prazo (memória do treinador, arquivo 07): pico, passo em % e taper ---------- */
+// pico do longão: até 10 km o maior entre 8 km e a prova; meia 85%; de 21 a 42 km 75% (mínimo 18); maratona ou mais 32 km; teto de 3 h no ritmo leve
+const lpDe=(M,E)=>{const D=M.d||0,lp=D<=10?Math.max(8,D):D<=21.1?Math.round(D*.85):D<42.2?Math.max(18,Math.round(D*.75)):32;return Math.min(lp,Math.floor(10800/((E&&E[1])||360)))};
+// um longão por semana: sobe pelo menos 1 km (1,6 km a partir de 10 km), no máximo 4 km, com p% do longão anterior; true se chega a Lp em n passos
+function simulaLong(L,Lp,n,p,first){let x=L;for(let i=0;i<n;i++){const pi=i===0&&first?first:p;x+=Math.min(4,Math.max(x<10?1:1.6,x*pi));if(x>=Lp)return true}return x>=Lp}
+// menor % por passo (igual em todos) que ainda chega a Lp em n passos; Infinity se nem com 100% e 4 km por passo
+function pNecessario(L,Lp,n,ext){if(L>=Lp)return 0;if(!simulaLong(L,Lp,n,1,0))return Infinity;
+  const bus=first=>{let lo=0,hi=1;for(let k=0;k<24;k++){const m=(lo+hi)/2;if(simulaLong(L,Lp,n,m,first))hi=m;else lo=m}return hi};
+  const p0=bus(0);if(ext>L)return Math.min(p0,bus(Math.max(0,(ext-L)/L)));return p0}
+// próximo longão: o menor aumento que ainda chega ao pico no tempo que sobra, sem passar de pm; ext = primeiro passo maior, liberado para quem já provou distância maior e tem constância
+function passoLongao(L,Lp,nrem,pm,ext){if(L>=Lp)return L;let first=0;if(!simulaLong(L,Lp,nrem,pm,0)&&ext>L)first=Math.max(pm,(ext-L)/L);
+  let p=pm;if(simulaLong(L,Lp,nrem,pm,first)){let lo=0,hi=pm;for(let k=0;k<22;k++){const m=(lo+hi)/2;if(simulaLong(L,Lp,nrem,m,first))hi=m;else lo=m}p=hi}
+  const pi=first?Math.max(p,first):p;return Math.min(Lp,Math.max(L+.5,r5(L+Math.min(4,Math.max(L<10?1:1.6,L*pi)))))}
+// o que o Intervals sabe: maior corrida de 30 dias, de 12 meses e semanas com 2+ corridas nas últimas 12
+function histLongao(){const t=TODAY(),r=D.acts.filter(isRun),mx=n=>Math.max(0,...r.filter(a=>a.date.slice(0,10)>=ymd(addD(t,-n))).map(a=>a.dist||0))/1000;let cons=0;
+  for(let i=1;i<=12;i++){const a=addD(monday(t),-7*i),b=addD(a,6);if(r.filter(x=>x.date.slice(0,10)>=ymd(a)&&x.date.slice(0,10)<=ymd(b)).length>=2)cons++}
+  return {L30:mx(30),L12:mx(400),cons,n:r.length}}
+// maior corrida de 12 meses que o plano usa: a do Intervals; a que a pessoa digitou só vale se for menor ou se ela confirmar que fez (outro relógio ou app)
+function l12Efetivo(txt,conf,H){const d=parseFloat(String(txt||'').replace(',','.'));if(!(d>0))return H.L12;if(d<=H.L12)return H.L12;return conf?d:H.L12}
+/*VIA*/
+// tela "Sua carga até a prova": confere a maior corrida no Intervals, mostra os longões, a classe da carga e as opções
+const VIA_TXT={conforto:'Carga confortável',exigente:'Carga exigente, dentro do recomendado',limite:'Carga no limite do recomendado',alem:'Carga acima do recomendado'};
+function viaDatas(pf){const M=metaDe(pf);if(!M.data||!pf.obj)return {};const r={};for(let k=1;k<=16&&!(r.exigente&&r.conforto);k++){const iso=ymd(addD(parseD(M.data),7*k));let c;try{c=genPlan({...pf,obj:{...pf.obj,data:iso},risco:'limite'}).via}catch(e){lgErro(e);break}
+    if(!c)break;if(!r.exigente&&(c.classe==='exigente'||c.classe==='conforto'))r.exigente=iso;if(!r.conforto&&c.classe==='conforto')r.conforto=iso}return r}
+function viaHtml(a,pf,cont){
+  window._viaA=a;window._viaRe=a===OB.a?rOB:ciRender;
+  const H=histLongao(),M=metaDe(pf),P=genPlan(pf),V=P.via;
+  if(!V)return `<div class="obh">Sua carga até a prova</div><p class="obp">Para este objetivo não há aviso de carga.</p><button class="b pri full" onclick="${cont}">Continuar</button>`;
+  const dec=parseFloat(String(a.l12txt||'').replace(',','.')),kt=x=>kmTxt((Math.round(x*10)/10).toString());
+  let chk=H.L12>0?`O Intervals mostra <b style="color:var(--hi)">${kt(H.L12)} km</b> como a sua maior corrida em 12 meses.`:'Não achei corridas no Intervals nos últimos 12 meses.',nota='';
+  if(dec>0&&dec>H.L12+1)nota=`<p class="empty" style="margin-top:8px;color:var(--amber)">Você disse ${kt(dec)} km, mas o Intervals não mostra uma corrida assim. Se você a fez em outro relógio ou aplicativo, confirme abaixo. Sem a confirmação, o plano parte do que o Intervals mostra.</p><label class="row" style="gap:10px;flex-wrap:nowrap;margin-top:8px;font-size:13px"><input type="checkbox" ${a.l12conf?'checked':''} onchange="viaSet('l12conf',this.checked)" style="width:22px;height:22px;flex:none"><span>Confirmo que fiz uma corrida de ${kt(dec)} km</span></label>`;
+  else if(dec>0&&dec<H.L12-1)nota=`<p class="empty" style="margin-top:8px">O Intervals mostra uma corrida maior que a que você digitou, então o plano usa a do Intervals.</p>`;
+  const lg=P.filter(p=>p.tipo==='longo'||p.tipo==='prova'),mx=Math.max(...lg.map(p=>p.km));
+  const bars=`<div class="vbars">${lg.map(p=>`<div class="${p.tipo==='prova'?'pv':''}"><i style="height:${Math.max(6,p.km/mx*100).toFixed(0)}%"></i><b>${kt(p.km)}</b><span>${fmtD(p.date)}</span></div>`).join('')}</div>`;
+  const cl=V.classe,ac=cl==='alem',datas=ac||cl==='limite'?viaDatas(pf):{};
+  let msg='';
+  if(cl==='conforto')msg=`Os aumentos do longão ficam em até 10% por semana (pelo menos 1,6 km). É o ritmo mais seguro para chegar à prova.`;
+  else if(cl==='exigente')msg=`Os aumentos do longão chegam a até 25% por semana (no máximo 4 km). Está dentro do recomendado, mas pede constância: você tem ${V.cons} de 12 semanas recentes com 2 ou mais corridas.${V.cons<8?' <b>Esse número está abaixo do ideal para essa carga: qualquer dor ou cansaço, avise no Como foi? que eu seguro o plano.</b>':''}`;
+  else if(cl==='limite')msg=`Os aumentos do longão chegam a até 33% por semana (até 4 km). Dá para fazer, mas está no limite: qualquer dor ou cansaço segura o plano.`;
+  else msg=`Cara, acho que é uma carga maior do que você aguenta com segurança, e maior do que o recomendado. Para chegar a ${V.Lp} km de longão em ${V.nb} semanas, os aumentos teriam que passar de 33% de uma semana para outra, e o estudo mais recente com 5.205 corredores mostrou que picos grandes de distância numa corrida só aumentam o risco de lesão. Se você quiser seguir mesmo assim, eu monto o plano com o aumento máximo (33% por semana, até 4 km): o longão chega a <b>${kt(V.Lreach)} km</b>, e não aos ${V.Lp} km ideais.`;
+  const sug=datas.exigente?`<p class="empty" style="margin-top:8px">Para ficar na faixa <b>exigente</b>, a prova precisaria ser em <b style="color:var(--hi)">${fmtD(datas.exigente)}</b>${datas.conforto&&datas.conforto!==datas.exigente?` (e em ${fmtD(datas.conforto)} seria confortável)`:''}.</p><button class="b" style="margin-top:6px" onclick="viaData('${datas.exigente}')">Usar a data ${fmtD(datas.exigente)}</button>`:'';
+  if(lg[0]&&lg[0].km>V.Lb*1.34&&V.ext>V.Lb)msg+=` Como você já correu ${kt(H.L12)} km antes e vem constante, o primeiro longão sobe mais (${kt(lg[0].km)} km); os seguintes seguem com os aumentos acima.`;
+  const nut=M.d>21?`<p class="empty" style="margin-top:10px">Acima de 21 km a prova costuma passar de 2 horas: o plano marca um <b style="color:var(--hi)">longão de ensaio</b> para treinar hidratação e alimentação, e um lembrete para combinar o apoio da equipe.</p>`:'';
+  let fim;
+  if(ac&&!a.viaOk)fim=`<button class="b pri full" style="margin-top:14px" onclick="viaSet('viaOk',true)">Montar assim mesmo, no limite de 33%</button><button class="b full" style="margin-top:8px" onclick="${a===OB.a?'obGo(-1)':'ciGo(-1)'}">Voltar e mudar o objetivo</button>`;
+  else fim=`<button class="b pri full" style="margin-top:14px" onclick="${cont}">${ac?'Continuar com a carga no limite':'Continuar'}</button>`;
+  return `<div class="obh">Sua carga até a prova</div><p class="obp">${esc(M.n)}${M.data?' · prova em '+fmtD(M.data):''} · ${V.N} semanas</p>
+  <div class="card"><div class="lbl">Qual foi a sua maior corrida nos últimos 12 meses? (km)</div><input id="via-l12" class="inp" inputmode="decimal" placeholder="Ex.: 21" value="${esc(a.l12txt||'')}" onchange="viaSet('l12txt',this.value)" style="margin-top:6px"><p class="empty" style="margin-top:8px">${chk}</p>${nota}</div>
+  <div class="card ${ac?'alert':'cur'}" style="margin-top:10px"><div class="lbl" style="color:${ac?'var(--red)':'var(--blue)'}">${VIA_TXT[cl].toUpperCase()}</div><p class="empty" style="margin-top:6px;color:var(--txt);line-height:1.5">${msg}</p>${ac&&a.viaOk?'<p class="empty" style="margin-top:8px"><b style="color:var(--hi)">Combinado.</b> O plano será montado no limite de 33% por semana.</p>':''}${ac&&!a.viaOk?sug:''}</div>
+  <div class="sec">LONGÕES ATÉ A PROVA</div>${bars}${nut}${fim}`}
+window.viaSet=(k,v)=>{const a=window._viaA;if(!a)return;a[k]=v;if(k==='l12txt')a.l12conf=false;(window._viaRe||rOB)()};
+window.viaData=iso=>{const a=window._viaA;if(!a)return;if(a===OB.a){const o={...(OB.obj||a.obj),data:iso};OB.obj=o;a.obj=o}else{const base=a.meta==='same'&&PF&&PF.obj?PF.obj:a.obj;a.obj={...base,data:iso};if(a.meta==='same')a.meta='x'}a.viaOk=false;(window._viaRe||rOB)()};
+// campos das regras novas de longão que o questionário e o ciclo gravam no plano
+function viaCampos(a,pf){const H=histLongao(),o={rg:2,Lb:H.L30>0?H.L30:(pf.L0||0),L12:l12Efetivo(a&&a.l12txt,a&&a.l12conf,H),cons:H.cons};
+  const g=genPlan({...pf,...o,risco:'limite'}).via;o.risco=g?(g.classe==='alem'?'limite':g.classe):'limite';return o}
+const viaOn=pf=>{try{return !!genPlan({...pf,rg:2,risco:'limite'}).via}catch(e){lgErro(e);return false}};
 function genPlan(pf){
   const Z=zonesFor(pf.V),E=Z.E,M=metaDe(pf),novo=!pf.km0,P=[];
   const dias=[...pf.dias].sort((a,b)=>(a+6)%7-(b+6)%7),outros=dias.filter(d=>d!==pf.longo),k=outros.length;
@@ -1568,10 +1625,17 @@ function genPlan(pf){
   let W=Math.max(pf.km0,dias.length*3),L=Math.max(3,pf.L0||0);
   const niv=nivelDe(pf),lad=LADDER[niv];let li=0,lu=0,wT=-99; {const ut=vHist().map(x=>x.ds).filter(Boolean).sort().pop();if(ut&&pf.ciclo>1){const sem=Math.floor((m0-parseD(ut))/864e5/7);if(sem>=0&&sem<8)wT=-sem}} // degrau atual e quantas semanas já repetiu; semana do último teste
   const capL=M.d?Math.max(L,M.d>21?19:Math.max(M.d+1,M.d<5?8:0)):L+3,pico=Math.min(M.d?Math.max(W,picoDe(M)):W*1.3,Math.max(W,capL+k*9));
+  // regras novas (pf.rg===2): provas de 21 km ou mais com a prova dentro do ciclo
+  const nova=pf.rg===2&&M.d>=21&&N===Nf&&N>=4,TT=M.d>=42.2?3:2,pk=nova?Math.max(0,N-1-TT):-1,Lpp=nova?lpDe(M,E):0,Lb0=nova?Math.max(3,pf.Lb||pf.L0||0):0,cut=j=>nova&&N>=7&&j>0&&(j+1)%4===0&&j<pk,pmx=nova?({conforto:.10,exigente:.25,limite:.33}[pf.risco]||.33):0;
+  let via=null,Lpk=0;
+  if(nova){let nb=0;for(let j=0;j<=pk;j++)if(!cut(j))nb++;
+    const ext=(pf.L12&&pf.L12>=1.4*Lb0&&(pf.cons||0)>=8)?Math.min(Lb0+4,0.7*pf.L12):0,pn=pNecessario(Lb0,Lpp,nb,ext),classe=pn<=.10?'conforto':pn<=.25?'exigente':pn<=.33?'limite':'alem';
+    let Lx=Lb0,rest=nb;for(let j=0;j<=pk;j++){if(cut(j))continue;Lx=passoLongao(Lx,Lpp,rest,.33,j===0?ext:0);rest--}
+    via={Lp:Lpp,Lb:Lb0,pk,N,TT,nb,pn,classe,Lreach:Lx,ext,cons:pf.cons||0};L=Lb0}
   for(let w=0;w<N;w++){
     const add=(d,o)=>{const ds=ymd(addD(m0,7*w+(d+6)%7));if(ds>=pf.inicio)P.push({date:ds,...o})};
     if(M.d&&w===N-1&&N===Nf){ // semana da prova: só rodagens curtas antes do dia D
-      const rp=ra||Math.round(predict(pf.V,M.dist)/M.d),prova={tipo:'prova',titulo:'DIA D: '+M.n+(M.alvo?` · ${kmTxt(M.d)} km em ${fmtT(M.alvo)}`:''),km:M.d,steps:[['Contínuo',M.d+'km',[rp-5,rp+(ra?5:15)]]]};
+      const rp=ra||Math.round(predict(pf.V,M.dist)/M.d),prova={tipo:'prova',titulo:'DIA D: '+M.n+(M.alvo?` · ${kmTxt(M.d)} km em ${fmtT(M.alvo)}`:''),km:M.d,...(M.d>21?{dica:'Prova longa: comece mais leve do que o ritmo-alvo, hidrate e coma antes de sentir fome ou sede, e confirme com a sua equipe de apoio os pontos de água e comida.'}:{}),steps:[['Contínuo',M.d+'km',[rp-5,rp+(ra?5:15)]]]};
       if(M.data){const dv=ymd(addD(parseD(M.data),-1));dias.forEach(d=>{const ds=ymd(addD(m0,7*w+(d+6)%7));if(ds<dv&&ds>=pf.inicio)P.push({date:ds,tipo:'rodagem',titulo:'Rodagem curta',km:3,steps:[['Contínuo','3km',E]]})});P.push({date:M.data,...prova})}
       else{outros.filter(d=>(d+1)%7!==pf.longo).forEach(d=>add(d,{tipo:'rodagem',titulo:'Rodagem curta',km:3,steps:[['Contínuo','3km',E]]}));add(pf.longo,prova)}
       break;
@@ -1587,7 +1651,15 @@ function genPlan(pf){
     }
     // como a semana anterior foi sentida: dor que atrapalhou ou treino muito duro seguram o volume e repetem o degrau; tudo fácil adianta o degrau
     const fbP=w>0?fbSemana(ymd(addD(m0,7*(w-1))),ymd(addD(m0,7*w-1))):{dor:0},segura=fbP.dor>=2||fbP.duro,parou=fbP.dor>=3;
-    const dl=w>0&&(w+1)%4===0,Wk=dl?W*0.8:segura?W*0.85:W,Lk=r5(dl?Math.max(3,L-2):segura?Math.max(3,L-1):L),resto=Math.max(0,Wk-Lk);
+    const dl=nova?cut(w):(w>0&&(w+1)%4===0);let Wk=dl?W*0.8:segura?W*0.85:W,Lk;
+    if(nova){
+      if(w>pk){const f=TT===3?(w===pk+1?.75:.5):.6;Lk=r5(Math.max(3,Lpk*f));Wk=W*(TT===3?(w===pk+1?.7:.45):.6)} // semanas de redução antes da prova
+      else if(dl)Lk=r5(Math.max(3,L-2));
+      else if(segura)Lk=r5(Math.max(3,L-1));
+      else{let rest=0;for(let j=w;j<=pk;j++)if(!cut(j))rest++;Lk=passoLongao(L,Lpp,rest,pmx,Lpk===0?via.ext:0);L=Lk}
+      if(w<=pk&&!dl)Lpk=Math.max(Lpk,Lk)}
+    else Lk=r5(dl?Math.max(3,L-2):segura?Math.max(3,L-1):L);
+    const resto=Math.max(0,Wk-Lk);
     let qs=null;
     if(k){
       const q=r5(clamp(resto/k*1.15,3,10)),qmax=Math.max(4.5,q*1.5),vale=ymd(addD(m0,7*w+(outros[0]+6)%7))>=pf.inicio;
@@ -1601,11 +1673,12 @@ function genPlan(pf){
           if(dl)qs.titulo+=' (alívio)';else if(segura)qs={...qs,titulo:qs.titulo+' (ajustado)',fb:1};else if(vale){if(fbP.facil)lu++;if(++lu>=2){lu=0;li++}}}}
     }
     const e=k>1?r5(clamp((resto-qs.km)/(k-1),3,10)):0;
-    add(pf.longo,{tipo:'longo',titulo:'Longão '+kmTxt(Lk)+' km',km:Lk,steps:[['Contínuo',Lk+'km',E]]});
+    add(pf.longo,{tipo:'longo',titulo:'Longão '+kmTxt(Lk)+' km'+(nova&&w===pk&&M.d>21?' (ensaio da prova)':''),km:Lk,steps:[['Contínuo',Lk+'km',E]],...(nova&&w===pk&&M.d>21?{dica:'Longão de ensaio: treine aqui a hidratação, a alimentação e o equipamento que vai usar na prova (acima de 2 horas de corrida isso faz diferença). Combine com a sua equipe de apoio onde e quando vai receber água e comida.'}:{})});
     outros.forEach((d,i)=>add(d,i===0?qs:{tipo:'rodagem',titulo:'Rodagem leve',km:e,steps:[['Contínuo',e+'km',E]]}));
-    if(!dl&&!segura){W=Math.min(W*1.08,pico);L=Math.min(L+(M.d>21?1.5:1),capL)}
+    if(nova){if(!dl&&!segura&&w<=pk)W=Math.min(Math.max(W*1.08,Lk*2.1),W*1.2,Math.max(pico,Lpp*2.5))}
+    else if(!dl&&!segura){W=Math.min(W*1.08,pico);L=Math.min(L+(M.d>21?1.5:1),capL)}
   }
-  return P;
+  P.via=via;return P;
 }
 // plano do ciclo atual + os ciclos anteriores (guardados em PF.prev, cada um até o dia em que o seguinte começou); o do Igor antes do questionário é o plano fixo de novembro
 const baseTemplate=()=>{if(!PF)return isIgor()?planIgor():[];if(!PF.prev&&!PF.igorAnt)return genPlan(PF);
@@ -4189,8 +4262,9 @@ function histo(){
   return {n:r.length,w4,L,V:V&&V.v};
 }
 function obInit(){const H=histo();OB.a={relogio:OB.relogio||null,meta:null,dias:[2,4,0],longo:0,km0:H.n?(H.w4<1?0:H.w4<10?7:H.w4<20?15:H.w4<35?27:40):null,t5:null,H}}
-const OBS=[{id:'conn',show:()=>!temConta()},{id:'oi'},{id:'relogio'},{id:'meta'},{id:'dias'},{id:'km0',show:()=>!OB.a||OB.a.meta!=='cam'},{id:'t5',show:()=>!!OB.a&&!OB.a.H.V&&OB.a.meta!=='cam'},{id:'fim'}];
-function obPF(){
+const OBS=[{id:'conn',show:()=>!temConta()},{id:'oi'},{id:'relogio'},{id:'meta'},{id:'dias'},{id:'km0',show:()=>!OB.a||OB.a.meta!=='cam'},{id:'t5',show:()=>!!OB.a&&!OB.a.H.V&&OB.a.meta!=='cam'},{id:'via',show:()=>!!OB.a&&!!OB.a.meta&&OB.a.meta!=='cam'&&viaOn(obPF0())},{id:'fim'}];
+function obPF(){const p=obPF0(),a=OB.a;return {...p,...viaCampos(a,p)}}
+function obPF0(){
   const a=OB.a,H=a.H,km0=a.meta==='cam'?0:a.km0||0,L0=H.L>=1?H.L:{0:0,7:3,15:5,27:8,40:12}[km0];
   const V=H.V||vdot(5000,a.t5||(km0?2100:2700));
   return {relogio:a.relogio,meta:a.meta,...(a.meta==='x'&&a.obj?{obj:a.obj}:{}),dias:a.dias,longo:a.longo,km0,L0:r5(L0),V:Math.round(V*10)/10,Vsrc:H.V?'historico':'chute',inicio:ymd(addD(TODAY(),1))};
@@ -4238,6 +4312,7 @@ function rOB(){
   if(s.id==='longo')h+=`<div class="obh">Em qual dia fica o treino mais longo?</div><p class="obp">O longão pede mais tempo livre. Costuma ser no fim de semana.</p>${ORD.filter(d=>a.dias.includes(d)).map(d=>o('longo',d,DNOME[d])).join('')}`;
   if(s.id==='km0')h+=`<div class="obh">Quanto você corre por semana hoje?</div><p class="obp">${a.H.n?`Pelo Intervals, a sua média das últimas 4 semanas é de ${a.H.w4.toFixed(1)} km. Já deixamos marcado, mas pode trocar.`:'Pode ser aproximado.'}</p>${KM0.map(([v,t,sub])=>o('km0',v,t,sub)).join('')}`;
   if(s.id==='t5')h+=`<div class="obh">Quanto tempo você leva para correr 5 km?</div><p class="obp">Pode ser um chute. Serve para calcular o ritmo dos treinos, e ele se ajusta conforme você corre.</p>${T5.map(([v,t])=>o('t5',v,t)).join('')}`;
+  if(s.id==='via')h+=viaHtml(a,obPF(),'obGo(1)');
   if(s.id==='fim'){const pf=obPF(),P=genPlan(pf),M=metaDe(pf),Z=zonesFor(pf.V),w1=P.filter(p=>p.date<ymd(addD(monday(parseD(P[0].date)),7)));
     const lg=P.filter(p=>p.tipo==='longo'),wk={};P.forEach(p=>{const k=ymd(monday(parseD(p.date)));wk[k]=(wk[k]||0)+p.km});const pico=Math.max(...Object.values(wk));
     h+=`<div class="obh">Seu plano está pronto</div><p class="obp">${M.n} · ${Object.keys(wk).length} semanas · de ${fmtD(P[0].date)} a ${fmtD(P[P.length-1].date)}</p>
@@ -4410,6 +4485,7 @@ function ciHeroAtual(c,x){
   <div class="ciring"><svg viewBox="0 0 120 120"><defs><linearGradient id="cigr2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--track)" stroke-width="9"/><circle cx="60" cy="60" r="${R}" fill="none" stroke="url(#cigr2)" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*pr).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 60 60)"/></svg><div><b>${Math.round(pr*100)}%</b><small>do plano feito</small></div></div><p class="citx">${fr}</p></div>`}
 const CIC={i:0,a:null};
 const CIPASSOS=['res','sent','dor','obj','dias','vol','fim'],CIPASSOS_M=['res','obj','dias','vol','fim'];
+const ciPS=()=>{const b=(CIC.meio?CIPASSOS_M:CIPASSOS).slice(),i=b.indexOf('fim');try{if(CIC.a&&CIC.i>=b.indexOf('vol')&&viaOn(cicloPF0(CIC.a)))b.splice(i,0,'via')}catch(e){lgErro(e)}return b};
 window.openCiclo=meio=>{meio=meio===1;const c=(meio?(ciclosLista().find(x=>x.atual)):null)||cicloFim()||{};
   // dias de treino do ciclo que acabou (para sugerir os mesmos) e o dia do longão
   const B=plan().filter(p=>!p.off&&p.date>=(c.ini||'')&&p.date<=(c.fim||'9')),ds=[...new Set(B.map(p=>parseD(p.date).getDay()))],lg=B.filter(p=>p.tipo==='longo').map(p=>parseD(p.date).getDay()).pop();
@@ -4428,7 +4504,10 @@ window.ciUsaObj=()=>{const a=CIC.a,o={...(a.obj||{})},v=id=>($('#'+id)||{}).valu
   if(o.data&&o.data<=ymd(addD(TODAY(),7)))return toast('A data da prova precisa ser daqui a mais de uma semana',3500);
   a.obj=o;ciSet('meta','x',1)};
 // monta a ficha do próximo ciclo a partir do balanço e do que a pessoa realmente correu
-function cicloPF(a){
+function cicloPF(a){const p=cicloPF0(a),o=viaCampos(a,p),r={...p,...o};
+  try{const g=genPlan(r).via;if(g){const M=metaDe(r),ct={conforto:'carga confortável',exigente:'carga exigente, dentro do recomendado',limite:'carga no limite do recomendado',alem:'carga no limite, abaixo do ideal'}[g.classe]||'';r.notas=(p.notas||[]).concat(`Para ${M.n}, o longão sobe de ${kmTxt(r5(g.Lb))} até ${kmTxt(g.Lreach)} km (${ct}), com ${g.TT} semanas de redução antes da prova.`)}}catch(e){lgErro(e)}
+  return r}
+function cicloPF0(a){
   const H=histo(),old=PF,ini=ymd(addD(TODAY(),1)),notas=[];
   let f=1;
   const sf={1:1.1,2:1,3:0.95,4:0.8}[a.sent||2];f*=sf;
@@ -4449,7 +4528,7 @@ function cicloPF(a){
   pf.notas=notas;return pf;
 }
 function ciRender(){
-  const PS=CIC.meio?CIPASSOS_M:CIPASSOS,a=CIC.a,id=PS[CIC.i],c=a.c||{},nm=((D.athlete||{}).name||'').split(' ')[0],q=v=>typeof v==='string'?`'${v}'`:v;
+  const a=CIC.a,PS=ciPS(),id=PS[CIC.i],c=a.c||{},nm=((D.athlete||{}).name||'').split(' ')[0],q=v=>typeof v==='string'?`'${v}'`:v;
   const op=(k,v,t,sub,cls)=>`<button class="opt ${a[k]===v?'on':''}" onclick="ciSet('${k}',${q(v)},1)"><span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`;
   let h=`<div class="hd"><b>${CIC.meio?'Mudar meu objetivo':'Próximo ciclo'}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
   if(id!=='res')h+=`<div class="meta" style="margin:0 0 8px;text-align:right">${CIC.i} de ${PS.length-1}</div><div class="bar" style="margin-bottom:18px"><i style="width:${CIC.i/(PS.length-1)*100}%"></i></div>`;
@@ -4478,6 +4557,7 @@ function ciRender(){
   else if(id==='vol'){const metaV=a.meta==='same'?(PF&&PF.meta):a.meta,objV=a.meta==='same'?(PF&&PF.obj):a.obj,temData=!!(metaV==='x'&&objV&&objV.data),dataObj=temData?objV.data:'';h+=`<div class="obh">Que tipo de ciclo você quer agora?</div><p class="obp">O plano parte do que você correu de verdade nas últimas semanas.</p>${op('vol','menos','Mais leve','Quero recuperar e manter o hábito')}${op('vol','manter','Do jeito que vinha','Seguir no mesmo nível')}${op('vol','mais','Mais desafio','Subir um pouco o volume e a intensidade')}
     ${temData?`<div class="card cur" style="margin-top:14px"><div class="lbl" style="color:var(--blue)">Duração automática</div><p class="empty" style="margin-top:4px;color:var(--txt)">Como você tem uma prova marcada para ${esc(fmtD(dataObj))}, o ciclo vai até esse dia.</p></div>`:`<div class="obh" style="font-size:18px;margin:26px 0 0">Duração do ciclo</div><p class="obp" style="margin:4px 0 0">Sem uma data de prova, você escolhe por quanto tempo vai o ciclo.</p><div class="cidur">${[[4,'semanas','1 mês'],[6,'semanas','1 mês e meio'],[8,'semanas','2 meses']].map(([n,u,sb])=>`<button class="${a.sem===n?'on':''}" onclick="ciSet('sem',${n})"><b>${n}</b><span>${u}</span><small>${sb}</small></button>`).join('')}</div>`}
     <button class="b pri full" style="margin-top:16px" onclick="ciGo(1)">Ver o meu plano</button>`}
+  else if(id==='via')h+=viaHtml(a,cicloPF(a),'ciGo(1)');
   else if(id==='fim'){const pf=cicloPF(a),P=genPlan(pf),M=metaDe(pf),Z=zonesFor(pf.V);
     if(!P.length){h+=`<p class="empty">Não consegui montar o plano com essas escolhas. Volte e confira os dias.</p>`}
     else{P.sort((u,v)=>u.date<v.date?-1:1);const wk={};P.forEach(p=>{const k=ymd(monday(parseD(p.date)));wk[k]=(wk[k]||0)+p.km});const pico=Math.max(...Object.values(wk)),w1=P.filter(p=>p.date<ymd(addD(monday(parseD(P[0].date)),7)));
@@ -6457,7 +6537,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04j'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04k'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
