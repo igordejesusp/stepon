@@ -153,14 +153,19 @@ async function social(env, a, b) {
     const txt = String(b.txt || '').replace(/\s+/g, ' ').trim().slice(0, MAXTXT);
     if (!txt) return { erro: 'comentário vazio' };
     if (s.m.length >= MAXCOM) return { erro: 'limite de comentários' };
-    s.m.push({ i: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), id: eu, name: a.name || eu, t: Date.now(), txt });
+    let pai = null; // resposta: guarda sempre o comentário principal (respostas de respostas ficam no mesmo fio)
+    if (b.p) { const c0 = s.m.find((x) => x.i === b.p); if (c0) pai = c0.p || c0.i; }
+    const novo = { i: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), id: eu, name: a.name || eu, t: Date.now(), txt };
+    if (pai) novo.p = pai;
+    s.m.push(novo);
   } else if (b.acao === 'curtirc' || b.acao === 'descurtirc') { // curtida em um comentário
     const c = s.m.find((x) => x.i === b.cid);
     if (!c) return { erro: 'comentário não encontrado' };
     c.l = b.acao === 'curtirc' ? com(c.l || [], eu) : sem(c.l || [], eu);
     if (!c.l.length) delete c.l;
   } else if (b.acao === 'apagar') { // quem escreveu ou o dono da atividade
-    s.m = s.m.filter((c) => !(c.i === b.cid && (c.id === eu || b.dono === eu)));
+    const alvo = s.m.find((c) => c.i === b.cid);
+    if (alvo && (alvo.id === eu || b.dono === eu)) s.m = s.m.filter((c) => c.i !== b.cid && c.p !== b.cid); // apagar um comentário leva as respostas dele
   } else return { erro: 'ação inválida' };
   if (!s.l.length && !s.m.length) await env.BR.delete('s:' + k);
   else await env.BR.put('s:' + k, JSON.stringify(s));

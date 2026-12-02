@@ -575,11 +575,16 @@ body.desk .fcard{padding:18px}body.desk .card.blc{cursor:pointer}body.desk .card
 #sheet.baixo .box:before{display:block;top:9px;left:calc(50% - 20px);width:40px;height:4px;background:var(--line)}
 .cmh{text-align:center;font-weight:700;font-size:15px;color:var(--hi);padding:24px 0 12px;border-bottom:1px solid var(--line2);flex:none}
 .cml{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 12px}.cmq{font-size:12.5px;color:var(--dim);padding:10px 0 2px}
-.cmi{display:flex;gap:12px;padding:14px 0 6px;align-items:flex-start}.cmi>img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;background:var(--cell)}
-.cmb{flex:1;min-width:0}.cmb b{font-size:13.5px;color:var(--hi)}.cmb small{color:var(--dim);font-size:12px;margin-left:7px}
-.cmb p{margin:2px 0 6px;font-size:15px;line-height:1.4;color:var(--txt);word-break:break-word}.cmr{display:flex;gap:16px}.cmr button{background:none;border:0;padding:0;font-size:12.5px;font-weight:600;color:var(--dim)}
-.cmc{flex:none;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--dim);font-size:12px;min-width:38px;padding:4px 0}.cmc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}.cmc.on{color:#ff5a6e}.cmc.on svg{fill:#ff5a6e;stroke:#ff5a6e}
+.cmi{display:flex;gap:12px;padding:12px 0 4px;align-items:flex-start}.cmi>img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;background:var(--cell);cursor:pointer}
+.cmi.rs{margin-left:48px}.cmi.rs>img{width:26px;height:26px}
+.cmb{flex:1;min-width:0}.cmn{display:flex;align-items:baseline;gap:8px}.cmb b{font-size:13px;font-weight:600;color:var(--hi);cursor:pointer}.cmb small{color:var(--dim);font-size:12.5px}
+.cmb p{margin:2px 0 6px;font-size:14.5px;line-height:1.38;color:var(--txt);word-break:break-word}.cmm{color:#6db3ff}.cmr{display:flex;gap:18px;align-items:center}.cmr button{background:none;border:0;padding:0;font-size:12.5px;font-weight:600;color:var(--dim)}.cmr .cmo{letter-spacing:.1em;font-size:15px;line-height:1}
+.cmx{display:flex;gap:16px;margin-top:8px}.cmx[hidden]{display:none}.cmx button{background:none;border:0;padding:0;font-size:12.5px;font-weight:600;color:#ff6b5f}
+.cmc{flex:none;background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--dim);font-size:12px;min-width:34px;padding:6px 0 0}.cmc svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}.cmc.on{color:#ff5a6e}.cmc.on svg{fill:#ff5a6e;stroke:#ff5a6e}
+.cmvr{display:flex;align-items:center;gap:12px;margin:2px 0 4px 48px;padding:6px 0;background:none;border:0;color:var(--dim);font-size:12.5px;font-weight:600}.cmvr i{width:26px;height:1px;background:var(--dim);opacity:.6}
 .cme{text-align:center;color:var(--dim);padding:50px 0;line-height:1.6;font-size:14px}
+.cmem{flex:none;display:flex;justify-content:space-between;padding:8px 18px 2px;border-top:1px solid var(--line2)}.cmem button{background:none;border:0;font-size:24px;line-height:1;padding:4px}
+.cmrp{flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 18px;background:#1a1f26;color:var(--dim);font-size:13px}.cmrp[hidden]{display:none}.cmrp b{color:var(--hi)}.cmrp button{background:none;border:0;color:var(--dim);font-size:15px}
 .cmf{flex:none;border-top:1px solid var(--line2);padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;background:var(--panel2)}.cmf>img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none;background:var(--cell)}
 .cmw{flex:1;display:flex;align-items:center;border:1px solid var(--line);border-radius:99px;padding:0 6px 0 16px;background:var(--bg)}.cmw input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--txt);font-size:15px;padding:11px 0}
 .cmw button{background:none;border:0;color:var(--blue);font-weight:700;font-size:14px;padding:8px 10px;opacity:.35}.cmw button.on{opacity:1}
@@ -1468,7 +1473,7 @@ function planIgor(){
 let PF=LS.get('pf',null);
 const isIgor=()=>CFG.athlete==='i504491';
 // relógio: a marca escolhida no questionário (ou detectada pelo nome do aparelho que o Intervals manda nas corridas)
-const MARCAS={garmin:'Garmin',coros:'Coros',polar:'Polar',suunto:'Suunto',amazfit:'Amazfit',huawei:'Huawei',wahoo:'Wahoo',apple:'Apple Watch',android:'Samsung / Pixel / Fitbit',basico:'Smartwatch simples (Bettdow, Da Fit…)',outro:'Outra marca'};
+const MARCAS={garmin:'Garmin',coros:'Coros',polar:'Polar',suunto:'Suunto',amazfit:'Amazfit',huawei:'Huawei',wahoo:'Wahoo',apple:'Apple Watch',android:'Samsung / Pixel / Fitbit',basico:'Smartwatch',outro:'Outra marca'};
 const MARCA_RX=[['garmin',/garmin|forerunner|fenix|f[eē]nix|venu|vivoactive|epix|instinct|enduro/i],['coros',/coros|pace \d|apex|vertix/i],['polar',/polar|vantage|grit x|pacer/i],['suunto',/suunto/i],['amazfit',/amazfit|zepp|t-rex|cheetah|balance|bip|gtr|gts/i],['huawei',/huawei|watch gt|honor/i],['wahoo',/wahoo|elemnt/i],['apple',/apple|iphone|companion|\bwatch\d+,\d+/i],['android',/galaxy watch|samsung|pixel watch|fitbit|wear os/i],['basico',/bettdow|tassos|fb041|cx06|da ?fit|fitcloud|gloryfit|smart ?band/i]];
 const marcaDe=t=>{t=String(t||'');for(const [k,rx] of MARCA_RX)if(rx.test(t))return k;return null};
 // o aparelho da corrida mais recente que tem nome (ex.: "Garmin Forerunner 165")
@@ -3660,24 +3665,38 @@ const quando=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'agora':m<6
 const CM_HEART='<svg viewBox="0 0 24 24"><path d="M12 20.4S3.6 15.2 3.6 9a4.3 4.3 0 0 1 8.4-1.4A4.3 4.3 0 0 1 20.4 9c0 6.2-8.4 11.4-8.4 11.4z"/></svg>';
 // janela de baixo, como a do Instagram: lista no meio, campo fixo embaixo com a sua foto
 window.socAbrir=async(dono,act)=>{
-  const k=dono+':'+act;if(!SOC[k])await socLoad([k]);window._cmK=[dono,act];
+  const k=dono+':'+act;if(!SOC[k])await socLoad([k]);window._cmK=[dono,act];window._cmP=null;window._cmAb={};
   const quem=dono===CFG.athlete?'você':frNome(dono).split(' ')[0];
   openSheet(`<div class="cmh">Comentários</div><div class="cml" id="cml"></div>
-  <div class="cmf"><img src="${esc(myPic())}" alt=""><div class="cmw"><input id="cm-t" maxlength="280" placeholder="Comente para ${esc(quem)}…" autocomplete="off" oninput="cmTecla()" onkeydown="if(event.key==='Enter')socEnviar('${dono}','${act}')"><button id="cm-b" disabled onclick="socEnviar('${dono}','${act}')">Publicar</button></div></div>`);
+  <div class="cmem">${['❤️','🙌','🔥','👏','😢','😍','😮','😂'].map(e=>`<button onclick="cmEmoji('${e}')">${e}</button>`).join('')}</div>
+  <div id="cm-rp" class="cmrp" hidden></div>
+  <div class="cmf"><img src="${esc(myPic())}" alt=""><div class="cmw"><input id="cm-t" maxlength="280" placeholder="Adicione um comentário…" autocomplete="off" oninput="cmTecla()" onkeydown="if(event.key==='Enter')socEnviar('${dono}','${act}')"><button id="cm-b" disabled onclick="socEnviar('${dono}','${act}')">Publicar</button></div></div>`);
   $('#sheet').classList.add('baixo');cmLista();
 };
+// texto do comentário: @menções em azul
+const cmTxt=t=>esc(t).replace(/(^|\s)(@[^\s@]{1,40})/g,'$1<span class="cmm">$2</span>');
+function cmLinha(c,dono,act,resp){
+  const eu=CFG.athlete,l=c.l||[],mine=c.id===eu,nome=mine?'Você':String(c.name||'').split(' ')[0],id=esc(c.i);
+  return `<div class="cmi${resp?' rs':''}" id="c-${id}"><img src="${esc(mine?myPic():frPic(c.id))}" alt="" onclick="cmPerfil('${esc(c.id)}')"><div class="cmb"><div class="cmn"><b onclick="cmPerfil('${esc(c.id)}')">${esc(nome)}</b><small>${quando(c.t)}</small></div><p>${cmTxt(c.txt)}</p><div class="cmr"><button onclick="cmResp('${id}')">Responder</button><button class="cmo" aria-label="Mais opções" onclick="cmMenu('${id}')">···</button></div><div class="cmx" id="cx-${id}" hidden>${mine||dono===eu?`<button onclick="socApagar('${dono}','${act}','${id}')">Apagar</button>`:''}${mine?'':`<button onclick="cmDenuncia('${id}')">Denunciar</button>`}</div></div><button class="cmc${l.includes(eu)?' on':''}" aria-label="Curtir comentário" onclick="socCurtirC('${id}')">${CM_HEART}<span>${l.length||''}</span></button></div>`}
 function cmLista(rola){
   const [dono,act]=window._cmK||[],el=$('#cml');if(!el||!dono)return;const k=dono+':'+act,s=SOC[k]||{l:[],m:[]},eu=CFG.athlete;
   const quem=s.l.map(id=>id===eu?'você':frNome(id).split(' ')[0]);
+  const M=s.m.filter(c=>!ehBloq(c.id)),ids=new Set(M.map(c=>c.i)),topo=M.filter(c=>!c.p||!ids.has(c.p));
+  const filhos=c=>M.filter(x=>x.p===c.i).sort((a,b)=>a.t-b.t),ab=window._cmAb||{};
   el.innerHTML=(quem.length?`<div class="cmq">❤ Curtido por ${esc(quem.slice(0,5).join(', '))}${quem.length>5?' e mais '+(quem.length-5):''}</div>`:'')+
-   (s.m.filter(c=>!ehBloq(c.id)).length?s.m.filter(c=>!ehBloq(c.id)).map(c=>{const l=c.l||[],mine=c.id===eu,nome=mine?'Você':String(c.name||'').split(' ')[0];
-     return `<div class="cmi"><img src="${esc(mine?myPic():frPic(c.id))}" alt="" onclick="cmPerfil('${esc(c.id)}')" style="cursor:pointer"><div class="cmb"><div><b onclick="cmPerfil('${esc(c.id)}')" style="cursor:pointer">${esc(nome)}</b><small>${quando(c.t)}</small></div><p>${esc(c.txt)}</p><div class="cmr"><button onclick="cmResp('${esc(String(c.name||'').split(' ')[0])}')">Responder</button>${mine||dono===eu?`<button onclick="socApagar('${dono}','${act}','${c.i}')">Apagar</button>`:''}${mine?'':`<button onclick="cmDenuncia('${c.i}')">Denunciar</button>`}</div></div><button class="cmc${l.includes(eu)?' on':''}" aria-label="Curtir comentário" onclick="socCurtirC('${c.i}')">${CM_HEART}<span>${l.length||''}</span></button></div>`}).join(''):'<p class="cme">Nenhum comentário ainda.<br>Comece a conversa.</p>');
+   (topo.length?topo.map(c=>{const F=filhos(c);
+     return cmLinha(c,dono,act,0)+(F.length?`<button class="cmvr" onclick="cmAbre('${esc(c.i)}')"><i></i>${ab[c.i]?'Ocultar respostas':'Ver '+(F.length===1?'1 resposta':'mais '+F.length+' respostas')}</button>${ab[c.i]?F.map(f=>cmLinha(f,dono,act,1)).join(''):''}`:'')}).join(''):'<p class="cme">Nenhum comentário ainda.<br>Comece a conversa.</p>');
   if(rola)el.scrollTop=el.scrollHeight}
+window.cmAbre=i=>{(window._cmAb=window._cmAb||{})[i]=!window._cmAb[i];cmLista()};
+window.cmMenu=i=>{const e=$('#cx-'+i);if(e)e.hidden=!e.hidden};
+window.cmEmoji=e=>{const t=$('#cm-t');if(!t)return;t.value+=e;t.focus();cmTecla()};
 window.cmPerfil=id=>{if(!id)return;if(id===CFG.athlete){closeSheet();go('perf');return}openPerfilAmigo(id)};
 window.cmDenuncia=i=>{const [dono,act]=window._cmK||[],c=((SOC[dono+':'+act]||{m:[]}).m||[]).find(x=>x.i===i);if(!c)return;denunciaAbre(c.id,'comentario',dono+':'+act+':'+i,String(c.txt||'').slice(0,160))};
 window.cmTecla=()=>{const t=$('#cm-t'),b=$('#cm-b');if(t&&b){b.disabled=!t.value.trim();b.classList.toggle('on',!!t.value.trim())}};
-window.cmResp=n=>{const t=$('#cm-t');if(!t)return;t.value='@'+n+' ';t.focus();cmTecla()};
-window.socEnviar=async(dono,act)=>{const t=$('#cm-t'),v=(t.value||'').trim();if(!v)return;t.disabled=true;const r=await socPost(dono,act,{acao:'comentar',txt:v});t.disabled=false;if(r){t.value='';cmTecla();cmLista(1)}else t.focus()};
+window.cmResp=i=>{const [dono,act]=window._cmK||[],c=((SOC[dono+':'+act]||{m:[]}).m||[]).find(x=>x.i===i),t=$('#cm-t');if(!c||!t)return;const n=String(c.name||'').split(' ')[0];
+  window._cmP=c.p||c.i;t.value='@'+n+' ';t.focus();cmTecla();const r=$('#cm-rp');if(r){r.hidden=false;r.innerHTML=`<span>Respondendo a <b>${esc(n)}</b></span><button onclick="cmRespFim()" aria-label="Cancelar resposta">✕</button>`}};
+window.cmRespFim=()=>{window._cmP=null;const r=$('#cm-rp');if(r)r.hidden=true;const t=$('#cm-t');if(t&&/^@\S+ $/.test(t.value)){t.value='';cmTecla()}};
+window.socEnviar=async(dono,act)=>{const t=$('#cm-t'),v=(t.value||'').trim();if(!v)return;t.disabled=true;const pai=window._cmP||undefined,r=await socPost(dono,act,{acao:'comentar',txt:v,p:pai});t.disabled=false;if(r){t.value='';cmTecla();if(pai){window._cmAb[pai]=true;const rp=$('#cm-rp');if(rp)rp.hidden=true;window._cmP=null;cmLista();const e=$('#cml'),f=[...document.querySelectorAll('.cmi.rs')].pop();if(f)f.scrollIntoView({block:'center'})}else cmLista(1)}else t.focus()};
 window.socApagar=async(dono,act,cid)=>{if(!confirm('Apagar este comentário?'))return;const r=await socPost(dono,act,{acao:'apagar',cid});if(r)cmLista()};
 window.socCurtirC=async cid=>{const [dono,act]=window._cmK||[],k=dono+':'+act,s=SOC[k],c=s&&s.m.find(x=>x.i===cid);if(!c)return;
   const eu=CFG.athlete,tinha=(c.l||[]).includes(eu);c.l=tinha?c.l.filter(x=>x!==eu):[...(c.l||[]),eu];cmLista();
@@ -6627,7 +6646,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04p'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04q'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
