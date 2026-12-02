@@ -933,7 +933,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .dkz{display:flex;flex-direction:column;gap:10px;margin:14px 0 16px}.dkzr{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center}.dkzl{font-size:13px;font-weight:700;color:var(--dim)}.dkzb{display:flex;align-items:center;gap:8px;min-width:0}.dkzb i{display:block;height:26px;border-radius:5px}.dkzb b{font-size:14px;color:var(--hi)}.dkzf{font-size:12px;color:var(--dim);white-space:nowrap}
 .dkhmh{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:var(--dim);text-align:center;margin:10px 0 4px}
 
-.docpg{font-size:15px;line-height:1.6;color:var(--txt);padding-bottom:30px}.docpg h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:26px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}.docpg p{margin:0 0 10px}.docpg ul{padding-left:20px;margin:0 0 10px}.docpg li{margin-bottom:6px}.docpg .dim{color:var(--dim);font-size:13px}.docpg .box{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;margin:12px 0}.docpg a{color:var(--blue)}
+.docpg{font-size:15px;line-height:1.6;color:var(--txt);padding-bottom:30px}.docpg h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber);margin:26px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}.docpg p{margin:0 0 10px}.docpg ul{padding-left:20px;margin:0 0 10px}.docpg li{margin-bottom:6px}.docpg .dim{color:var(--dim);font-size:13px}.docpg .dbox{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;margin:12px 0}.docpg a{color:var(--blue)}
 /* botões azuis: letra branca e tamanho menor (sem ocupar a largura toda) */
 :root,:root[data-theme="light"]{--onblue:#fff}
 .b.pri{min-height:38px;padding:7px 20px;font-size:14px;font-weight:700;border-radius:11px;color:#fff}
@@ -1030,6 +1030,28 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .fdd-x{position:absolute;right:10px;top:10px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.1);color:rgba(255,255,255,.75);font-size:13px;z-index:2}
 .fdd-in{display:inline-block;margin:2px 0 8px;padding:5px 12px;border-radius:999px;background:rgba(95,209,138,.16);color:#7ee2a0;font-weight:700;font-size:13px}
 .fdd.und{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;margin:0 0 2px;border-radius:14px;background:#111418;color:var(--dim);font-size:13px}.fdd.und b{color:var(--txt)}.fdd.und button{border:0;background:none;color:var(--blue);font-weight:700;font-size:13px}
+
+/* listas pretas com linha fina (sem blocos) */
+.lst{border-top:1px solid var(--line)}
+.lst>.li,.lst>a.li{display:flex;align-items:center;gap:14px;width:100%;padding:14px 2px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:inherit;font:inherit;text-align:left;cursor:pointer;text-decoration:none}
+.li .pf{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#1c2a3d;flex:none;border:1px solid var(--line)}
+.li .lt{flex:1;min-width:0}.li .lt b{display:block;color:var(--hi);font-size:16px;line-height:1.25}.li .lt small{display:block;color:var(--dim);font-size:12.5px;line-height:1.4;margin-top:2px}
+.li .lg{color:var(--dim);font-size:22px;flex:none}.li .pill{flex:none;font-size:11px;font-weight:700;letter-spacing:.04em;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}.li .pill.on{border-color:color-mix(in srgb,#5fd18a 50%,var(--line));color:#5fd18a}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:14px 2px;border-bottom:1px solid var(--line)}.kv span{color:var(--dim);font-size:14px}.kv b{color:var(--hi);text-align:right;font-size:15px}
+.stt{display:grid;grid-template-columns:repeat(4,1fr);margin:6px 0 22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stt>div{padding:16px 4px 14px;text-align:center;border-left:1px solid var(--line)}.stt>div:first-child{border-left:0}
+.stt b{display:block;font-size:30px;font-weight:800;line-height:1;color:var(--hi);letter-spacing:-.02em}.stt b.az{color:var(--blue)}.stt small{display:block;margin-top:7px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);line-height:1.25}
+.stbar{height:6px;border-radius:3px;background:#161b22;overflow:hidden;margin:0 2px 6px}.stbar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#7cc4ff);border-radius:3px}.stcap{font-size:12.5px;color:var(--dim);margin:0 2px 18px}
+.lst2{border-top:1px solid var(--line)}.lst2 .mrow{padding:14px 0;border-top:0;border-bottom:1px solid var(--line);cursor:pointer}.lst2 .mrow+.mrow{border-top:0}
+.sbt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;margin:26px 2px 8px}
+.sobre{text-align:center;padding:10px 4px 6px}.sobre .sl{width:96px;height:96px;border-radius:24px;box-shadow:0 10px 36px rgba(74,158,255,.28);margin:8px auto 14px;display:block}.sobre h2{margin:0;font-size:26px;letter-spacing:-.02em;color:var(--hi)}.sobre .sg{color:var(--blue);font-weight:700;font-size:14px;margin-top:4px}
+.sobre p{margin:14px 0 0;line-height:1.65;color:var(--txt);font-size:15px;text-align:left}.sobre .fx{display:flex;gap:14px;align-items:flex-start;text-align:left;padding:14px 2px;border-bottom:1px solid var(--line)}.sobre .fx i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--blue) 18%,#000);color:var(--blue)}.sobre .fx i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.sobre .fx b{display:block;color:var(--hi);font-size:15px}.sobre .fx span{display:block;color:var(--dim);font-size:13.5px;line-height:1.5;margin-top:2px}
+.sobre .rod{margin-top:30px;color:var(--dim);font-size:12.5px;line-height:1.7;text-align:center}
+#sheet.docsh .hd{position:sticky;top:0;z-index:29;background:var(--panel2);margin:-16px -12px 12px;padding:16px 12px 12px 58px;border-bottom:1px solid var(--line)}
+.cbl.cbm{display:inline-flex;align-items:center;gap:6px;margin:12px 0 2px;padding:5px 10px 5px 8px;border-radius:99px;width:auto;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.cbm .tf{width:18px;height:18px;flex:none;color:#f0c24b}.cbm .tf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cbm .bb{display:flex}.cbm .bb i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;margin-left:-6px;border:2px solid var(--cell);background:color-mix(in srgb,var(--blue) 22%,var(--cell));color:var(--blue)}.cbm .bb i:first-child{margin-left:0}.cbm .bb i.d{background:#3a321a;color:#f0c24b}.cbm .bb i.r{background:#1d3426;color:#5fd18a}.cbm .bb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fmore{height:1px}
 </style>
 </head>
 <body>
@@ -1098,7 +1120,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 /* ================= util ================= */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// falhas engolidas pelo código (catch): guarda as últimas 15 diferentes em Mais › Diagnóstico do app, para dar para investigar depois
+// falhas engolidas pelo código (catch): guarda as últimas 15 diferentes em Configurações › Diagnóstico do app, para dar para investigar depois
 function lgErro(e){try{const q=(window._lgq=window._lgq||{}),m=String((e&&e.message)||e).slice(0,120),st=String((e&&e.stack)||'').split('\n')[1]||'',k=m+st.slice(-40);if(q[k]){q[k]++;return}q[k]=1;const L=JSON.parse(localStorage.getItem('br.errosq')||'[]');L.unshift({t:Date.now(),m,l:st.trim().slice(-70)});localStorage.setItem('br.errosq',JSON.stringify(L.slice(0,15)))}catch(x){}}
 // gravar no aparelho: se o espaço acabar, apaga só o que dá para refazer (caches de análise, ranking e áreas) e tenta de novo; se ainda assim não couber, avisa uma vez
 const LS_CACHES=['br.terrc','tdc','br.pub','br.ax5'];
@@ -1461,7 +1483,7 @@ const ENVIO={
   amazfit:{nome:'Amazfit (Zepp)',ok:1,conf:'O Intervals repassa ao app Zepp (confere umas 3 vezes por dia). Depois abra o Zepp no celular e sincronize o relógio.',toast:'ENVIADO AO INTERVALS // ABRA O ZEPP E SINCRONIZE O RELÓGIO',flag:/zepp|amazfit/i,
     passo:'No intervals.icu (Configurações → Conexões → Amazfit) deixe ligado o envio de treinos planejados e, no Zepp, confirme Perfil → Vinculação de contas de terceiros. O treino aparece no calendário de treinamento do Zepp; sincronize o relógio. Funcionou no Amazfit Active 2.'},
   apple:{nome:'Apple Watch',conf:'O Intervals guarda o treino e o app gratuito Intervals Companion, no iPhone, passa o treino para o app Treino do Apple Watch (ao abrir o app ou por um Atalho automático). Precisa de iOS 18.6+ e watchOS 11.1+.',toast:'ENVIADO AO INTERVALS // ABRA O INTERVALS COMPANION NO IPHONE PARA IR AO RELÓGIO',flag:/nao-existe-conexao-apple/i,
-    passo:'O Intervals não tem conexão direta com o Apple Watch. No iPhone, o app <b>Intervals.icu Companion</b> (grátis) leva o treino ao app Treino do relógio. Abra o Companion depois de enviar (ou ligue o Atalho automático). Precisa de iOS 18.6+ e watchOS 11.1+. Siga o passo a passo em Mais › Dispositivos.'},
+    passo:'O Intervals não tem conexão direta com o Apple Watch. No iPhone, o app <b>Intervals.icu Companion</b> (grátis) leva o treino ao app Treino do relógio. Abra o Companion depois de enviar (ou ligue o Atalho automático). Precisa de iOS 18.6+ e watchOS 11.1+. Siga o passo a passo em Configurações › Dispositivos.'},
   coros:{nome:'Coros',conf:'O Intervals manda a semana de treinos para a Coros. Na primeira vez, no app Coros abra Perfil → Biblioteca de planos de treino → plano "Intervals.icu" → Iniciar plano. Treino apagado no Intervals pode continuar na Coros.',toast:'ENVIADO AO INTERVALS // CONFIRA NO APP COROS',flag:/coros/i,
     passo:'No intervals.icu (Configurações → Conexões → Coros) ligue o envio de treinos planejados. No app Coros: Perfil → Biblioteca de planos de treino → plano "Intervals.icu" → Iniciar plano. Treino apagado no Intervals pode continuar na Coros. Ainda não testado num relógio Coros.'},
   suunto:{nome:'Suunto',conf:'O Intervals repassa à Suunto como guia SuuntoPlus (a próxima semana). No relógio ele aparece nas guias, não no calendário do app.',toast:'ENVIADO AO INTERVALS // CONFIRA AS GUIAS NO RELÓGIO SUUNTO',flag:/suunto/i,
@@ -1797,7 +1819,7 @@ window.diagRelogio=async()=>{
       const pl0=planOn(String(e0.start_date_local||'').slice(0,10)),cf0=pl0?confereDoc(e0,pl0):null;
       if(cf0)lin(cf0.av.length?false:true,cf0.av.length?'O Intervals leu o treino diferente do que o StepOn mandou':`Etapas conferem (${cf0.folhas} etapas, todas com duração${cf0.temRitmo?' e ritmo':''})`,cf0.av.length?cf0.av.join('<br>'):null)}
     // 2) conexão do Intervals com o Zepp
-    if(marcaRel()==='apple')lin(null,'Apple Watch: o treino segue pelo app Intervals.icu Companion','O Intervals não tem conexão direta com o Apple Watch. Confira os passos em Mais › Dispositivos (iOS 18.6+, watchOS 11.1+, envio ligado no Companion e o Atalho automático). A conferência final é abrir o Companion e ver o treino no app Treino do relógio.');
+    if(marcaRel()==='apple')lin(null,'Apple Watch: o treino segue pelo app Intervals.icu Companion','O Intervals não tem conexão direta com o Apple Watch. Confira os passos em Configurações › Dispositivos (iOS 18.6+, watchOS 11.1+, envio ligado no Companion e o Atalho automático). A conferência final é abrir o Companion e ver o treino no app Treino do relógio.');
     else if(fl.length){const off=up&&/^(false|null)$/i.test(up[1]);lin(off?false:null,off?`Envio de treinos à ${E.nome} está desligado no Intervals`:`Conexão do Intervals com a ${E.nome}`,off?`No Intervals: Configurações → Conexões. Marque o envio de treinos planejados e autorize de novo.`:`Campos que o Intervals mostra: ${fl.map(([k,v])=>esc(k)+' = '+esc(v)).join(' · ')}`)}
     else lin(null,`Nenhuma conexão com a ${E.nome} aparece na conta`,'No Intervals: Configurações → Conexões. Conecte, marque o envio de treinos planejados e autorize.');
     lin(ss&&ss.threshold_pace?true:null,ss&&ss.threshold_pace?'Ritmo de limiar preenchido':'Ritmo de limiar vazio no Intervals','O StepOn pergunta e preenche quando você manda um treino.');
@@ -2259,8 +2281,8 @@ const DKD={
 };
 window.dkAbre=(k,r)=>{const f=DKD[k];if(!f)return;const sb=$('#sbox');if(!DKS._detalhe&&sb)DKS._top=sb.scrollTop;DKS._detalhe=1;DKS[k]=r||DKS[k]||f.pad;let o;try{o=f.fn(DKS[k])}catch(e){o={tit:'Desempenho',html:'<p class="empty">Não consegui montar esta página agora.</p>'}}
   openSheet(`<div class="hd"><b>${o.tit}</b><button class="b sm" onclick="closeSheet()">✕</button></div><div class="dkpg">${o.html}<div style="height:24px"></div></div>`,1);
-  const bt=$('#sbox .shfx button');if(bt){bt.removeAttribute('onclick');bt.onclick=e=>{e.preventDefault();dkVolta()}}}; // a seta de voltar leva de volta ao painel
-window.dkVolta=()=>{DKS._detalhe=0;openDesempenho();const sb=$('#sbox');if(sb&&DKS._top)setTimeout(()=>{sb.scrollTop=DKS._top},0)};
+}; // a seta de voltar leva de volta ao painel pelo histórico das janelas
+window.dkVolta=()=>{DKS._detalhe=0;sheetVoltar()};
 
 /* ---------- painel de Desempenho ---------- */
 window.openDesempenho=()=>{DKS._detalhe=0;
@@ -2822,8 +2844,9 @@ function rFeed(){
   itens.forEach((c,i)=>{corpo+=c;const q=DES_POS.indexOf(i+1);if(q>=0&&DC[q])corpo+=DC[q]});
   if(itens.length<DES_POS[0]){let n=0;for(const c of DC){if(c&&n<2){corpo+=c;n++}}}
   h+=corpo?'<div class="fflat">'+corpo+'</div>':'<p class="empty" style="margin-top:14px">Ainda não há corridas para mostrar.</p>';
-  if(L.length>FEEDN)h+=`<button class="b more" onclick="FEEDN+=10;render()">Ver mais (${L.length-FEEDN} restantes)</button>`;
+  if(L.length>FEEDN)h+=`<div class="fmore" id="fmore"></div>`;
   $('#feed').innerHTML=h;LS.set('feedVisto',Date.now());feedDot();feedPuxa();
+  {const fm=$('#fmore');if(fm&&'IntersectionObserver' in window){const v=$('#v-feed');new IntersectionObserver((en,o)=>{if(en.some(e=>e.isIntersecting)){o.disconnect();FEEDN+=10;render()}},{root:null,rootMargin:'900px 0px'}).observe(fm)}}
   {const v=$('#v-feed');if(v&&!v._dm){v._dm=1;let tm=0;v.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(drawMaps,160)},{passive:true})}}
   setTimeout(()=>{const K=vis.map(x=>x.dono+':'+x.id),falta=K.filter(k=>!(k in SOC));K.forEach(socPaint);if(falta.length)socLoad(falta);else if(Date.now()-(window._socAt||0)>90e3){window._socAt=Date.now();socLoad(K)}
     juntosLoad(vis.filter(x=>x.meu&&!(`${x.dono}:${x.id}` in JUNTOS)).map(x=>x.dono+':'+x.id));[...new Set(vis.map(x=>x.dono))].slice(0,8).forEach(d=>fotosPede(d,feedRender))},0)}
@@ -2865,10 +2888,11 @@ function rMais(soTres){
   ${a.gAct===false||!a.gUp?`<p class="empty" style="margin-top:8px">Para ligar: intervals.icu → Configurações → Conexões → Garmin → marque <b>Baixar atividades</b>, <b>Baixar dados de bem-estar</b> e <b>Carregar treinos planejados</b>.</p>`:''}
   <div class="row" style="margin-top:10px;gap:8px"><button class="b sm pri" onclick="sync(1)">Sincronizar tudo</button><button class="b sm" onclick="diagRelogio()">Testar envio ao relógio</button></div>${trocaRel(mc)}</div>`;
   if(PF){const M=metaDe(PF),P=baseTemplate(),Z=zonesFor(PF.V),ld=PF.dias.includes(PF.longo)?PF.longo:PF.dias[0];
-    h+=`<div class="sec">MEU PLANO</div><div class="card"><div class="grid g2"><div class="cell"><div class="lbl">Meta</div><span class="num" style="font-size:14px">${M.n}</span></div><div class="cell"><div class="lbl">Duração</div><span class="num" style="font-size:14px">${P.length?fmtD(P[0].date)+' a '+fmtD(P[P.length-1].date):'--'}</span></div><div class="cell"><div class="lbl">Dias</div><span class="num" style="font-size:14px">${ORD.filter(d=>PF.dias.includes(d)).map(d=>DOW[d]).join(' ')}</span></div><div class="cell"><div class="lbl">Longão</div><span class="num" style="font-size:14px">${DNOME[ld]}</span></div></div>
-    ${M.alvo&&M.d?`<p class="empty" style="margin-top:8px;color:var(--txt)">Ritmo-alvo da prova: <b style="color:var(--hi)">${fmtP(M.alvo/M.d)}/km</b> (${kmTxt(M.d)} km em ${fmtT(M.alvo)})${M.data?' · dia '+fmtD(M.data):''}.${PF.Vsrc==='chute'&&!Object.keys(PF.tests||{}).length?' O teste de 1 km do plano vai medir o seu ritmo atual.':` Hoje a sua previsão é ${fmtP(predict(PF.V,M.dist)/M.d)}/km.`}</p>`:''}
-    <p class="empty" style="margin-top:8px">Ritmo leve: ${fmtP(Z.E[0])}–${fmtP(Z.E[1])}/km. O volume sobe no máximo 8% por semana e, a cada 4 semanas, uma semana mais leve para o corpo assimilar.</p><p class="empty" style="margin-top:6px">Nível do plano: <b style="color:var(--hi)">${['iniciante','intermediário','avançado'][nivelDe(PF)]}</b>. Cada treino de qualidade se repete por 2 semanas antes de subir de degrau, e a cada 8 semanas o app marca um teste de 1 km para recalibrar os seus ritmos.</p>
-    <button class="b full" style="margin-top:10px" onclick="redoPlan()">Mudar meu objetivo</button></div>`}
+    const kv=(t,v)=>`<div class="kv"><span>${t}</span><b>${v}</b></div>`;
+    h+=`<div class="sec">MEU PLANO</div><div class="lst" style="margin-top:4px">${kv('Meta',M.n)}${kv('Duração',P.length?fmtD(P[0].date)+' a '+fmtD(P[P.length-1].date):'--')}${kv('Dias de treino',ORD.filter(d=>PF.dias.includes(d)).map(d=>DOW[d]).join(' · '))}${kv('Dia do longão',DNOME[ld])}${kv('Ritmo leve',fmtP(Z.E[0])+'–'+fmtP(Z.E[1])+'/km')}${kv('Nível do plano',['Iniciante','Intermediário','Avançado'][nivelDe(PF)])}${M.alvo&&M.d?kv('Ritmo-alvo da prova',fmtP(M.alvo/M.d)+'/km'):''}</div>
+    ${M.alvo&&M.d?`<p class="empty" style="margin-top:14px;color:var(--txt);line-height:1.55">${kmTxt(M.d)} km em ${fmtT(M.alvo)}${M.data?' · dia '+fmtD(M.data):''}.${PF.Vsrc==='chute'&&!Object.keys(PF.tests||{}).length?' O teste de 1 km do plano vai medir o seu ritmo atual.':` Hoje a sua previsão é ${fmtP(predict(PF.V,M.dist)/M.d)}/km.`}</p>`:''}
+    <p class="empty" style="margin-top:12px;line-height:1.55">O volume sobe no máximo 8% por semana e, a cada 4 semanas, vem uma semana mais leve para o corpo assimilar. Cada treino de qualidade se repete por 2 semanas antes de subir de degrau, e a cada 8 semanas o app marca um teste de 1 km para recalibrar os seus ritmos.</p>
+    <button class="b full" style="margin-top:16px" onclick="redoPlan()">Mudar meu objetivo</button>`}
   const devH=mc&&mc!=='nenhum'||true?h.slice(0,h.indexOf('<div class="sec">MEU PLANO</div>')>=0?h.indexOf('<div class="sec">MEU PLANO</div>'):h.length):h;
   const planoH=h.indexOf('<div class="sec">MEU PLANO</div>')>=0?h.slice(h.indexOf('<div class="sec">MEU PLANO</div>')):'';
   if(souAdmin())h+=`<div class="sec">ADMINISTRAÇÃO</div><button class="card mpq" onclick="medCtl()"><b>Controle de medalhas</b><span class="meta">Pedidos de medalha em estilo de jogo: baixar a foto e enviar a imagem pronta.</span></button>`;
@@ -2903,7 +2927,19 @@ function rMais(soTres){
   <p class="empty" style="margin-top:6px">${CFG.token?(LS.get('authRuim',0)?'Este aparelho perdeu o acesso, provavelmente porque você entrou em outro. Toque em Reconectar.':'Conectado pelo login do Intervals. O app não guarda a sua senha.'):CFG.key?'Conectado pelo ID e pela chave de API.':'Entre com a sua conta do Intervals para o app ler as suas corridas e mandar os treinos.'}</p>
   ${CFG.token?(LS.get('authRuim',0)?btnEntrar('margin-top:10px','Reconectar'):''):btnEntrar('margin-top:10px')}${temConta()?'<button class="b red full" style="margin-top:10px" onclick="sairConta()">Sair da conta</button>':''}
   <details style="margin-top:10px"><summary class="meta" style="cursor:pointer">Usar o ID e a chave de API</summary>${connForm('saveConn()','Salvar e sincronizar')}</details></div>`;
-  const sobreH=`<div class="card"><p class="empty" style="color:var(--txt)">StepOn: treino de corrida, conquistas e áreas no mapa entre amigos. As suas corridas vêm do Intervals.icu e o app calcula forma, fadiga e ritmos para você.</p><p class="empty" style="margin-top:8px">Versão ${BUILD}</p></div>`;
+  const sobreH=`<div class="sobre"><img class="sl" src="logo.svg" alt="StepOn"><h2>StepOn</h2><div class="sg">Corra, evolua e domine a cidade</div>
+  <p>O StepOn nasceu de uma ideia simples: correr fica mais gostoso quando o treino faz sentido e tem gente junto. Ele junta, em um só lugar, o seu plano de treino, a análise de cada corrida e a graça de dividir o caminho com os amigos.</p>
+  <div class="sbt" style="text-align:left">O que o app faz</div>
+  <div class="lst" style="text-align:left">
+  <div class="fx">${'<i><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></i>'}<div><b>Treinador de bolso</b><span>Monta o seu plano para a meta que você escolher, ajusta a carga com cuidado e manda cada treino para o seu relógio.</span></div></div>
+  <div class="fx">${'<i><svg viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></i>'}<div><b>Análise de verdade</b><span>Ritmo, frequência cardíaca, zonas, parciais, forma e fadiga. Cada corrida vira um retrato claro de como você está.</span></div></div>
+  <div class="fx">${'<i><svg viewBox="0 0 24 24"><path d="M9 4L3 6.5v13L9 17l6 3 6-2.5v-13L15 7 9 4zM9 4v13M15 7v13"/></svg></i>'}<div><b>Mapa de áreas</b><span>Feche um circuito correndo e a região vira sua. Dispute território com os amigos pela cidade.</span></div></div>
+  <div class="fx">${'<i><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></i>'}<div><b>Ranking, desafios e conquistas</b><span>Uma temporada nova todo mês, desafios para topar, medalhas, recordes pessoais e provas online.</span></div></div>
+  <div class="fx">${'<i><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.4 3.4 0 010 6.4M18 14.8c2 .7 3.4 2.4 3.8 5"/></svg></i>'}<div><b>Feed entre amigos</b><span>Veja as corridas de quem você segue, curta, comente, marque quem correu junto e compartilhe a sua com um cartão bonito.</span></div></div>
+  </div>
+  <div class="sbt" style="text-align:left">A ideia por trás</div>
+  <p style="margin-top:0">O StepOn não quer ser só mais um app para guardar números. Quer ser o empurrãozinho para você sair de casa, treinar do jeito certo e voltar amanhã. As suas corridas vêm do Intervals.icu, o app faz as contas e cuida do resto. É feito com carinho em Uberlândia (MG) e gratuito para quem corre.</p>
+  <div class="rod">Versão ${BUILD}<br>© 2026 StepOn · feito para quem corre</div></div>`;
   const modoH=`<div class="card"><div class="seg"><button class="${TEMA()==='light'?'on':''}" onclick="setTema(1)">DIURNO</button><button class="${TEMA()==='light'?'':'on'}" onclick="setTema(0)">NOTURNO</button></div><p class="empty" style="margin-top:8px">Diurno deixa o app claro; noturno deixa o fundo preto.</p></div>`;
   MAISP={dev:['Dispositivos',devH],plano:['Meu plano',planoH],con:['Conexão',conH],sobre:['Sobre',sobreH],modo:['Aparência',modoH],aj:['Ajuda e contato',ajudaHtml()]};
   const ic=(d,c)=>`<span class="mri" style="background:${c}"><svg viewBox="0 0 24 24">${d}</svg></span>`;
@@ -2944,7 +2980,7 @@ function rMais(soTres){
 /* ---------- exigências das lojas: denunciar, bloquear, excluir a conta, ajuda e termos ---------- */
 const SUPORTE_EMAIL=''; // o Igor passa o e-mail de contato do StepOn depois; com ele preenchido, aparece o botão de e-mail na Ajuda
 let BLOQ=LS.get('bloq',[]);const ehBloq=id=>BLOQ.includes(id);
-async function srvPost(rota,body){const r=await fetch(PUBURL+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),...body})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));return j}
+async function srvPost(rota,body){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);let r;try{r=await fetch(PUBURL+rota,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),...body}),signal:ac.signal})}catch(e){throw new Error(e&&e.name==='AbortError'?'o servidor demorou para responder. Tente de novo em instantes':'sem conexão com o servidor')}finally{clearTimeout(tm)}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));return j}
 async function bloqSync(){if(!temConta())return;try{const j=await srvPost('/bloquear',{acao:'lista'});BLOQ=j.bloqueados||[];LS.set('bloq',BLOQ)}catch(e){lgErro(e)}}
 const IC_DOTS='<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 window.pessoaMenu=(id,tipo,ref)=>{
@@ -2952,7 +2988,7 @@ window.pessoaMenu=(id,tipo,ref)=>{
   openSheet(`<div class="hd"><b>${esc(frNome(id))}</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <button class="b full" onclick="denunciaAbre('${esc(id)}','${tipo||'pessoa'}','${esc(ref||'')}')">Denunciar${tipo==='corrida'?' esta atividade':tipo==='comentario'?' este comentário':''}</button>
   ${bl?`<button class="b full" style="margin-top:8px" onclick="desbloquearPessoa('${esc(id)}')">Desbloquear</button>`:`<button class="b full red" style="margin-top:8px" onclick="bloquearPessoa('${esc(id)}')">Bloquear</button>`}
-  <p class="meta" style="margin-top:12px;line-height:1.5">Ao bloquear, vocês dois deixam de se seguir e você não vê mais o que essa pessoa publica. Dá para desbloquear em Mais › Pessoas bloqueadas.</p>`)};
+  <p class="meta" style="margin-top:12px;line-height:1.5">Ao bloquear, vocês dois deixam de se seguir e você não vê mais o que essa pessoa publica. Dá para desbloquear em Configurações › Pessoas bloqueadas.</p>`)};
 const MOT_DEN=[['ofensivo','Ofensivo, assédio ou ameaça'],['falso','Perfil falso ou golpe'],['impropria','Foto ou texto impróprio'],['trapaca','Corrida falsa ou trapaça'],['outro','Outro motivo']];
 window.denunciaAbre=(id,tipo,ref,trecho)=>{
   window._den={id,tipo:tipo||'pessoa',ref:ref||'',trecho:trecho||'',m:''};
@@ -2996,8 +3032,8 @@ window.excluirConta2=async()=>{
   localStorage.setItem('br.cfg',JSON.stringify({athlete:'',key:'',token:''}));
   openSheet(`<div class="hd"><b>Conta excluída</b></div><p class="empty" style="color:var(--txt)">Os seus dados do StepOn foram apagados. Até mais.</p>`,1);setTimeout(()=>location.replace(redirUri()),2200)};
 // ajuda e contato
-window.ajudaHtml=()=>{const q=(t,r)=>`<details class="mrw" style="display:block;border-bottom:1px solid var(--line2)"><summary style="font-weight:600;font-size:15px;cursor:pointer;list-style:none">${t}</summary><p class="empty" style="margin-top:8px;color:var(--txt);line-height:1.5">${r}</p></details>`;
-  return `<div class="mgl">${q('Como entro no ranking?','Na aba Mapa, toque no troféu e depois em Entrar. Só quem entra tem as corridas e as áreas publicadas.')}${q('Não consigo conectar o Intervals','Em Mais › Conexão, toque em Entrar com o Intervals. Se perdeu o acesso, toque em Reconectar. O Intervals só mantém um aparelho conectado por vez.')}${q('Minhas corridas não aparecem','Confira em Mais › Dispositivos se o relógio está enviando para o Intervals.icu e toque em Sincronizar tudo.')}${q('Como denuncio ou bloqueio alguém?','Abra o perfil da pessoa e toque nos três pontinhos no topo. Também dá para denunciar comentários e atividades pelos três pontinhos.')}${q('Como excluo minha conta?','Em Mais › Excluir conta. Os seus dados do StepOn são apagados; a conta do Intervals continua com você.')}</div>
+window.ajudaHtml=()=>{const q=(t,r)=>`<details class="mrw" style="display:block;border-bottom:1px solid var(--line);padding:15px 2px"><summary style="font-weight:600;font-size:15px;cursor:pointer;list-style:none">${t}</summary><p class="empty" style="margin-top:8px;color:var(--txt);line-height:1.5">${r}</p></details>`;
+  return `<div class="lst2">${q('Como entro no ranking?','Na aba Mapa, toque no troféu e depois em Entrar. Só quem entra tem as corridas e as áreas publicadas.')}${q('Não consigo conectar o Intervals','Em Configurações › Conexão, toque em Entrar com o Intervals. Se perdeu o acesso, toque em Reconectar. O Intervals só mantém um aparelho conectado por vez.')}${q('Minhas corridas não aparecem','Confira em Configurações › Dispositivos se o relógio está enviando para o Intervals.icu e toque em Sincronizar tudo.')}${q('Como denuncio ou bloqueio alguém?','Abra o perfil da pessoa e toque nos três pontinhos no topo. Também dá para denunciar comentários e atividades pelos três pontinhos.')}${q('Como excluo minha conta?','Em Configurações › Excluir conta. Os seus dados do StepOn são apagados; a conta do Intervals continua com você.')}</div>
   <div class="mgt">Fale com a gente</div>${SUPORTE_EMAIL?`<a class="b pri full" href="mailto:${SUPORTE_EMAIL}?subject=StepOn%20-%20Ajuda" style="text-decoration:none">Enviar e-mail para o suporte</a><p class="meta" style="margin-top:8px;text-align:center">${SUPORTE_EMAIL}</p>`:'<p class="empty">O e-mail de contato será divulgado em breve.</p>'}`};
 // denúncias (só o administrador)
 window.denunciasAdmin=async()=>{
@@ -3007,13 +3043,16 @@ window.denunciasAdmin=async()=>{
   catch(e){toast('Não foi possível carregar: '+e.message,3500)}};
 // usuários do StepOn (só o administrador): todo mundo que já criou conta, esteja ou não no ranking
 window.usuariosAdmin=async()=>{
-  const cab=n=>`<div class="hd"><b>Usuários${n!=null?' · '+n:''}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
-  openSheet(cab()+`<p class="empty">Carregando…</p>`,1);
-  try{const j=await srvPost('/usuarios',{}),L=j.usuarios||[],d=t=>t?fmtD(new Date(t).toISOString().slice(0,10)):'—',sem=7*864e5,ativos=L.filter(u=>u.at&&Date.now()-u.at<sem).length,novos=L.filter(u=>u.t&&Date.now()-u.t<sem).length;
-    const ini=n=>esc(String(n||'?').trim().charAt(0).toUpperCase());
-    openSheet(cab(j.n)+`<div class="card" style="margin-bottom:12px"><div class="row" style="justify-content:space-around;text-align:center"><div><b style="font-size:22px;color:var(--hi)">${j.n}</b><div class="meta">usuários</div></div><div><b style="font-size:22px;color:var(--hi)">${j.noRanking}</b><div class="meta">no ranking</div></div><div><b style="font-size:22px;color:var(--hi)">${ativos}</b><div class="meta">ativos na semana</div></div><div><b style="font-size:22px;color:var(--hi)">${novos}</b><div class="meta">novos na semana</div></div></div></div>`+
-      L.map(u=>`<div class="card" style="margin-bottom:8px"><div class="row" style="gap:12px;align-items:center">${u.pic?`<img src="${esc(u.pic)}" alt="" style="width:40px;height:40px;border-radius:50%;object-fit:cover" onerror="this.style.display='none'">`:`<span style="width:40px;height:40px;border-radius:50%;background:#1c2a3d;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--hi)">${ini(u.name)}</span>`}<div style="flex:1;min-width:0"><b style="color:var(--hi)">${esc(u.name)}</b>${u.id===ADMIN_ID?' <span class="meta">(você)</span>':''}<div class="meta">Entrou em ${d(u.t)}${u.fonte==='estimada'?' (data aproximada)':''}</div><div class="meta">${u.rank?`No ranking · ${u.corridas} corridas · última atualização ${d(u.at)}`:'Ainda não entrou no ranking'}</div>${u.email?`<div class="meta">${esc(u.email)}</div>`:''}</div></div></div>`).join('')||'<p class="empty">Nenhum usuário ainda.</p>',1)}
-  catch(e){toast('Não foi possível carregar: '+e.message,3500)}};
+  const cab=`<div class="hd"><b>Usuários</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
+  openSheet(cab+`<p class="empty">Carregando…</p>`,1);
+  try{const j=await srvPost('/usuarios',{}),L=j.usuarios||[],d=t=>t?fmtD(new Date(t).toISOString().slice(0,10)):'—',sem=7*864e5,ativos=L.filter(u=>u.at&&Date.now()-u.at<sem).length,novos=L.filter(u=>u.t&&Date.now()-u.t<sem).length,pct=j.n?Math.round(j.noRanking/j.n*100):0;
+    window._usr=L;
+    const ago=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4);return m<2?'agora':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
+    openSheet(cab+`<div class="stt"><div><b>${j.n}</b><small>usuários</small></div><div><b class="az">${ativos}</b><small>ativos<br>na semana</small></div><div><b>${novos}</b><small>novos<br>na semana</small></div><div><b>${j.noRanking}</b><small>no<br>ranking</small></div></div>
+      <div class="stbar"><i style="width:${pct}%"></i></div><p class="stcap">${pct}% das pessoas já entraram no ranking</p>
+      <div class="lst">`+L.map(u=>`<button class="li" onclick="usuarioAbre('${esc(u.id)}')"><img class="pf" src="${esc(u.pic||frPic(u.id)||'avatar.svg')}" alt="" onerror="this.onerror=null;this.src='avatar.svg'"><span class="lt"><b>${esc(u.name)}${u.id===ADMIN_ID?' <small style="display:inline;color:var(--dim)">(você)</small>':''}</b><small>Entrou em ${d(u.t)}${u.fonte==='estimada'?' (aprox.)':''}${u.rank?` · ${u.corridas} corridas${u.at?' · visto há '+ago(u.at):''}`:' · sem ranking'}</small>${u.email?`<small>${esc(u.email)}</small>`:''}</span><span class="lg">›</span></button>`).join('')+`</div>`||'<p class="empty">Nenhum usuário ainda.</p>',1)}
+  catch(e){closeSheet();toast('Não foi possível carregar: '+e.message,4200)}};
+window.usuarioAbre=id=>{if(id===CFG.athlete){closeSheet();go('perf');return}const u=(window._usr||[]).find(x=>x.id===id);if(u&&!u.rank){toast('Esta pessoa ainda não entrou no ranking, então não tem perfil público.',3600);return}openPerfilAmigo(id)};
 window.denunciaResolve=async id=>{try{await srvPost('/denuncias',{acao:'resolver',id});denunciasAdmin()}catch(e){toast('Erro: '+e.message,3000)}};
 // minha conta do StepOn: ID interno, e-mail e como você entra (hoje pelo Intervals; depois, e-mail com código)
 function contaTela(c,erro){
@@ -3035,7 +3074,7 @@ window.contaAbre=async()=>{
 window.contaEmail=async()=>{const em=($('#ct-em').value||'').trim();
   try{const j=await srvPost('/conta',{acao:'email',email:em});LS.set('conta',j.conta);toast('E-mail salvo',2500);contaTela(j.conta)}catch(e){toast('Não foi possível salvar: '+e.message,4000)}};
 
-/* ---------- diagnóstico do app: últimos erros e telas lentas (aparece em Mais › Diagnóstico do app) ---------- */
+/* ---------- diagnóstico do app: últimos erros e telas lentas (aparece em Configurações › Diagnóstico do app) ---------- */
 (()=>{const grava=(m,l)=>{try{const L=LS.get('erros',[]);L.unshift({t:Date.now(),m:String(m).slice(0,160),l:String(l||'').slice(0,60)});LS.set('erros',L.slice(0,8))}catch(x){}};
   window.addEventListener('error',e=>grava(e.message,(e.filename||'').split('/').pop()+':'+e.lineno));
   window.addEventListener('unhandledrejection',e=>grava('promessa: '+((e.reason&&e.reason.message)||e.reason),''))})();
@@ -3055,9 +3094,9 @@ let MAISP={};
 window.abreDoc=async(url,tit)=>{openSheet(`<div class="hd"><b>${esc(tit)}</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="empty">Carregando…</p>`,1);
   try{const r=await fetch(url+'?v='+BUILD,{cache:'no-cache'});if(!r.ok)throw 0;const d=new DOMParser().parseFromString(await r.text(),'text/html'),m=d.querySelector('main');if(!m)throw 0;
     m.querySelectorAll('a[href="./"],.vt').forEach(a=>{const p=a.closest('p');(p||a).remove()});const h1=m.querySelector('h1');if(h1)h1.remove();
-    openSheet(`<div class="hd"><b>${esc(tit)}</b><button class="b sm" onclick="closeSheet()">✕</button></div><div class="docpg">${m.innerHTML}</div>`,1)}
+    openSheet(`<div class="hd"><b>${esc(tit)}</b><button class="b sm" onclick="closeSheet()">✕</button></div><div class="docpg">${m.innerHTML.replace(/class="box"/g,'class="dbox"')}</div>`,1);$('#sheet').classList.add('docsh')}
   catch(e){closeSheet();window.open(url,'_blank','noopener')}};
-window.maisAbre=k=>{const m=MAISP[k];if(!m)return;openSheet(`<div class="hd"><b>${m[0]}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`+m[1],1);if(k==='con'&&$('#c-go'))connStatus()};
+window.maisAbre=k=>{const m=MAISP[k];if(!m)return;openSheet(`<div class="hd"><b>${m[0]}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`+m[1],k==='modo'?0:1);if(k==='con'&&$('#c-go'))connStatus()};
 window.saveConn=async()=>{const a=await connTry();if(!a)return;saveCfg();LS.set('recria',Date.now());toast('CONECTADO // '+(a.name||''),2500);sync(1)};
 
 /* ================= PERFIL ================= */
@@ -3746,14 +3785,12 @@ function conqBloco(a,x){
   if(!L.length)return '';
   (window._cq=window._cq||{})[a.id]=L;
   const row=([k,tt,v])=>`<div class="cbr ${k}"><i>${IC[k]}</i><span>${tt}</span><b>${esc(v)}</b></div>`;
-  if(L.length<=2)return `<div class="cbl"><div class="cbt">CONQUISTAS DESTA CORRIDA</div>${L.map(row).join('')}</div>`;
-  // muitas conquistas: uma linha só, que abre uma página com a lista inteira
-  const ks=['t','d','r'].filter(k=>L.some(l=>l[0]===k)),rec=L.filter(l=>l[0]==='r').length,nm={t:'Área nova',d:L.filter(l=>l[0]==='d').length>1?'Desafios':'Desafio',r:rec>1?rec+' recordes':'Recorde'};
-  return `<button class="cbl cbc" onclick="openConq('${a.id}')"><span class="cbi">${ks.map(k=>`<i class="${k}">${IC[k]}</i>`).join('')}</span><span class="cbx"><b>${L.length} conquistas nesta corrida</b><small>${ks.map(k=>nm[k]).join(' · ')}</small></span><svg class="cbv" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>`}
+  // compacto: um troféu e uma bolinha para cada conquista (toque abre a lista com os detalhes)
+  return `<button class="cbl cbm" onclick="openConq('${a.id}')" aria-label="${L.length} ${L.length===1?'conquista':'conquistas'} nesta corrida"><span class="tf">${TROFEU}</span><span class="bb">${L.map(l=>`<i class="${l[0]}">${IC[l[0]]}</i>`).join('')}</span></button>`}
 window.openConq=id=>{const L=(window._cq||{})[id]||[],a=D.acts.find(x=>x.id===id),IC={t:'<svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',d:TROFEU,r:'<svg viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>'},
   grp=[['t','Território'],['d','Desafios'],['r','Recordes pessoais']];
   openSheet(`<div class="hd"><b>Conquistas da corrida</b><button class="b sm" onclick="closeSheet()">✕</button></div>${a?`<p class="meta" style="margin:0 0 12px">${esc(a.name)}</p>`:''}${grp.map(([k,t])=>{const X=L.filter(l=>l[0]===k);return X.length?`<div class="sec">${t}</div><div class="cbl" style="margin-top:6px">${X.map(([kk,tt,v])=>`<div class="cbr ${kk}"><i>${IC[kk]}</i><span>${tt}</span><b>${esc(v)}</b></div>`).join('')}</div>`:''}).join('')}`,1);
-  const b=$('#sbox .shfx button');if(b){b.removeAttribute('onclick');b.onclick=e=>{e.preventDefault();openAct(id)}}};
+};
 function fbCard(id){
   const f=FB[id]||{},n=f.rpe,ps=f.partes||[];
   return `<div class="sec"><span>COMO FOI?</span><small>${n?`<b style="color:${PSE_COR(n)}">${n} · ${PSE_TXT[n]}</b>`:'ESFORÇO PERCEBIDO'}</small></div><div class="fbc">
@@ -3914,20 +3951,31 @@ window.openAct=async id=>{
   if(isRun(a)&&!isMk(a))h+=`<div id="fb-card">${fbCard(id)}</div>`;
   if(isRun(a))h+=`<div class="coach" style="margin-top:14px"><b>COACH // LEITURA</b>${esc(coachLast(a))}</div>`;
   if(a.gpx&&isMan(a))h+=`<div class="card alert" style="margin-top:12px"><div class="lbl bad">AINDA NÃO ESTÁ NO INTERVALS</div><p class="empty" style="margin-top:4px">Esta corrida foi gravada no celular, mas o envio falhou. Ela já conta aqui no app.</p><button class="b pri full" style="margin-top:8px" onclick="resendGpx('${a.id}')">Enviar ao Intervals</button></div>`;
-  h+='</div>';openSheet(h,1);$('#sheet').classList.add('hero');if(x.map)liveMap($('#sbox .hm .map'),x.map);$('#sbox').dataset.act=id;if(isRun(a)&&!isMk(a))juntosLoad([CFG.athlete+':'+id]);fotosPede(CFG.athlete,()=>{if($('#sbox').dataset.act===id)openAct(id)});
+  h+='</div>';openSheet(h,1,'a:'+id);$('#sheet').classList.add('hero');if(x.map)liveMap($('#sbox .hm .map'),x.map);$('#sbox').dataset.act=id;if(isRun(a)&&!isMk(a))juntosLoad([CFG.athlete+':'+id]);fotosPede(CFG.athlete,()=>{if($('#sbox').dataset.act===id)openAct(id)});
 };
-function openSheet(h,cheio){if(SCAN)scanPara();$('#sheet').classList.remove('baixo','cheio','hero','cartsh');if(cheio)$('#sheet').classList.add('cheio');const b=$('#sbox'),on=$('#sheet').classList.contains('on');b.dataset.act='';b.dataset.blk='';b.innerHTML=h;b.style.transform='';if(!on)b.scrollTop=0;
+// histórico das janelas: quem vem de outra janela (próximo treino → editar, corrida → compartilhar) volta para ela com a setinha
+const SHH=[];let SHP=null,SHBACK=0,SHT=0;
+const shKey=()=>{const b=$('#sbox');return b.dataset.key||(b.dataset.act?'a:'+b.dataset.act:((b.querySelector('.hd b')||{}).textContent||''))};
+function shSnap(){const s=$('#sheet'),b=$('#sbox');if(!s.classList.contains('on')||!b.innerHTML.trim())return null;return {html:b.innerHTML,cls:s.className,top:b.scrollTop,act:b.dataset.act||'',blk:b.dataset.blk||'',key:shKey()}}
+window.sheetVoltar=()=>{const p=SHH.pop();if(!p){closeSheet();return}
+  SHBACK=1;try{if(p.act){openAct(p.act)}else{const b=$('#sbox'),s=$('#sheet');b.innerHTML=p.html;s.className=p.cls;b.dataset.act='';b.dataset.blk=p.blk;b.dataset.key=p.key;b.scrollTop=p.top;drawMaps()}}finally{SHBACK=0}};
+function openSheet(h,cheio,chave){if(SCAN)scanPara();
+  const tm=/<div class="hd"><b>([^<]*)<\/b>/.exec(h),nova=chave||(tm?tm[1]:''),base=SHP||shSnap();SHP=null;
+  if(!SHBACK){if(base&&base.key&&base.key!==nova)SHH.push(base);else if(!base)SHH.length=0}
+  const sh=$('#sheet'),on0=sh.classList.contains('on'),velha=on0?shKey():'';
+  sh.classList.remove('baixo','cheio','hero','cartsh','docsh');if(cheio)sh.classList.add('cheio');const b=$('#sbox'),on=sh.classList.contains('on');b.dataset.act='';b.dataset.blk='';b.dataset.key=nova;b.innerHTML=h;b.style.transform='';
+  const zera=!on0||velha!==nova;if(zera)b.scrollTop=0;
   // o X do topo vira a setinha de voltar, à esquerda do título
-  const x=b.querySelector('.hd button[onclick="closeSheet()"]');if(x){x.className='shv';x.setAttribute('aria-label','Voltar');x.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
+  const x=b.querySelector('.hd button[onclick="closeSheet()"]');if(x){x.className='shv';x.setAttribute('aria-label','Voltar');x.setAttribute('onclick','sheetVoltar()');x.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
     // a seta fica fixa no canto enquanto a janela rola (só ela; o título rola junto)
     const fx=document.createElement('div');fx.className='shfx';fx.appendChild(x);b.insertBefore(fx,b.firstChild);const hd=b.querySelector('.hd');if(hd)hd.classList.add('cv')}
-  $('#sheet').classList.add('on');drawMaps()}
+  sh.classList.add('on');if(zera&&!SHBACK){b.scrollTop=0;requestAnimationFrame(()=>{if(shKey()===nova)b.scrollTop=0})}drawMaps()}
 (()=>{const bx=$('#sbox');let y0=null,dy=0;
   bx.addEventListener('touchstart',e=>{y0=bx.scrollTop<=0&&!e.target.closest('.cml')&&!$('#sheet').classList.contains('cheio')?e.touches[0].clientY:null;dy=0;bx.style.transition='none'},{passive:true});
   bx.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0)bx.style.transform=`translateY(${dy}px)`},{passive:true});
   bx.addEventListener('touchend',()=>{bx.style.transition='transform .2s';if(dy>90){bx.style.transform='translateY(100%)';setTimeout(()=>{closeSheet();bx.style.transition='none';bx.style.transform=''},200)}else bx.style.transform='';y0=null;dy=0});
 })();
-window.closeSheet=()=>{scanPara();$('#sheet').classList.remove('on')};
+window.closeSheet=()=>{scanPara();SHP=shSnap();$('#sheet').classList.remove('on');clearTimeout(SHT);SHT=setTimeout(()=>{if(SHP){SHP=null;SHH.length=0}},0)}; // se uma janela abre logo em seguida, esta fica no histórico; senão, o histórico é zerado
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
 /* ================= cartão para compartilhar (PNG com fundo transparente, para stories) ================= */
@@ -4137,7 +4185,6 @@ window.openCartao=async id=>{
   <canvas id="cart" hidden></canvas>
   <div class="cgb" id="cg-b"></div>`,1);
   $('#sheet').classList.add('cartsh');
-  const bk=$('#sbox .shfx button');if(bk){bk.removeAttribute('onclick');bk.onclick=e=>{e.preventDefault();openAct(id)}}
   drawCart($('#cart'));cartUi();setTimeout(cartMiniaturas,30);
 };
 window.cartCopy=async()=>{const b=await cartBlob('image/png');if(!b)return toast('NÃO FOI POSSÍVEL GERAR A IMAGEM');try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('IMAGEM COPIADA')}catch(e){toast('NÃO FOI POSSÍVEL COPIAR')}};
@@ -4498,11 +4545,11 @@ const ciclosRow=(c,i)=>`<div class="mrow" onclick="event.stopPropagation();openC
 function ciclosCard(){const L=ciclosLista();if(!L.length)return '';
   return `<div class="card blc" onclick="openCiclos()"><div class="blh"><b>Ciclos</b><span>${L.length>2?L.length+' ciclos ›':'›'}</span></div>${L.slice(0,2).map((c,i)=>ciclosRow(c,i)).join('')}</div>`}
 window.openCiclos=()=>{const L=ciclosLista();
-  openSheet(`<div class="hd"><b>Ciclos</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="margin:0 0 12px;line-height:1.5">Cada ciclo é um período do seu plano de treinos. Quando ele termina, o relatório fica guardado aqui.</p><div class="card blc" style="cursor:default">${L.map((c,i)=>ciclosRow(c,i)).join('')||'<p class="empty">Nenhum ciclo ainda.</p>'}</div>`,1)};
+  openSheet(`<div class="hd"><b>Ciclos</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="margin:0 0 12px;line-height:1.5">Cada ciclo é um período do seu plano de treinos. Quando ele termina, o relatório fica guardado aqui.</p><div class="lst2">${L.map((c,i)=>ciclosRow(c,i)).join('')||'<p class="empty">Nenhum ciclo ainda.</p>'}</div>`,1)};
 window.openCicloRel=i=>{const L=ciclosLista(),c=L[i];if(!c)return;const x=cicloStats(c),nm=((D.athlete||{}).name||'').split(' ')[0];
   const hero=c.atual?ciHeroAtual(c,x):ciHero(c,x,nm);
   openSheet(`<div class="hd"><b>${esc(c.nome)}</b><button class="b sm" onclick="closeSheet()">✕</button></div>${hero}${ciRel(c,x)}<div style="height:18px"></div>`,1);
-  const b=$('#sbox .shfx button');if(b){b.removeAttribute('onclick');b.onclick=e=>{e.preventDefault();openCiclos()}}};
+};
 function ciHeroAtual(c,x){
   const R=52,C=2*Math.PI*R,hoje=ymd(TODAY()),comecou=c.ini<=hoje,dia=Math.max(0,Math.round((parseD(hoje)-parseD(c.ini))/864e5)+1),dias=Math.round((parseD(c.fim)-parseD(c.ini))/864e5)+1,pr=x.total?x.conc/x.total:0;
   const fr=!comecou?'Seu ciclo começa em '+fmtD(c.ini)+'. Tudo pronto para os primeiros treinos.':x.conc===0?'Ciclo no começo. Cada treino que você fizer entra aqui.':`Você já fez ${x.conc} de ${x.total} treinos${x.perd?`, e ${x.perd} ${x.perd===1?'ficou':'ficaram'} para trás`:''}. Continue assim.`;
@@ -5163,7 +5210,7 @@ function rComp(){
       drawPins();if(!lp)fitPlaces();
       locateMe(0,1);
     });
-  }).catch(e=>{mapDiag('mapa: '+(e&&e.message||'erro')+(e&&e.stack?' @ '+String(e.stack).split('\n')[1]:''));const c=$('#c-info');if(c)c.textContent=navigator.onLine===false?'Mapa indisponível sem internet':'Mapa não abriu. Veja Mais › Diagnóstico do mapa'});
+  }).catch(e=>{mapDiag('mapa: '+(e&&e.message||'erro')+(e&&e.stack?' @ '+String(e.stack).split('\n')[1]:''));const c=$('#c-info');if(c)c.textContent=navigator.onLine===false?'Mapa indisponível sem internet':'Mapa não abriu. Veja Configurações › Diagnóstico do mapa'});
   rkAtualiza();
   if(LS.get('comp',null)==null&&!$('#sheet').classList.contains('on')&&!window._compChk){window._compChk=1;pullAll().catch(()=>{}).then(()=>{if(VIEW!=='comp')return;if(LS.get('comp',null)==null)openCompCfg(1);else rComp()})}
   if(Date.now()-LS.get('pubAt',0)>120e3)rede();
@@ -6576,7 +6623,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04m'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04n'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -6696,8 +6743,8 @@ function ntRender(){
   sinoIcone();
 }
 window.ntLerTudo=()=>{NT.items.forEach(i=>i.lido=1);ntSave();sinoIcone();ntRender()};
-window.ntFecha=()=>{const e=$('#ntp');if(e)e.remove()};
-window.openNotif=()=>{closeSheet();ntRender();const n0=NT.items.length;notifRefresh(1).then(()=>{if(ntMostrando()&&NT.items.length!==n0)ntRender()})};
+window.ntFecha=()=>{const e=$('#ntp');if(e)e.remove();const o=window._ntOrig;window._ntOrig=null;if(o&&VIEW!==o)go(o)};
+window.openNotif=()=>{window._ntOrig=VIEW;closeSheet();ntRender();const n0=NT.items.length;notifRefresh(1).then(()=>{if(ntMostrando()&&NT.items.length!==n0)ntRender()})};
 window.ntGo=id=>{const i=NT.items.find(x=>x.id===id);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}ntFecha();if(!i||!i.go)return;const g=i.go;
   if(g.k==='act')openAct(g.id);else if(g.k==='soc')socAbrir(g.dono,g.act);else if(g.k==='comp')go('comp');else if(g.k==='marc')openMarcas();else if(g.k==='badges')openBadges();else if(g.k==='niveis')openNiveis();else if(g.k==='recap')openRecap(g.a);else if(g.k==='semana')openSemana();else if(g.k==='rank')openRank();else if(g.k==='home')go('ini');else if(g.k==='perfil')openPerfilAmigo(g.id);else if(g.k==='evento')openEvento(g.id);else if(g.k==='medctl')medCtl();else if(g.k==='medlista'){window._medL={eu:medsGet()};medLista('eu')}};
 
@@ -6752,6 +6799,8 @@ function render2(){if(_desk===null)marcaDesk();
   drawMaps();
 }
 window.sync=sync;window.sendWatch=sendWatch;
+// deixa a biblioteca e o estilo do mapa prontos em segundo plano, para a aba Mapa abrir mais rápido
+setTimeout(()=>{try{if(navigator.onLine!==false)mlLoad().catch(e=>lgErro(e))}catch(e){lgErro(e)}},4000);
 if(!LS.get('vhist')){const vt=LS.get('vt');if(vt&&vt.V){const Va=(curVdot()||{}).v||null;LS.set('vhist',[{ds:vt.ds,V:vt.V,Va,d:1000,t:(LS.get('vtests',{})[vt.ds])||null}])}else if(PF&&PF.Vsrc==='teste'){const ks=Object.keys(PF.tests||{}).filter(k=>PF.tests[k]).sort(),k=ks[ks.length-1];if(k)LS.set('vhist',[{ds:k,V:PF.V,Va:null,d:1000,t:PF.tests[k]}])}}
 // semana de 10/11 do Igor (as mudanças sumiram ao reinstalar, antes da cópia no servidor): terça foi para quarta como teste de 1 km
 // e a rodagem de quinta foi para sexta. Os treinos originais saem do calendário.

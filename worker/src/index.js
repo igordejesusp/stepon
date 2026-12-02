@@ -22,14 +22,22 @@ const json = (req, obj, status = 200, extra = {}) =>
 
 // confere no Intervals se a chave pertence ao atleta
 // aceita os dois jeitos: chave de API (Basic) ou o token do login do Intervals (Bearer)
+const CONF = new Map(); // quem já foi conferido nos últimos 10 min (evita esperar o Intervals a cada toque)
 async function confere(athlete, key, token) {
   if (!/^i\d{1,12}$/.test(athlete || '') || !(key || token)) return null;
-  const r = await fetch(`https://intervals.icu/api/v1/athlete/${athlete}`, {
-    headers: { Authorization: token ? 'Bearer ' + token : 'Basic ' + btoa('API_KEY:' + key) },
-  });
-  if (!r.ok) return null;
-  const a = await r.json();
-  return a && a.id === athlete ? a : null;
+  const ck = athlete + '|' + (token ? 'T' + token : 'K' + key), hit = CONF.get(ck);
+  if (hit && Date.now() - hit.t < 600e3) return hit.a;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch(`https://intervals.icu/api/v1/athlete/${athlete}`, {
+      headers: { Authorization: token ? 'Bearer ' + token : 'Basic ' + btoa('API_KEY:' + key) }, signal: ctl.signal,
+    });
+    if (!r.ok) return null;
+    const a = await r.json();
+    const ok = a && a.id === athlete ? a : null;
+    if (ok) { if (CONF.size > 300) CONF.clear(); CONF.set(ck, { a: ok, t: Date.now() }); }
+    return ok;
+  } catch (e) { return null; } finally { clearTimeout(tm); }
 }
 
 async function todos(env) {
@@ -343,13 +351,12 @@ async function usuarios(env) {
   const A = new Map(snap.filter(Boolean).map((u) => [u.id, u]));
   A.forEach((u, id) => { if (!ids.has(id)) ids.set(id, {}); });
   const lista = [...ids.keys()], comEmail = lista.length <= 25;
-  const out = [];
-  for (const id of lista) {
+  const out = await Promise.all(lista.map(async (id) => {
     const [pio, uid] = await Promise.all([env.BR.get('pio:' + id, 'json'), comEmail ? env.BR.get('prov:intervals:' + id) : null]);
     const c = uid ? await env.BR.get('acc:' + uid, 'json') : null, a = A.get(id);
-    out.push({ id, name: (a && a.name) || id, t: (pio && pio.t) || null, fonte: pio && pio.fonte, rank: !!a, at: a && a.at || null,
-      corridas: a ? (a.runs || []).length : 0, pic: a && typeof a.pic === 'string' && a.pic.startsWith('http') ? a.pic : '', email: c && c.email || '', emailOk: !!(c && c.emailOk) });
-  }
+    return { id, name: (a && a.name) || id, t: (pio && pio.t) || null, fonte: pio && pio.fonte, rank: !!a, at: a && a.at || null,
+      corridas: a ? (a.runs || []).length : 0, pic: a && typeof a.pic === 'string' && a.pic.startsWith('http') ? a.pic : '', email: c && c.email || '', emailOk: !!(c && c.emailOk) };
+  }));
   out.sort((x, y) => (y.t || 0) - (x.t || 0));
   return { ok: true, n: out.length, noRanking: out.filter((u) => u.rank).length, usuarios: out };
 }
