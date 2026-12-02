@@ -2894,7 +2894,7 @@ function rMais(soTres){
     <p class="empty" style="margin-top:12px;line-height:1.55">O volume sobe no máximo 8% por semana e, a cada 4 semanas, vem uma semana mais leve para o corpo assimilar. Cada treino de qualidade se repete por 2 semanas antes de subir de degrau, e a cada 8 semanas o app marca um teste de 1 km para recalibrar os seus ritmos.</p>
     <button class="b full" style="margin-top:16px" onclick="redoPlan()">Mudar meu objetivo</button>`}
   const devH=mc&&mc!=='nenhum'||true?h.slice(0,h.indexOf('<div class="sec">MEU PLANO</div>')>=0?h.indexOf('<div class="sec">MEU PLANO</div>'):h.length):h;
-  const planoH=h.indexOf('<div class="sec">MEU PLANO</div>')>=0?h.slice(h.indexOf('<div class="sec">MEU PLANO</div>')):'';
+  const planoH=h.indexOf('<div class="sec">MEU PLANO</div>')>=0?h.slice(h.indexOf('<div class="sec">MEU PLANO</div>')):''.replace('<div class="sec">MEU PLANO</div>','');
   if(souAdmin())h+=`<div class="sec">ADMINISTRAÇÃO</div><button class="card mpq" onclick="medCtl()"><b>Controle de medalhas</b><span class="meta">Pedidos de medalha em estilo de jogo: baixar a foto e enviar a imagem pronta.</span></button>`;
   const k1=h.length;
   h+=`<div class="sec">MODO DO APP</div><div class="card"><div class="seg"><button class="${TEMA()==='light'?'on':''}" onclick="setTema(1)">DIURNO</button><button class="${TEMA()==='light'?'':'on'}" onclick="setTema(0)">NOTURNO</button></div><p class="empty" style="margin-top:8px">Diurno deixa o app claro; noturno deixa o fundo preto.</p></div>`;
@@ -3954,14 +3954,16 @@ window.openAct=async id=>{
   h+='</div>';openSheet(h,1,'a:'+id);$('#sheet').classList.add('hero');if(x.map)liveMap($('#sbox .hm .map'),x.map);$('#sbox').dataset.act=id;if(isRun(a)&&!isMk(a))juntosLoad([CFG.athlete+':'+id]);fotosPede(CFG.athlete,()=>{if($('#sbox').dataset.act===id)openAct(id)});
 };
 // histórico das janelas: quem vem de outra janela (próximo treino → editar, corrida → compartilhar) volta para ela com a setinha
-const SHH=[];let SHP=null,SHBACK=0,SHT=0;
+const SHH=[];let SHP=null,SHL=null,SHBACK=0,SHT=0;
 const shKey=()=>{const b=$('#sbox');return b.dataset.key||(b.dataset.act?'a:'+b.dataset.act:((b.querySelector('.hd b')||{}).textContent||''))};
 function shSnap(){const s=$('#sheet'),b=$('#sbox');if(!s.classList.contains('on')||!b.innerHTML.trim())return null;return {html:b.innerHTML,cls:s.className,top:b.scrollTop,act:b.dataset.act||'',blk:b.dataset.blk||'',key:shKey()}}
 window.sheetVoltar=()=>{const p=SHH.pop();if(!p){closeSheet();return}
   SHBACK=1;try{if(p.act){openAct(p.act)}else{const b=$('#sbox'),s=$('#sheet');b.innerHTML=p.html;s.className=p.cls;b.dataset.act='';b.dataset.blk=p.blk;b.dataset.key=p.key;b.scrollTop=p.top;drawMaps()}}finally{SHBACK=0}};
 function openSheet(h,cheio,chave){if(SCAN)scanPara();
-  const tm=/<div class="hd"><b>([^<]*)<\/b>/.exec(h),nova=chave||(tm?tm[1]:''),base=SHP||shSnap();SHP=null;
-  if(!SHBACK){if(base&&base.key&&base.key!==nova)SHH.push(base);else if(!base)SHH.length=0}
+  const tm=/<div class="hd"><b>([^<]*)<\/b>/.exec(h),nova=chave||(tm?tm[1]:''),cur=SHP||shSnap();SHP=null;let base=cur;
+  if(!SHBACK){
+    if(!nova){if(cur&&cur.key)SHL=cur} // janela provisória (carregando): guarda a anterior, mas não entra no histórico
+    else{if(cur&&!cur.key&&SHL)base=SHL;SHL=null;if(base&&base.key&&base.key!==nova)SHH.push(base);else if(!base)SHH.length=0}}
   const sh=$('#sheet'),on0=sh.classList.contains('on'),velha=on0?shKey():'';
   sh.classList.remove('baixo','cheio','hero','cartsh','docsh');if(cheio)sh.classList.add('cheio');const b=$('#sbox'),on=sh.classList.contains('on');b.dataset.act='';b.dataset.blk='';b.dataset.key=nova;b.innerHTML=h;b.style.transform='';
   const zera=!on0||velha!==nova;if(zera)b.scrollTop=0;
@@ -3975,7 +3977,7 @@ function openSheet(h,cheio,chave){if(SCAN)scanPara();
   bx.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0)bx.style.transform=`translateY(${dy}px)`},{passive:true});
   bx.addEventListener('touchend',()=>{bx.style.transition='transform .2s';if(dy>90){bx.style.transform='translateY(100%)';setTimeout(()=>{closeSheet();bx.style.transition='none';bx.style.transform=''},200)}else bx.style.transform='';y0=null;dy=0});
 })();
-window.closeSheet=()=>{scanPara();SHP=shSnap();$('#sheet').classList.remove('on');clearTimeout(SHT);SHT=setTimeout(()=>{if(SHP){SHP=null;SHH.length=0}},0)}; // se uma janela abre logo em seguida, esta fica no histórico; senão, o histórico é zerado
+window.closeSheet=()=>{scanPara();SHP=shSnap();$('#sheet').classList.remove('on');clearTimeout(SHT);SHT=setTimeout(()=>{if(SHP){SHP=null;SHL=null;SHH.length=0}},0)}; // se uma janela abre logo em seguida, esta fica no histórico; senão, o histórico é zerado
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 
 /* ================= cartão para compartilhar (PNG com fundo transparente, para stories) ================= */
@@ -6623,7 +6625,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04n'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04o'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
