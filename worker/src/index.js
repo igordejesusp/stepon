@@ -13,7 +13,7 @@ const cors = (req) => {
   return {
     'Access-Control-Allow-Origin': ORIGENS.includes(o) ? o : ORIGENS[0],
     'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type,X-Atleta,X-Chave,X-Token',
     'Vary': 'Origin',
   };
 };
@@ -148,6 +148,24 @@ function limpaX(x) {
   if (Array.isArray(x.sp)) o.sp = x.sp.slice(0, 120).filter((s) => s && Number.isFinite(+s.t) && Number.isFinite(+s.km)).map((s) => ({ km: Math.round(+s.km * 100) / 100, t: Math.round(+s.t), hr: nX(s.hr, 260) ?? null, el: Number.isFinite(+s.el) && s.el !== null ? Math.round(+s.el) : null, part: nX(s.part, 2000) }));
   if (ch && Array.isArray(ch.p) && ch.p.length >= 4) o.ch = { p: numsX(ch.p, 200), h: numsX(ch.h, 200), t: numsX(ch.t, 200), a: numsX(ch.a, 200), c: numsX(ch.c, 200) };
   return o;
+}
+
+// ---------- leitura de atividade "só amigos" ----------
+// as leituras por GET aceitam credencial opcional nos cabeçalhos; sem ela (ou sem amizade), atividade "só amigos" fica escondida
+async function quemLe(req) {
+  const a = req.headers.get('X-Atleta') || '', k = req.headers.get('X-Chave') || '', t = req.headers.get('X-Token') || '';
+  if (!/^i\d{1,12}$/.test(a) || (!k && !t)) return null;
+  return (await confere(a, k || undefined, t || undefined)) ? a : null;
+}
+async function restritaPara(env, dono, act, viewer, cache) {
+  if (viewer === dono) return false;
+  if (!cache.has(dono)) {
+    const u = await env.BR.get('a:' + dono, 'json').catch(() => null);
+    const ids = new Set(((u && u.runs) || []).filter((r) => r && r.v === 'a').map((r) => String(r.id)));
+    cache.set(dono, { ids, amigo: ids.size && viewer ? ((await lerF(env, dono)).friends || []).includes(viewer) : false });
+  }
+  const c = cache.get(dono);
+  return c.ids.has(String(act)) && !c.amigo;
 }
 
 // ---------- curtidas e comentários ----------
@@ -661,8 +679,8 @@ export default {
 
     if (req.method === 'GET' && url.pathname === '/social') {
       const ks = [...new Set(String(url.searchParams.get('k') || '').split(',').filter((k) => CHAVE.test(k)))].slice(0, 60);
-      const out = {};
-      await Promise.all(ks.map(async (k) => { const v = await env.BR.get('s:' + k, 'json'); if (v) out[k] = v; }));
+      const out = {}, eu = await quemLe(req), cache = new Map();
+      await Promise.all(ks.map(async (k) => { const [d, ac] = k.split(':'); if (await restritaPara(env, d, ac, eu, cache)) return; const v = await env.BR.get('s:' + k, 'json'); if (v) out[k] = v; }));
       return json(req, out, 200, { 'Cache-Control': 'no-store' });
     }
 
@@ -680,7 +698,9 @@ export default {
     if (req.method === 'GET' && url.pathname === '/fotos') {
       const dono = url.searchParams.get('dono') || '';
       if (!/^i\d{1,12}$/.test(dono)) return json(req, { erro: 'atleta inválido' }, 400);
-      return json(req, (await env.BR.get('g:' + dono, 'json')) || [], 200, { 'Cache-Control': 'no-store' });
+      const eu = await quemLe(req), cache = new Map(), L = (await env.BR.get('g:' + dono, 'json')) || [], ok = [];
+      for (const f of L) if (!(await restritaPara(env, dono, f.a, eu, cache))) ok.push(f);
+      return json(req, ok, 200, { 'Cache-Control': 'no-store' });
     }
 
     // em que passo do primeiro uso (questionário) cada pessoa está: o administrador vê onde trava
@@ -758,8 +778,8 @@ export default {
 
     if (req.method === 'GET' && url.pathname === '/juntos') {
       const ks = [...new Set(String(url.searchParams.get('k') || '').split(',').filter((k) => /^i\d{1,12}:[A-Za-z0-9_-]{1,40}$/.test(k)))].slice(0, 60);
-      const out = {};
-      await Promise.all(ks.map(async (k) => { const v = await env.BR.get('mo:' + k, 'json'); if (v && v.amigos && v.amigos.length) out[k] = v.amigos; }));
+      const out = {}, eu = await quemLe(req), cache = new Map();
+      await Promise.all(ks.map(async (k) => { const [d, ac] = k.split(':'); if (await restritaPara(env, d, ac, eu, cache)) return; const v = await env.BR.get('mo:' + k, 'json'); if (v && v.amigos && v.amigos.length) out[k] = v.amigos; }));
       return json(req, out, 200, { 'Cache-Control': 'no-store' });
     }
 
