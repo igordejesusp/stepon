@@ -379,7 +379,10 @@ async function usuarios(env) {
       corridas: a ? (a.runs || []).length : 0, pic: a && typeof a.pic === 'string' && (a.pic.startsWith('http') || a.pic.startsWith('data:image/jpeg')) ? a.pic : foto, email: c && c.email || '', emailOk: !!(c && c.emailOk) };
   }));
   out.sort((x, y) => (y.t || 0) - (x.t || 0));
-  return { ok: true, n: out.length, noRanking: out.filter((u) => u.rank).length, usuarios: out };
+  // funil do primeiro uso: quantas pessoas estão (ou pararam) em cada passo do questionário
+  const funil = {}; let cur2;
+  do { const l = await env.BR.list({ prefix: 'ob:', cursor: cur2 }); const v = await Promise.all(l.keys.slice(0, 400).map((k) => env.BR.get(k.name, 'json'))); v.forEach((o) => { if (o && o.p) funil[o.p] = (funil[o.p] || 0) + 1; }); cur2 = l.list_complete ? null : l.cursor; } while (cur2);
+  return { ok: true, n: out.length, noRanking: out.filter((u) => u.rank).length, funil, usuarios: out };
 }
 // só o administrador: tudo o que o servidor guarda de UMA pessoa, mesmo sem ranking (backup da conta + registro público + conta)
 async function usuarioDetalhe(env, id) {
