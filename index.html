@@ -350,7 +350,7 @@ body.ob .view{padding-bottom:30px}
 .pgp{font-size:18px;font-weight:800;color:var(--hi);margin-bottom:10px}.pgst{display:flex;gap:18px}.pgs{background:none;border:0;padding:0 0 4px;text-align:left;border-bottom:2px solid transparent;color:var(--dim)}.pgs span{display:block;font-size:12px}.pgs b{font-size:20px;color:var(--hi);font-family:var(--m)}.pgs.on{border-bottom-color:var(--blue)}.pgs.on span{color:var(--blue)}
 .pgc{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}.pgl{stroke:var(--line);stroke-width:1}.pgy{fill:var(--dim);font-size:22px}.pgm{fill:var(--dim);font-size:22px;font-weight:600}
 .pgd{fill:var(--bg);stroke:#4a9eff;stroke-width:3}.pgd.on{fill:#4a9eff;stroke:#fff}
-.fcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}.fh{display:flex;gap:10px;align-items:center}.fh b{display:block;font-size:14px;color:var(--hi)}.fh .meta{display:block}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}.fh{display:flex;gap:10px;align-items:center}.pfl{cursor:pointer}.fh b{display:block;font-size:14px;color:var(--hi)}.fh .meta{display:block}
 .ft{font-size:20px;margin:12px 0 10px;color:var(--hi)}.fst{display:flex;gap:20px;margin-bottom:12px}.fst span{display:block;font-size:12px;color:var(--dim)}.fst b{font-size:19px;color:var(--hi);font-family:var(--m)}
 .froute{height:190px;border-radius:12px;background:var(--cell);border:1px solid var(--line);overflow:hidden}.froute svg{width:100%;height:100%}
 .fa{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.fa button{flex:1;background:none;border:0;color:var(--txt);font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 0;border-radius:10px}
@@ -3057,7 +3057,17 @@ window.usuariosAdmin=async()=>{
       <div class="stbar"><i style="width:${pct}%"></i></div><p class="stcap">${pct}% das pessoas já entraram no ranking</p>
       <div class="lst">`+L.map(u=>`<button class="li" onclick="usuarioAbre('${esc(u.id)}')"><img class="pf" src="${esc(u.pic||frPic(u.id)||'avatar.svg')}" alt="" onerror="this.onerror=null;this.src='avatar.svg'"><span class="lt"><b>${esc(u.name)}${u.id===ADMIN_ID?' <small style="display:inline;color:var(--dim)">(você)</small>':''}</b><small>Entrou em ${d(u.t)}${u.fonte==='estimada'?' (aprox.)':''}${u.rank?` · ${u.corridas} corridas${u.at?' · visto há '+ago(u.at):''}`:' · sem ranking'}</small>${u.email?`<small>${esc(u.email)}</small>`:''}</span><span class="lg">›</span></button>`).join('')+`</div>`||'<p class="empty">Nenhum usuário ainda.</p>',1)}
   catch(e){closeSheet();toast('Não foi possível carregar: '+e.message,4200)}};
-window.usuarioAbre=id=>{if(id===CFG.athlete){closeSheet();go('perf');return}const u=(window._usr||[]).find(x=>x.id===id);if(u&&!u.rank){toast('Esta pessoa ainda não entrou no ranking, então não tem perfil público.',3600);return}openPerfilAmigo(id)};
+window.pfAbre=id=>{if(!id)return;if(id===CFG.athlete){closeSheet();go('perf');return}openPerfilAmigo(id)};
+window.usuarioAbre=id=>{if(id===CFG.athlete){closeSheet();go('perf');return}const u=(window._usr||[]).find(x=>x.id===id);if(u&&!u.rank){usuarioFicha(id);return}openPerfilAmigo(id)};
+// administrador: ficha de quem ainda não está no ranking (foto, bio, medalhas, plano e conta vêm do backup guardado no servidor)
+window.usuarioFicha=async id=>{
+  const hd=`<div class="hd pfhd"><b>Perfil</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
+  openSheet(hd+`<p class="empty">Carregando…</p>`,1,'uf:'+id);
+  try{const j=await srvPost('/usuario',{alvo:id}),pf=j.perfil||{},pl=j.plano||{},d=t=>t?fmtD(new Date(t).toISOString().slice(0,10))+' '+new Date(t).toTimeString().slice(0,5):'—',kv=(t,v)=>`<div class="kv"><span>${t}</span><b>${v}</b></div>`,
+      meds=(pf.meds||[]).length,REL={nenhum:'sem relógio',outro:'outro relógio'};
+    openSheet(perfCab({hd:`<b>Perfil</b><button class="b sm" onclick="closeSheet()">✕</button>`,nome:j.name,pic:j.pic||'avatar.svg',perfil:pf,nv:null,runs:j.corridas||0,tot:j.dist||0,seg:j.seguidores,sgd:j.seguindo,sub:'Sem ranking · visão do administrador'})+
+      `<div class="lst2" style="margin-top:14px">${kv('ID',esc(j.id))}${kv('Entrou em',d(j.t))}${kv('Último backup',d(j.backupAt))}${kv('E-mail',j.email?esc(j.email):'—')}${kv('Foto de perfil',j.pic?'trocou':'não trocou')}${kv('Bio',pf.bio?'preenchida':'vazia')}${kv('Medalhas guardadas',meds)}${kv('Fotos no Feed',j.fotos)}${kv('Amigos',j.amigos)}${pl.inicio?kv('Plano iniciado em',fmtD(pl.inicio)):''}${pl.meta?kv('Meta',esc(String(pl.meta))+(isNaN(pl.meta)?'':' km')):''}${pl.relogio?kv('Relógio',esc(REL[pl.relogio]||pl.relogio)):''}${pl.dias?kv('Dias de treino',pl.dias.length):''}</div>`,1,'uf:'+id)}
+  catch(e){closeSheet();toast('Não foi possível abrir: '+e.message,4200)}};
 window.denunciaResolve=async id=>{try{await srvPost('/denuncias',{acao:'resolver',id});denunciasAdmin()}catch(e){toast('Erro: '+e.message,3000)}};
 // minha conta do StepOn: ID interno, e-mail e como você entra (hoje pelo Intervals; depois, e-mail com código)
 function contaTela(c,erro){
@@ -3622,7 +3632,7 @@ function feedCard(o){
   const st=[['Distância',o.dist?km(o.dist).replace('.',',')+' km':'--'],pace?['Ritmo',pace]:['FC média',o.hr?o.hr+' bpm':'--'],['Tempo',tempoCart(o.mov)]];
   const mapa=o.map==='own'?mapBox(o.id,190):Array.isArray(o.map)&&o.map.length>2?(MAPTR['f'+o.dono+o.id]=o.map,mapBox('f'+o.dono+o.id,190)):'';
   return `<div class="fcard"${o.meu?` onclick="openAct('${o.id}')"`:o.abre?` onclick="openActAmigo('${o.dono}','${o.id}')"`:''}>
-  <div class="fh">${avatar({pic:o.pic},42)}<div><b>${esc(o.nome)}</b><span class="meta">${diaTxt(o.date)}${o.src?' · '+esc(o.src):''}${o.priv?` · <span class="fpriv">${PRIV_ROT[o.priv]}</span>`:''}</span>${o.cidade?`<span class="meta">${esc(o.cidade)}</span>`:''}</div>${o.meu&&!o.mk?`<button class="fdots" aria-label="Mais opções do treino" onclick="event.stopPropagation();menuAtiv('${o.id}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:(!o.meu&&o.dono&&o.dono!==CFG.athlete?`<button class="fdots" aria-label="Denunciar ou bloquear" onclick="event.stopPropagation();pessoaMenu('${esc(o.dono)}','corrida','${esc(o.id)}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:'')}</div>
+  <div class="fh"><span class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${avatar({pic:o.pic},42)}</span><div><b class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${esc(o.nome)}</b><span class="meta">${diaTxt(o.date)}${o.src?' · '+esc(o.src):''}${o.priv?` · <span class="fpriv">${PRIV_ROT[o.priv]}</span>`:''}</span>${o.cidade?`<span class="meta">${esc(o.cidade)}</span>`:''}</div>${o.meu&&!o.mk?`<button class="fdots" aria-label="Mais opções do treino" onclick="event.stopPropagation();menuAtiv('${o.id}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:(!o.meu&&o.dono&&o.dono!==CFG.athlete?`<button class="fdots" aria-label="Denunciar ou bloquear" onclick="event.stopPropagation();pessoaMenu('${esc(o.dono)}','corrida','${esc(o.id)}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:'')}</div>
   <h2 class="ft">${esc(o.titulo||nomeHora(o.date))}</h2><div class="fjunto" data-jk="${k}">${o.com?comTxt(o.com):''}</div>${seloDes(o.des,1,o.meu?o.id:null)}
   <div class="fst">${st.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>${(()=>{const F=fotosDe(o.dono,o.id);if(!F.length)return mapa;if(!mapa)return fotosTira(o.dono,o.id);return `<div class="fcar${F.length?' mais':''}">${'<div class="fcs fcm">'+mapa+'</div>'}${F.map(f=>`<div class="fcs fcf" onclick="event.stopPropagation();verFoto('${o.dono}','${o.id}','${f.p}')"><img src="${fotoUrl(o.dono,f)}" alt="" loading="lazy"></div>`).join('')}</div>`})()}
   <div class="fa" data-k="${k}" onclick="event.stopPropagation()"><button class="fcur" onclick="socCurtir('${o.dono}','${o.id}')">${ICO.cur}<span>Curtir</span></button><button onclick="socAbrir('${o.dono}','${o.id}')">${ICO.com}<span>Comentar</span></button>${o.meu?`<button onclick="addFoto('${o.id}')">${ICO.fot}<span>Foto</span></button><button onclick="openCartao('${o.id}')">${ICO.sha}<span>Compartilhar</span></button>`:''}</div></div>`;
@@ -3903,19 +3913,18 @@ function actCorpo(a,x,pace,am){
 // ficha completa de uma corrida de um amigo (tela cheia): tudo menos como a pessoa se sentiu e o território
 window.openActAmigo=async(dono,id)=>{
   const u=PUBL.find(x=>x.id===dono),r=((u&&u.runs)||[]).find(x=>String(x.id)===String(id));if(!r)return;
-  const volta=`openPerfilAmigo('${dono}','ativ')`;openSheet('<p class="empty">Carregando a corrida…</p>',1);
+  openSheet('<p class="empty">Carregando a corrida…</p>',1);
   let X=null,erro='';
   try{const rr=await fetch(PUBURL+'/x',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),dono,act:String(id)})}),j=await rr.json().catch(()=>({}));if(rr.ok)X=j.x;else erro=j.erro||''}catch(e){lgErro(e)}
   const dt=String(r.date),a={id:'f'+dono+id,date:dt,name:r.name||nomeHora(dt),type:'Run',dist:r.dist,mov:r.mov,elev:X&&X.el!=null?X.el:null,hr:X&&X.hr||null,hrmax:X&&X.hm||null,cad:X&&X.cd||null,dev:r.dev||''},pace=a.dist?a.mov/a.dist*1000:null;
   MAPTR[a.id]=r.map;const x={map:r.map,chart:X&&X.ch||null,splits:X&&X.sp||null,dec:X&&X.dc!=null?X.dc:null},k=dono+':'+id;
   let h=`<div class="hd"><b>${typeIc(a)} // ${dt.slice(8,10)}/${dt.slice(5,7)}/${dt.slice(0,4)}</b><button class="b sm" onclick="closeSheet()">✕</button></div>
-  <div class="row" style="flex-wrap:nowrap;gap:10px;margin:2px 0 8px">${avatar({pic:frPic(dono)},40)}<div style="min-width:0"><b style="display:block">${esc(frNome(dono))}</b><span class="meta">${dt.slice(11,16)}${r.dev?' · '+esc(r.dev):''}</span></div></div>
+  <div class="row" style="flex-wrap:nowrap;gap:10px;margin:2px 0 8px"><span class="pfl" onclick="pfAbre('${dono}')" style="display:flex">${avatar({pic:frPic(dono)},40)}</span><div style="min-width:0"><b class="pfl" style="display:block" onclick="pfAbre('${dono}')">${esc(frNome(dono))}</b><span class="meta">${dt.slice(11,16)}${r.dev?' · '+esc(r.dev):''}</span></div></div>
   <h2 style="font-size:17px">${esc(a.name)}</h2>${fotosTira(dono,id)}${r.map&&r.map.length>2?mapBox(a.id,220):''}
   <div class="fa" data-k="${k}" style="margin-top:8px"><button class="fcur" onclick="socCurtir('${dono}','${id}')">${ICO.cur}<span>Curtir</span></button><button onclick="socAbrir('${dono}','${id}')">${ICO.com}<span>Comentar</span></button></div>`;
   h+=actCorpo(a,x,pace,{mx:X&&X.mx});
   if(!X)h+=`<p class="meta" style="margin-top:10px">${erro==='só amigos'?'Os detalhes desta corrida são só para amigos (quem se segue).':'Os detalhes de ritmo, frequência e parciais aparecem quando essa pessoa abrir o app atualizado.'}</p>`;
   openSheet(h,1);$('#sbox').dataset.actf=dono+id;
-  const b=$('#sbox').querySelector('.shv');if(b)b.setAttribute('onclick',volta);
   socLoad([k]);fotosPede(dono,()=>{if($('#sbox').dataset.actf===dono+id)openActAmigo(dono,id)});
 };
 // mapa vivo da corrida (como no Strava): aproximar, afastar e arrastar o trajeto ali mesmo. A foto fixa aparece primeiro; o mapa vivo entra por cima quando fica pronto, e se algo falhar fica a foto
@@ -5734,7 +5743,7 @@ async function evEnviaResultado(e){
 function evRankHtml(id){
   const S=EVS[id]||{},R=S.rank||[],e=evPorId(id),adm=souAdmin()&&!S.enc,n=S.n||(S.ins||[]).length||0;
   const pic=x=>x===CFG.athlete?myPic():frPic(x);
-  const rows=R.map((x,i)=>`<div class="evrk ${x.id===CFG.athlete?'eu':''}"><span class="evrp">${medal(i)}</span>${avatar({pic:pic(x.id),me:x.id===CFG.athlete},32)}<span class="evrn"><b>${esc(String(x.name||'').split(' ').slice(0,2).join(' '))}</b>${x.st==='rev'?'<em>em revisão</em>':''}</span><span class="evrt"><b>${fmtT(x.t)}</b><small>${fmtP(x.t/(e.dist/1000))}/km</small></span>${adm&&x.id!==CFG.athlete?`<button class="evrx" aria-label="Desclassificar" onclick="evDesclassifica('${id}','${x.id}')">✕</button>`:''}</div>`).join('');
+  const rows=R.map((x,i)=>`<div class="evrk ${x.id===CFG.athlete?'eu':''}" ${x.id!==CFG.athlete?`onclick="pfAbre('${esc(x.id)}')" style="cursor:pointer"`:''}><span class="evrp">${medal(i)}</span>${avatar({pic:pic(x.id),me:x.id===CFG.athlete},32)}<span class="evrn"><b>${esc(String(x.name||'').split(' ').slice(0,2).join(' '))}</b>${x.st==='rev'?'<em>em revisão</em>':''}</span><span class="evrt"><b>${fmtT(x.t)}</b><small>${fmtP(x.t/(e.dist/1000))}/km</small></span>${adm&&x.id!==CFG.athlete?`<button class="evrx" aria-label="Desclassificar" onclick="evDesclassifica('${id}','${x.id}')">✕</button>`:''}</div>`).join('');
   const dq=(S.dq||[]).map(x=>`<p class="meta evdq">Desclassificado: ${esc(String(x.name||'').split(' ')[0])}${x.m?' · '+esc(x.m):''}${souAdmin()&&!S.enc?` <button class="lk" onclick="evPerdoa('${id}','${x.id}')">Perdoar</button>`:''}</p>`).join('');
   return `<p class="meta" style="margin:0 0 8px">${R.length} ${R.length===1?'concluiu':'concluíram'} · ${n} ${n===1?'inscrito':'inscritos'}${S.enc?' · resultado final':' · ao vivo'}</p>`+(rows?`<div class="evrl">${rows}</div>`:'<p class="empty" style="margin:6px 0">Ninguém concluiu ainda. O primeiro tempo aparece aqui assim que a corrida for sincronizada.</p>')+dq}
 function evMeuHtml(id){
@@ -6646,7 +6655,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04q'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04r'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},

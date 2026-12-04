@@ -295,8 +295,12 @@ const evLista = (d) => {
 
 // ---------- data da primeira entrada (selo "Pioneiro StepOn") e conta excluída ----------
 // 'pio:<id>' = { t, fonte }: quando a pessoa apareceu pela 1ª vez ('servidor' = registrado na hora; 'estimada' = reconstruída para quem já usava).
-async function marcaEntrada(env, id) {
-  try { if (!(await env.BR.get('pio:' + id))) await env.BR.put('pio:' + id, JSON.stringify({ t: Date.now(), fonte: 'servidor' })); } catch (e) {}
+async function marcaEntrada(env, id, nome) {
+  try {
+    const p = await env.BR.get('pio:' + id, 'json'), n = typeof nome === 'string' ? nome.slice(0, 60) : '';
+    if (!p) await env.BR.put('pio:' + id, JSON.stringify({ t: Date.now(), fonte: 'servidor', nome: n || undefined }));
+    else if (n && p.nome !== n) await env.BR.put('pio:' + id, JSON.stringify({ ...p, nome: n }));
+  } catch (e) {}
 }
 // 'del:<id>' = conta excluída: um app que ficou aberto em outro aparelho NÃO recria o perfil nem o backup; só um login novo (novo: true) libera de novo.
 // devolve true quando a requisição deve ser recusada
@@ -350,20 +354,32 @@ async function denunciar(env, eu, b) {
 }
 // lista de todo mundo que já usou o StepOn (só o administrador): data da entrada, se está no ranking, última atividade e e-mail da conta
 async function usuarios(env) {
-  const ids = new Map(); let cur;
-  do { const l = await env.BR.list({ prefix: 'pio:', cursor: cur }); l.keys.forEach((k) => ids.set(k.name.slice(4), {})); cur = l.list_complete ? null : l.cursor; } while (cur);
+  const ids = new Map();
+  for (const pre of ['pio:', 'u:', 'prov:intervals:']) { let cur; do { const l = await env.BR.list({ prefix: pre, cursor: cur }); l.keys.forEach((k) => ids.set(k.name.slice(pre.length), {})); cur = l.list_complete ? null : l.cursor; } while (cur); }
   const snap = (await env.BR.get(SNAP, 'json').catch(() => null)) || await todos(env);
   const A = new Map(snap.filter(Boolean).map((u) => [u.id, u]));
   A.forEach((u, id) => { if (!ids.has(id)) ids.set(id, {}); });
-  const lista = [...ids.keys()], comEmail = lista.length <= 25;
+  const lista = [...ids.keys()].filter((id) => /^i\d{1,12}$/.test(id)), pequeno = lista.length <= 40;
   const out = await Promise.all(lista.map(async (id) => {
-    const [pio, uid] = await Promise.all([env.BR.get('pio:' + id, 'json'), comEmail ? env.BR.get('prov:intervals:' + id) : null]);
-    const c = uid ? await env.BR.get('acc:' + uid, 'json') : null, a = A.get(id);
-    return { id, name: (a && a.name) || id, t: (pio && pio.t) || null, fonte: pio && pio.fonte, rank: !!a, at: a && a.at || null,
-      corridas: a ? (a.runs || []).length : 0, pic: a && typeof a.pic === 'string' && a.pic.startsWith('http') ? a.pic : '', email: c && c.email || '', emailOk: !!(c && c.emailOk) };
+    const a = A.get(id), [pio, uid, bk] = await Promise.all([env.BR.get('pio:' + id, 'json'), pequeno ? env.BR.get('prov:intervals:' + id) : null, !a && pequeno ? env.BR.get('u:' + id, 'json') : null]);
+    const c = uid ? await env.BR.get('acc:' + uid, 'json') : null, foto = bk && bk.dados && typeof bk.dados.foto === 'string' && bk.dados.foto.length < 45000 ? bk.dados.foto : '';
+    return { id, name: (a && a.name) || (pio && pio.nome) || id, t: (pio && pio.t) || null, fonte: pio && pio.fonte, rank: !!a, at: (a && a.at) || (bk && bk.at) || null,
+      corridas: a ? (a.runs || []).length : 0, pic: a && typeof a.pic === 'string' && (a.pic.startsWith('http') || a.pic.startsWith('data:image/jpeg')) ? a.pic : foto, email: c && c.email || '', emailOk: !!(c && c.emailOk) };
   }));
   out.sort((x, y) => (y.t || 0) - (x.t || 0));
   return { ok: true, n: out.length, noRanking: out.filter((u) => u.rank).length, usuarios: out };
+}
+// só o administrador: tudo o que o servidor guarda de UMA pessoa, mesmo sem ranking (backup da conta + registro público + conta)
+async function usuarioDetalhe(env, id) {
+  if (!/^i\d{1,12}$/.test(id || '')) return { erro: 'atleta inválido' };
+  const [pio, a, bk, uid, g, f] = await Promise.all([env.BR.get('pio:' + id, 'json'), env.BR.get('a:' + id, 'json'), env.BR.get('u:' + id, 'json'), env.BR.get('prov:intervals:' + id), env.BR.get('g:' + id, 'json'), env.BR.get('f:' + id, 'json')]);
+  if (!pio && !a && !bk && !uid) return { erro: 'pessoa não encontrada' };
+  const c = uid ? await env.BR.get('acc:' + uid, 'json') : null, d = (bk && bk.dados) || {};
+  const perfil = (a && a.perfil) || d.perfil || {}, pic = (a && a.pic) || (typeof d.foto === 'string' ? d.foto : '');
+  const runs = a ? (a.runs || []) : [];
+  return { ok: true, id, name: (a && a.name) || (pio && pio.nome) || id, pic, perfil, rank: !!a, t: (pio && pio.t) || null, at: (a && a.at) || null, backupAt: (bk && bk.at) || null,
+    corridas: runs.length, dist: runs.reduce((t, r) => t + (r.dist || 0), 0), xp: a ? a.xp : null, email: c && c.email || '', emailOk: !!(c && c.emailOk),
+    plano: d.pf || null, fotos: Array.isArray(g) ? g.length : 0, seguidores: f && Array.isArray(f.fol) ? f.fol.length : 0, seguindo: f && Array.isArray(f.seg) ? f.seg.length : 0, amigos: f && Array.isArray(f.friends) ? f.friends.length : 0 };
 }
 // só o administrador lê e encerra as denúncias
 async function denuncias(env, b) {
@@ -558,7 +574,7 @@ export default {
         return json(req, { ok: true });
       }
       if (await contaExcluida(env, b.athlete, b.entrar || b.novo)) return json(req, { ok: false, fora: true, excluido: true });
-      await marcaEntrada(env, b.athlete);
+      await marcaEntrada(env, b.athlete, a && a.name);
       // quem saiu do ranking só volta tocando em "Entrar no ranking" (entrar: true)
       if (b.entrar) await env.BR.delete('fora:' + b.athlete);
       else if (await env.BR.get('fora:' + b.athlete)) return json(req, { ok: false, fora: true });
@@ -746,7 +762,7 @@ export default {
       if (await contaExcluida(env, b.athlete, b.novo)) return json(req, { erro: 'conta excluída', excluido: true }, 410);
       const k = 'u:' + b.athlete;
       if (b.acao === 'gravar') {
-        await marcaEntrada(env, b.athlete);
+        await marcaEntrada(env, b.athlete, a && a.name);
         if (!b.dados || typeof b.dados !== 'object') return json(req, { erro: 'sem dados' }, 400);
         const at = Number.isFinite(+b.at) ? Math.min(+b.at, Date.now() + 60e3) : Date.now();
         await env.BR.put(k, JSON.stringify({ at, dados: b.dados }));
@@ -787,14 +803,15 @@ export default {
       return json(req, r, r.erro ? 400 : 200);
     }
 
-    if (req.method === 'POST' && ['/excluir', '/bloquear', '/denunciar', '/denuncias', '/conta', '/pioneiros', '/usuarios'].includes(url.pathname)) {
+    if (req.method === 'POST' && ['/excluir', '/bloquear', '/denunciar', '/denuncias', '/conta', '/pioneiros', '/usuarios', '/usuario'].includes(url.pathname)) {
       let b;
       try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json inválido' }, 400); }
       const a = await confere(b.athlete, b.key, b.token);
       if (!a) return json(req, { erro: 'chave não confere com o atleta' }, 403);
       if (url.pathname === '/pioneiros') { if (b.athlete !== ADMIN_MED) return json(req, { erro: 'só o administrador' }, 403); return json(req, await pioneiros(env)); }
+      if (url.pathname === '/usuario') { if (b.athlete !== ADMIN_MED) return json(req, { erro: 'só o administrador' }, 403); const r = await usuarioDetalhe(env, String(b.alvo || '')); return json(req, r, r.erro ? 404 : 200); }
       if (url.pathname === '/usuarios') { if (b.athlete !== ADMIN_MED) return json(req, { erro: 'só o administrador' }, 403); return json(req, await usuarios(env)); }
-      if (url.pathname === '/conta') { if (await contaExcluida(env, b.athlete, b.novo)) return json(req, { erro: 'conta excluída', excluido: true }, 410); await marcaEntrada(env, b.athlete); const r = await contaStepOn(env, b.athlete, a, b.acao || 'ver', b); return json(req, r, r.erro ? 400 : 200); }
+      if (url.pathname === '/conta') { if (await contaExcluida(env, b.athlete, b.novo)) return json(req, { erro: 'conta excluída', excluido: true }, 410); await marcaEntrada(env, b.athlete, a && a.name); const r = await contaStepOn(env, b.athlete, a, b.acao || 'ver', b); return json(req, r, r.erro ? 400 : 200); }
       if (url.pathname === '/excluir') { if (b.confirmar !== 'EXCLUIR') return json(req, { erro: 'confirmação ausente' }, 400); return json(req, await excluirConta(env, b.athlete)); }
       if (url.pathname === '/bloquear') { const r = await bloquear(env, b.athlete, b.acao || 'lista', b.alvo); return json(req, r, r.erro ? 400 : 200); }
       if (url.pathname === '/denunciar') { const r = await denunciar(env, b.athlete, b); return json(req, r, r.erro ? 400 : 200); }
