@@ -1058,6 +1058,9 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .cbm .tf{width:18px;height:18px;flex:none;color:#f0c24b}.cbm .tf svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .cbm .bb{display:flex}.cbm .bb i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;margin-left:-6px;border:2px solid var(--cell);background:color-mix(in srgb,var(--blue) 22%,var(--cell));color:var(--blue)}.cbm .bb i:first-child{margin-left:0}.cbm .bb i.d{background:#3a321a;color:#f0c24b}.cbm .bb i.r{background:#1d3426;color:#5fd18a}.cbm .bb svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fmore{height:1px}
+/* os 3 botões do topo (avatar, sincronizar, configurações): sem desfoque, fundo sólido; o degradê do topo (que acaba o mapa de forma suave) continua */
+body:not(.desk) #top .gb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(24,30,40,.92)}
+:root[data-theme="light"] body:not(.desk) #top .gb{background:rgba(255,255,255,.94)}
 </style>
 </head>
 <body>
@@ -6699,7 +6702,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04x'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04y'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -6736,8 +6739,11 @@ async function notifRefresh(force){
     // quem começou a seguir você (a primeira leitura só registra, sem avisar do passado) e quem de quem você segue entrou numa corrida online
     try{if(!Array.isArray(B.seg))B.seg=[...(FR.seg||[])];
       for(const id of (FR.seg||[]))if(!B.seg.includes(id)){B.seg.push(id);ntAdd('sg:'+id,'amigo',`${String(frNome(id)).split(' ')[0]} começou a seguir você`,'Toque para ver o perfil.',{go:{k:'perfil',id},av:{k:'u',id}})}
-      for(const e of EVENTOS){await evCarrega(e.id);const S=EVS[e.id];if(!S||!S.ins)continue;
-        for(const x of S.ins){if(x.id!==me&&(FR.fol||[]).includes(x.id))ntAdd('ev:'+e.id+':'+x.id,'evento',`${String(frNome(x.id)||x.name).split(' ')[0]} entrou na ${e.nome}`,'Vai lá dar uma olhada na corrida.',{go:{k:'evento',id:e.id},av:{k:'u',id:x.id}})}}}catch(e){lgErro(e)}
+      // inscrições em corridas online: a primeira leitura só registra quem já estava, e só avisa enquanto a prova não terminou (antes avisava de gente inscrita há dias)
+      const evPrim=!B.ev;B.ev=B.ev||{};
+      for(const e of EVENTOS){await evCarrega(e.id);const S=EVS[e.id];if(!S||!S.ins)continue;const aberta=Date.now()<Date.parse(e.fim)&&!S.enc;
+        for(const x of S.ins){const kk=e.id+':'+x.id;if(B.ev[kk])continue;B.ev[kk]=1;
+          if(!evPrim&&aberta&&x.id!==me&&(FR.fol||[]).includes(x.id))ntAdd('ev:'+e.id+':'+x.id,'evento',`${String(frNome(x.id)||x.name).split(' ')[0]} entrou na ${e.nome}`,'Vai lá dar uma olhada na corrida.',{go:{k:'evento',id:e.id},av:{k:'u',id:x.id}})}}}catch(e){lgErro(e)}
     try{evNotifs()}catch(x){}
     try{teste8Garante()}catch(x){}
     const titulo=a=>a.name||nomeHora(a.date);
