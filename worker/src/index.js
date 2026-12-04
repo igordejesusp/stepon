@@ -176,13 +176,19 @@ async function social(env, a, b) {
   const k = String(b.dono || '') + ':' + String(b.act || '');
   if (!CHAVE.test(k)) return { erro: 'atividade inválida' };
   const s = (await env.BR.get('s:' + k, 'json')) || { l: [], m: [] };
-  const eu = b.athlete;
+  const eu = b.athlete, dono = String(b.dono);
+  // curtir e comentar na atividade de outra pessoa: a pessoa precisa existir, não pode ter bloqueado (nem ser bloqueada) e atividade "só amigos" exige amizade
+  if (['curtir', 'comentar', 'curtirc'].includes(b.acao) && eu !== dono) {
+    if (!(await env.BR.get('a:' + dono))) return { erro: 'atividade não encontrada' };
+    if ((await lerBl(env, dono)).includes(eu) || (await lerBl(env, eu)).includes(dono)) return { erro: 'não permitido' };
+    if (await restritaPara(env, dono, String(b.act), eu, new Map())) return { erro: 'só amigos' };
+  }
   if (b.acao === 'curtir') s.l = com(s.l, eu);
   else if (b.acao === 'descurtir') s.l = sem(s.l, eu);
   else if (b.acao === 'comentar') {
     const txt = String(b.txt || '').replace(/\s+/g, ' ').trim().slice(0, MAXTXT);
     if (!txt) return { erro: 'comentário vazio' };
-    if (s.m.length >= MAXCOM) return { erro: 'limite de comentários' };
+    if (s.m.length >= MAXCOM || s.m.filter((x) => x.id === eu).length >= 30) return { erro: 'limite de comentários' };
     let pai = null; // resposta: guarda sempre o comentário principal (respostas de respostas ficam no mesmo fio)
     if (b.p) { const c0 = s.m.find((x) => x.i === b.p); if (c0) pai = c0.p || c0.i; }
     const novo = { i: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), id: eu, name: a.name || eu, t: Date.now(), txt };
@@ -484,7 +490,23 @@ async function excluirConta(env, id) {
   cur = undefined;
   do {
     const l = await env.BR.list({ prefix: 'ev:', cursor: cur });
-    for (const k of l.keys) { const d = await env.BR.get(k.name, 'json'); if (d && d.ins && d.ins[id]) { delete d.ins[id]; await env.BR.put(k.name, JSON.stringify(d)); } }
+    for (const k of l.keys) { const d = await env.BR.get(k.name, 'json'); if (!d) continue;
+      let mudou = false;
+      for (const c of ['ins', 'res', 'desc', 'perd']) if (d[c] && d[c][id]) { delete d[c][id]; mudou = true; }
+      if (d.enc && Array.isArray(d.enc.rank)) { const r0 = d.enc.rank.length; d.enc.rank = d.enc.rank.filter((x) => !x || (x.id !== id && x.athlete !== id)); if (d.enc.rank.length !== r0) mudou = true; }
+      if (mudou) await env.BR.put(k.name, JSON.stringify(d)); }
+    cur = l.list_complete ? null : l.cursor;
+  } while (cur);
+  // marcações feitas por ele na lista dos amigos ('m:<amigo>' guarda nome e trajeto das corridas)
+  cur = undefined;
+  do {
+    const l = await env.BR.list({ prefix: 'm:', cursor: cur });
+    for (const k of l.keys) {
+      const L = await env.BR.get(k.name, 'json');
+      if (!Array.isArray(L)) continue;
+      const N = L.filter((e) => !e || e.de !== id);
+      if (N.length !== L.length) { if (N.length) await env.BR.put(k.name, JSON.stringify(N)); else await env.BR.delete(k.name); }
+    }
     cur = l.list_complete ? null : l.cursor;
   } while (cur);
   // marcações (corri com) e medalhas pedidas
