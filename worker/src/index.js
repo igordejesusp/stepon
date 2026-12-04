@@ -477,7 +477,7 @@ async function excluirConta(env, id) {
   const uidc = await env.BR.get('prov:intervals:' + id);
   if (uidc) { const cc = await env.BR.get('acc:' + uidc, 'json'); if (cc && cc.email) await env.BR.delete('em:' + cc.email); await env.BR.delete('acc:' + uidc); }
   await env.BR.delete('prov:intervals:' + id);
-  for (const k of ['a:' + id, 'xr:' + id, 'u:' + id, 'g:' + id, 'm:' + id, 'bl:' + id, 'f:' + id, 'pio:' + id]) await env.BR.delete(k);
+  for (const k of ['a:' + id, 'xr:' + id, 'u:' + id, 'g:' + id, 'm:' + id, 'bl:' + id, 'f:' + id, 'pio:' + id, 'av:' + id + ':p', 'av:' + id + ':c']) await env.BR.delete(k);
   await trocaNoSnap(env, id, null);
   // marca a exclusão: um app ainda aberto em outro aparelho não recria o perfil, o ranking nem o backup (só um login novo libera)
   await env.BR.put('fora:' + id, String(Date.now()));
@@ -666,6 +666,31 @@ export default {
       const dono = url.searchParams.get('dono') || '';
       if (!/^i\d{1,12}$/.test(dono)) return json(req, { erro: 'atleta inválido' }, 400);
       return json(req, (await env.BR.get('g:' + dono, 'json')) || [], 200, { 'Cache-Control': 'no-store' });
+    }
+
+    // foto de perfil (k=p) e de capa (k=c) em alta qualidade: o registro público guarda só a miniatura; a grande fica aqui e é lida ao tocar na foto
+    if (req.method === 'GET' && url.pathname === '/avatar') {
+      const id = url.searchParams.get('id') || '', k = url.searchParams.get('k') === 'c' ? 'c' : 'p';
+      if (!/^i\d{1,12}$/.test(id)) return json(req, { erro: 'atleta inválido' }, 400);
+      const v = await env.BR.get('av:' + id + ':' + k);
+      if (!v) return json(req, { erro: 'sem foto grande' }, 404);
+      const bin = Uint8Array.from(atob(v), (c) => c.charCodeAt(0));
+      return new Response(bin, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=86400', ...cors(req) } });
+    }
+    if (req.method === 'POST' && url.pathname === '/avatar') {
+      const txt = await req.text();
+      if (txt.length > 480000) return json(req, { erro: 'foto grande demais' }, 413);
+      let b;
+      try { b = JSON.parse(txt); } catch (e) { return json(req, { erro: 'json inválido' }, 400); }
+      const a = await confere(b.athlete, b.key, b.token);
+      if (!a) return json(req, { erro: 'chave não confere com o atleta' }, 403);
+      if (await contaExcluida(env, b.athlete, false)) return json(req, { erro: 'conta excluída', excluido: true }, 410);
+      const k = b.k === 'c' ? 'c' : 'p', f = typeof b.foto === 'string' ? b.foto : '';
+      if (!f) { await env.BR.delete('av:' + b.athlete + ':' + k); return json(req, { ok: true }); }
+      const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(f);
+      if (!m || m[1].length > 360000) return json(req, { erro: 'foto inválida' }, 400);
+      await env.BR.put('av:' + b.athlete + ':' + k, m[1]);
+      return json(req, { ok: true });
     }
 
     if (req.method === 'GET' && url.pathname === '/foto') {

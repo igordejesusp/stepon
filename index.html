@@ -3065,7 +3065,7 @@ window.usuarioFicha=async id=>{
   openSheet(hd+`<p class="empty">Carregando…</p>`,1,'uf:'+id);
   try{const j=await srvPost('/usuario',{alvo:id}),pf=j.perfil||{},pl=j.plano||{},d=t=>t?fmtD(new Date(t).toISOString().slice(0,10))+' '+new Date(t).toTimeString().slice(0,5):'—',kv=(t,v)=>`<div class="kv"><span>${t}</span><b>${v}</b></div>`,
       meds=(pf.meds||[]).length,REL={nenhum:'sem relógio',outro:'outro relógio'};
-    openSheet(perfCab({hd:`<b>Perfil</b><button class="b sm" onclick="closeSheet()">✕</button>`,nome:j.name,pic:j.pic||'avatar.svg',perfil:pf,nv:null,runs:j.corridas||0,tot:j.dist||0,seg:j.seguidores,sgd:j.seguindo,sub:'Sem ranking · visão do administrador'})+
+    openSheet(perfCab({hd:`<b>Perfil</b><button class="b sm" onclick="closeSheet()">✕</button>`,id:j.id,nome:j.name,pic:j.pic||'avatar.svg',perfil:pf,nv:null,runs:j.corridas||0,tot:j.dist||0,seg:j.seguidores,sgd:j.seguindo,sub:'Sem ranking · visão do administrador'})+
       `<div class="lst2" style="margin-top:14px">${kv('ID',esc(j.id))}${kv('Entrou em',d(j.t))}${kv('Último backup',d(j.backupAt))}${kv('E-mail',j.email?esc(j.email):'—')}${kv('Foto de perfil',j.pic?'trocou':'não trocou')}${kv('Bio',pf.bio?'preenchida':'vazia')}${kv('Medalhas guardadas',meds)}${kv('Fotos no Feed',j.fotos)}${kv('Amigos',j.amigos)}${pl.inicio?kv('Plano iniciado em',fmtD(pl.inicio)):''}${pl.meta?kv('Meta',esc(String(pl.meta))+(isNaN(pl.meta)?'':' km')):''}${pl.relogio?kv('Relógio',esc(REL[pl.relogio]||pl.relogio)):''}${pl.dias?kv('Dias de treino',pl.dias.length):''}</div>`,1,'uf:'+id)}
   catch(e){closeSheet();toast('Não foi possível abrir: '+e.message,4200)}};
 window.denunciaResolve=async id=>{try{await srvPost('/denuncias',{acao:'resolver',id});denunciasAdmin()}catch(e){toast('Erro: '+e.message,3000)}};
@@ -3429,8 +3429,10 @@ window.verFoto=(dono,act,pid)=>{const f=(FOT[dono]||[]).find(x=>x.p===pid);if(!f
   v.innerHTML=`<button class="fvb" aria-label="Voltar" onclick="fechaFoto()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fvi"><img src="${fotoUrl(dono,f)}" alt=""></div>${meu?`<div class="fvr"><button onclick="fechaFoto();openAct('${act}')">Ver o treino</button><button class="rm" onclick="apagaFoto('${pid}')">Remover foto</button></div>`:''}`;
   document.body.appendChild(v)};
 // foto de perfil ou de capa em tela cheia (toque fora ou na setinha para fechar)
-window.fotoGrande=src=>{if(!src||/avatar\.svg$/.test(src))return;fechaFoto();const v=document.createElement('div');v.id='fview';v.onclick=e=>{if(!e.target.closest('.fvb'))fechaFoto()};
-  v.innerHTML=`<button class="fvb" aria-label="Voltar" onclick="fechaFoto()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fvi"><img src="${esc(src)}" alt=""></div>`;document.body.appendChild(v)};
+window.fotoGrande=(src,id,k)=>{if(!src||/avatar\.svg$/.test(src))return;fechaFoto();const v=document.createElement('div');v.id='fview';v.onclick=e=>{if(!e.target.closest('.fvb'))fechaFoto()};
+  v.innerHTML=`<button class="fvb" aria-label="Voltar" onclick="fechaFoto()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fvi"><img src="${esc(src)}" alt=""></div>`;document.body.appendChild(v);
+  // mostra a miniatura na hora e troca pela versão grande quando ela chegar
+  if(id&&id!==CFG.athlete){const im=new Image(),img=v.querySelector('img');im.onload=()=>{if(img.isConnected)img.src=im.src};im.src=PUBURL+'/avatar?id='+encodeURIComponent(id)+'&k='+(k||'p')+'&v='+src.length}};
 window.apagaFoto=async pid=>{if(!confirm('Remover esta foto do treino?'))return;
   try{const r=await fetch(PUBURL+'/foto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),acao:'apagar',pid})}),j=await r.json();if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));FOT[CFG.athlete]=j.lista;fechaFoto();closeSheet();toast('Foto removida');render()}
   catch(e){toast('Não deu para remover: '+e.message,4000)}};
@@ -4978,10 +4980,10 @@ const myPic=()=>LS.get('foto',null)||okPic((D.athlete||{}).pic);
 // versão pequena (128 px) da foto escolhida no app, para mandar ao servidor e os amigos verem
 async function fotoMini(){
   const f=LS.get('foto',null);if(!f)return '';
-  const m=LS.get('fotoMini',null);if(m&&m.k===f.length)return m.d;
+  const m=LS.get('fotoMini',null);if(m&&m.k===f.length&&m.v===2)return m.d;
   const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src=f});
-  const c=document.createElement('canvas');c.width=c.height=128;try{c.getContext('2d').drawImage(im,0,0,128,128)}catch(e){return ''}
-  const d=c.toDataURL('image/jpeg',.8);LS.set('fotoMini',{k:f.length,d});return d;
+  const c=document.createElement('canvas');c.width=c.height=256;try{c.getContext('2d').drawImage(im,0,0,256,256)}catch(e){return ''}
+  let q=.86,d=c.toDataURL('image/jpeg',q);while(d.length>37000&&q>.4){q-=.07;d=c.toDataURL('image/jpeg',q)}LS.set('fotoMini',{k:f.length,v:2,d});return d;
 }
 const dM=(p,q)=>Math.hypot((p[0]-q[0])*111320,(p[1]-q[1])*111320*Math.cos(p[0]*Math.PI/180));
 const cen=tr=>{let a=0,b=0;for(const q of tr){a+=q[0];b+=q[1]}return [a/tr.length,b/tr.length]};
@@ -5024,6 +5026,15 @@ async function publishMine(force,entrar){
   if(!r.ok)throw new Error('HTTP '+r.status);
   {const j=await r.clone().json().catch(()=>({}));if(j.excluido){contaExcluidaRemota();return}if(j.fora){LS.set('comp','nao');return}}
   LS.set('pubh',sig);LS.set('pubErr',null);LS.set('pubOk',Date.now());
+  subirGrandes().catch(()=>{});
+}
+// foto de perfil e de capa em qualidade original: vão para o servidor à parte (o registro público guarda só a miniatura)
+async function subirGrandes(){
+  for(const [ls,k] of [['foto','p'],['capaG','c']]){
+    const f=LS.get(ls,null)||'',sig=f?String(f.length):'',up=LS.get('up_'+k,'');
+    if(sig===up||(!f&&!up))continue;
+    if(k==='c'&&f&&((LS.get('perfil',{})||{}).capa!=='foto'))continue;
+    await srvPost('/avatar',{k,foto:f});LS.set('up_'+k,sig)}
 }
 // envio ou leitura falhou: guarda o motivo, avisa uma vez e deixa o ranking mostrar o alerta
 function pubFalha(e){const novo=!LS.get('pubErr',null);LS.set('pubErr',String((e&&e.message)||e||'erro').slice(0,60));if(novo)toast('Suas corridas não chegaram ao ranking. Toque em sincronizar para tentar de novo.',5000)}
@@ -5377,7 +5388,7 @@ window.openPerfilAmigo=(id,tab)=>{
   const med=[],cmd=(k,t,nome)=>med.push({f:'cmd',k,t,nome,on:true,date:null});[1,10,25,50,100,150,200,300,400,500].filter(c=>runs.length>=c).forEach(c=>cmd(c===1?'1ª':String(c),c===1?'corrida':'corridas',c+'ª corrida'));const her=(k,nome)=>med.push({f:'fe2',k,t:'km',nome,on:true,date:null});if(maxd>=5000)her('5','5 km');if(maxd>=10000)her('10','10 km');if(maxd>=21097)her('21','Meia maratona');if(maxd>=42195)her('42','Maratona');
   if(runs.length>=10)med.push('10 corridas');if(runs.length>=50)med.push('50 corridas');if(tot>=100000)med.push('100 km somados');if(tot>=500000)med.push('500 km somados');
   const tdo=(TD||[]).find(x=>x.u.id===id),ord=[...runs].sort((a,b)=>String(b.date).localeCompare(String(a.date))),dd=x=>fmtD(x)+'/'+x.slice(2,4);
-  let h=`${perfCab({hd:`<b>Perfil</b><button class="sgp" onclick="pessoaMenu('${esc(id)}')" aria-label="Mais opções">${IC_DOTS}</button><button class="b sm" onclick="closeSheet()">✕</button>`,nome:frNome(id),pic:frPic(id),perfil:u&&u.perfil,nv,runs:runs.length,tot,sq:seqRuns(runs),sub:eAmigo?'Amigo':sigo?'Seguindo':'',seg:sn.s,sgd:sn.g})}<div class="sgx">${btnAmizade(id,`openPerfilAmigo('${esc(id)}')`,'sgb big')}</div>`;
+  let h=`${perfCab({hd:`<b>Perfil</b><button class="sgp" onclick="pessoaMenu('${esc(id)}')" aria-label="Mais opções">${IC_DOTS}</button><button class="b sm" onclick="closeSheet()">✕</button>`,id,nome:frNome(id),pic:frPic(id),perfil:u&&u.perfil,nv,runs:runs.length,tot,sq:seqRuns(runs),sub:eAmigo?'Amigo':sigo?'Seguindo':'',seg:sn.s,sgd:sn.g})}<div class="sgx">${btnAmizade(id,`openPerfilAmigo('${esc(id)}')`,'sgb big')}</div>`;
   if(!u||!runs.length)h+=`<p class="empty" style="color:var(--txt)">${esc(frNome(id))} ainda não entrou no ranking, então o app não tem as corridas dessa pessoa. Quando ela entrar, o perfil aparece aqui sozinho.</p>`;
   else{
     h+=pTabs('FT',FT,`(k=>openPerfilAmigo('${id}',k))`).replace(/onclick="\(k=>openPerfilAmigo\('([^']+)',k\)\)\('(\w+)'\)"/g,`onclick="openPerfilAmigo('$1','$2')"`);
@@ -5852,8 +5863,8 @@ function perfCab(o){
   const pf=o.perfil||{},yr=String(TODAY().getFullYear()),capaCss=pf.capa==='foto'&&/^data:image\/jpeg;base64,/.test(pf.capaImg||'')?`url('${pf.capaImg}') center/cover no-repeat,#05080d`:capaDe(pf.capa).css;
   // no perfil próprio a capa ocupa o topo inteiro, atrás dos botões, sem bloco; no perfil de amigo (janela) ela fica arredondada
   const capaFoto=pf.capa==='foto'&&/^data:image\/jpeg;base64,/.test(pf.capaImg||'');
-  return `<div class="pcvf${o.eu?'':' sf'}" style="background:${capaCss}${capaFoto?';cursor:zoom-in':''}"${capaFoto?` data-img="${pf.capaImg}" onclick="fotoGrande(this.dataset.img)"`:''}></div>${o.hd?`<div class="hd pfhd">${o.hd}</div>`:''}
-  <div class="pbd2${o.eu?'':' sf'}"><div class="prow"><div class="pav"><img src="${esc(o.pic)}" alt="" style="cursor:zoom-in" onclick="fotoGrande(this.getAttribute('src'))">${o.eu?`<button class="pcam" onclick="pickFoto()" aria-label="Trocar foto">✎</button>`:''}</div><div class="pact">${o.eu?`<button class="pedt2" onclick="editaPerfil()">Editar perfil</button>`:''}<div class="pshc">${o.nv?escudo(o.nv,o.eu?'openNiveis()':''):''}</div></div></div>
+  return `<div class="pcvf${o.eu?'':' sf'}" style="background:${capaCss}${capaFoto?';cursor:zoom-in':''}"${capaFoto?` data-img="${pf.capaImg}" onclick="fotoGrande(this.dataset.img,'${o.id||''}','c')"`:''}></div>${o.hd?`<div class="hd pfhd">${o.hd}</div>`:''}
+  <div class="pbd2${o.eu?'':' sf'}"><div class="prow"><div class="pav"><img src="${esc(o.pic)}" alt="" style="cursor:zoom-in" onclick="fotoGrande(this.getAttribute('src'),'${o.id||''}','p')">${o.eu?`<button class="pcam" onclick="pickFoto()" aria-label="Trocar foto">✎</button>`:''}</div><div class="pact">${o.eu?`<button class="pedt2" onclick="editaPerfil()">Editar perfil</button>`:''}<div class="pshc">${o.nv?escudo(o.nv,o.eu?'openNiveis()':''):''}</div></div></div>
   <div class="pnr"><h2 class="pn">${esc(o.nome)}</h2>${medBloco(o)}${medBtn(o)}</div>${o.sub?`<div class="meta">${o.sub}</div>`:''}
   ${pf.bio?`<p class="pbio">${esc(pf.bio)}</p>`:''}
   ${linkOk(pf.link)?`<a class="plk" href="${esc(pf.link)}" target="_blank" rel="noopener noreferrer nofollow">${LINK_IC}<span>${esc(linkHost(pf.link))}</span></a>`:''}
@@ -5871,12 +5882,14 @@ window.editaPerfil=()=>{
   <button class="b pri full" onclick="perfSalva()">Salvar</button>`);
 };
 const CAM_IC='<svg viewBox="0 0 24 24"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>';
+// reduz uma imagem (data URL) para W×H cobrindo o quadro, abaixo de 'max' caracteres
+const reduz=(u,W,H,max,q0)=>new Promise(res=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=W;c.height=H;const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;c.getContext('2d').drawImage(im,(W-w)/2,(H-h)/2,w,h);let q=q0,r=c.toDataURL('image/jpeg',q);while(r.length>max&&q>.4){q-=.07;r=c.toDataURL('image/jpeg',q)}res(r)}catch(e){res('')}};im.onerror=()=>res('');im.src=u});
 // foto da capa: recorta no formato da capa e reduz para caber no servidor
 function capaDeImagem(im){const W=640,H=214,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
   let q=.78,u=c.toDataURL('image/jpeg',q);while(u.length>52000&&q>.4){q-=.08;u=c.toDataURL('image/jpeg',q)}return u}
 window.pickCapa=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;
-    abreRecorte({file:f,w:600,h:400,titulo:'Capa do perfil',q:.78,max:52000,ok:u=>{window._capaImg=u;window._capaSel='foto';
+    abreRecorte({file:f,w:1200,h:800,titulo:'Capa do perfil',q:.88,max:300000,ok:async g=>{const u=await reduz(g,600,400,52000,.78)||g;window._capaG=g;window._capaImg=u;window._capaSel='foto';
       const b=$('#cap-foto');if(b){b.style.background=`url('${u}') center/cover`;b.classList.add('tem')}
       document.querySelectorAll('.cap').forEach(e=>e.classList.toggle('on',e.dataset.c==='foto'))}})};inp.click()};
 window.perfCapa=id=>{window._capaSel=id;document.querySelectorAll('.cap').forEach(b=>b.classList.toggle('on',b.dataset.c===id))};
@@ -5884,7 +5897,7 @@ window.perfSalva=()=>{
   const bio=($('#pf-bio').value||'').replace(/\s+/g,' ').trim().slice(0,160);let link=($('#pf-link').value||'').trim();
   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;if(link&&!linkOk(link))return toast('Link inválido. Confira o endereço.',3000);
   const capa=window._capaSel||'azul';if(capa==='foto'&&!window._capaImg)return toast('Escolha a foto da capa ou outra capa.',3000);
-  LS.set('perfil',{bio,link,capa,...(capa==='foto'?{capaImg:window._capaImg}:{})});closeSheet();toast('Perfil atualizado',2200);render();
+  LS.set('perfil',{bio,link,capa,...(capa==='foto'?{capaImg:window._capaImg}:{})});if(capa==='foto'&&window._capaG)LS.set('capaG',window._capaG);closeSheet();toast('Perfil atualizado',2200);render();
   if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha)};
 
 /* ================= medalhas: provas e corridas guardadas no perfil, no formato real da medalha (recorte pelo contorno + cordinha) ================= */
@@ -6192,7 +6205,7 @@ function abreRecorte(o){
 window.pickFoto=()=>{
   const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;
-    abreRecorte({file:f,w:320,h:320,circulo:1,titulo:'Foto do perfil',q:.86,max:38000,ok:u=>{LS.set('foto',u);toast('FOTO ATUALIZADA');render();publishMine().catch(()=>{})}})};
+    abreRecorte({file:f,w:1024,h:1024,circulo:1,titulo:'Foto do perfil',q:.9,max:300000,ok:u=>{LS.set('foto',u);toast('FOTO ATUALIZADA');render();publishMine().catch(()=>{})}})};
   inp.click();
 };
 window.resetFoto=()=>{LS.set('foto',null);render();publishMine().catch(()=>{})};
@@ -6659,7 +6672,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04s'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04t'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
