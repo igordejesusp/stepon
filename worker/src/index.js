@@ -195,12 +195,20 @@ async function quemLe(req) {
 async function restritaPara(env, dono, act, viewer, cache) {
   if (viewer === dono) return false;
   if (!cache.has(dono)) {
-    const u = await env.BR.get('a:' + dono, 'json').catch(() => null);
-    const ids = new Set(((u && u.runs) || []).filter((r) => r && r.v === 'a').map((r) => String(r.id)));
-    cache.set(dono, { ids, amigo: ids.size && viewer ? ((await lerF(env, dono)).friends || []).includes(viewer) : false });
+    let u = null, falhou = false;
+    try { u = await env.BR.get('a:' + dono, 'json'); } catch (e) { falhou = true; }
+    const R = ((u && u.runs) || []).filter((r) => r && r.id != null);
+    const pub = new Set(R.filter((r) => r.v !== 'a').map((r) => String(r.id))), amg = new Set(R.filter((r) => r.v === 'a').map((r) => String(r.id)));
+    let amigo = false;
+    if (!falhou && amg.size && viewer) { try { amigo = ((await lerF(env, dono)).friends || []).includes(viewer); } catch (e) { falhou = true; } }
+    cache.set(dono, { pub, amg, amigo, falhou });
   }
+  // nega por padrão: só passa o que está publicado como aberto, ou "só amigos" para amigo. Atividade desconhecida ("só eu", antiga demais) ou erro de leitura ficam fechadas
   const c = cache.get(dono);
-  return c.ids.has(String(act)) && !c.amigo;
+  if (c.falhou) return true;
+  if (c.pub.has(String(act))) return false;
+  if (c.amg.has(String(act))) return !c.amigo;
+  return true;
 }
 
 // ---------- curtidas e comentários ----------
@@ -213,10 +221,11 @@ async function social(env, a, b) {
   const s = (await env.BR.get('s:' + k, 'json')) || { l: [], m: [] };
   const eu = b.athlete, dono = String(b.dono);
   // curtir e comentar na atividade de outra pessoa: a pessoa precisa existir, não pode ter bloqueado (nem ser bloqueada) e atividade "só amigos" exige amizade
-  if (['curtir', 'comentar', 'curtirc'].includes(b.acao) && eu !== dono) {
-    if (!(await env.BR.get('a:' + dono))) return { erro: 'atividade não encontrada' };
-    if ((await lerBl(env, dono)).includes(eu) || (await lerBl(env, eu)).includes(dono)) return { erro: 'não permitido' };
-    if (await restritaPara(env, dono, String(b.act), eu, new Map())) return { erro: 'só amigos' };
+  let oculto = false; // quem não pode ver a atividade ainda pode desfazer o que fez, mas não recebe curtidas nem comentários de volta
+  if (eu !== dono) {
+    const retirar = ['descurtir', 'descurtirc', 'apagar'].includes(b.acao);
+    const nega = !(await env.BR.get('a:' + dono)) || (await lerBl(env, dono)).includes(eu) || (await lerBl(env, eu)).includes(dono) || (await restritaPara(env, dono, String(b.act), eu, new Map()));
+    if (nega) { if (!retirar) return { erro: 'não permitido' }; oculto = true; }
   }
   if (b.acao === 'curtir') s.l = com(s.l, eu);
   else if (b.acao === 'descurtir') s.l = sem(s.l, eu);
@@ -240,7 +249,7 @@ async function social(env, a, b) {
   } else return { erro: 'ação inválida' };
   if (!s.l.length && !s.m.length) await env.BR.delete('s:' + k);
   else await env.BR.put('s:' + k, JSON.stringify(s));
-  return { ok: true, k, s };
+  return { ok: true, k, s: oculto ? { l: [], m: [] } : s };
 }
 
 // ---------- fotos dos treinos ----------
@@ -261,7 +270,7 @@ async function fotos(env, eu, b) {
   if (!m || m[1].length > MAXIMG) return { erro: 'imagem inválida ou grande demais' };
   if (lista.length >= MAXFOTOS) return { erro: 'limite de fotos' };
   const bin = Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0));
-  const pid = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const pid = [...crypto.getRandomValues(new Uint8Array(12))].map((x) => (x % 36).toString(36)).join('');
   await env.BR.put('p:' + eu + ':' + b.act + ':' + pid, bin);
   lista.push({ a: b.act, p: pid, t: Date.now() });
   await env.BR.put('g:' + eu, JSON.stringify(lista));
@@ -303,6 +312,16 @@ async function marcar(env, a, b) {
 // st = 'ok' (vale), 'rev' (suspeito: aparece com aviso e o administrador decide) ou 'desc' (desclassificado pelo app). Só os eventos listados aqui existem.
 const EVENTOS_OK = ['stepon1'], MAXINS = 5000;
 const EV_JANELA = { stepon1: { ini: Date.parse('2026-11-29T00:00:00-03:00'), fim: Date.parse('2026-11-29T23:59:59-03:00'), dist: 5000 } };
+async function atividadeIntervals(athlete, key, token, act) {
+  if (!/^[A-Za-z0-9_-]{1,40}$/.test(act) || !(key || token)) return null;
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+  try {
+    const r = await fetch('https://intervals.icu/api/v1/activity/' + act, { headers: { Authorization: token ? 'Bearer ' + token : 'Basic ' + btoa('API_KEY:' + key) }, signal: ctl.signal });
+    if (!r.ok) return null;
+    const x = await r.json();
+    return x && (x.icu_athlete_id === athlete || x.athlete_id === athlete) ? x : null;
+  } catch (e) { return null; } finally { clearTimeout(tm); }
+}
 async function evento(env, a, b) {
   const ev = String(b.ev || '');
   if (!EVENTOS_OK.includes(ev)) return { erro: 'evento inválido' };
@@ -326,6 +345,13 @@ async function evento(env, a, b) {
     if (!(t >= 720 && t <= 7200)) return { erro: 'tempo fora do possível' }; // 5 km em menos de 12 min ou mais de 2 h não é prova válida
     if (!(ini >= J.ini && ini + mov * 1000 <= J.fim + 5 * 60e3)) return { erro: 'atividade fora do horário do evento' };
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(b.act || ''))) return { erro: 'atividade inválida' };
+    // a atividade tem que ser do atleta, no horário e com distância de prova; o tempo não pode ser bem melhor que o ritmo médio dela
+    const ia = await atividadeIntervals(b.athlete, b.key, b.token, String(b.act));
+    if (!ia) return { erro: 'não consegui conferir a atividade no Intervals' };
+    const iniI = Date.parse(String(ia.start_date_local || '') + '-03:00'), mvI = +ia.moving_time, dI = +ia.distance;
+    if (!(dI >= J.dist * 0.98 && mvI > 0)) return { erro: 'atividade curta demais para o evento' };
+    if (!(Math.abs(iniI - ini) <= 10 * 60e3)) return { erro: 'horário não bate com a atividade' };
+    if (!(t >= (mvI * J.dist / dI) * 0.8)) return { erro: 'tempo melhor que o possível para essa atividade' };
     const ant = d.res[b.athlete];
     if (ant && ant.st !== 'desc' && st !== 'desc' && ant.t <= t && ant.act !== b.act) return { ok: true, ...evLista(d, b.athlete) }; // vale a mais rápida
     d.res[b.athlete] = { n: String(a.name || b.athlete).slice(0, 60), t, act: String(b.act), ini, st, m: String(b.m || '').slice(0, 160), at: Date.now() };
@@ -495,6 +521,7 @@ async function contaStepOn(env, athlete, a, acao, b) {
   return { ok: true, conta: { uid: c.uid, email: c.email, emailOk: !!c.emailOk, origem: c.origem, provedores: Object.keys(c.provedores || {}), criado: c.criado } };
 }
 async function excluirConta(env, id) {
+  await env.BR.put('del:' + id, String(Date.now())); // marca primeiro: um app aberto em outro aparelho não recria nada enquanto a limpeza roda
   // fotos
   const g = (await env.BR.get('g:' + id, 'json')) || [];
   for (const f of g) await env.BR.delete('p:' + id + ':' + f.a + ':' + f.p);
@@ -632,6 +659,13 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
+    // conta excluída não escreve nada em nenhuma rota (só um login novo, com novo:true, libera)
+    if (req.method === 'POST' && ['/social', '/onb', '/foto', '/marcar', '/medalha', '/evento', '/amigos', '/bloquear', '/denunciar', '/x'].includes(new URL(req.url).pathname)) {
+      try {
+        const g = await req.clone().json();
+        if (g && /^i\d{1,12}$/.test(String(g.athlete || '')) && !g.novo && await env.BR.get('del:' + g.athlete)) return json(req, { erro: 'conta excluída', excluido: true }, 410);
+      } catch (e) { /* corpo inválido: a própria rota responde */ }
+    }
 
     // ranking e mapa. Sem login (GET): só o que é de todos. Com login (POST): quem é amigo do dono também vê o que é "só amigos".
     if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/all') {
@@ -893,6 +927,7 @@ export default {
       const a = await confere(b.athlete, b.key, b.token);
       if (!a) return json(req, { erro: 'chave não confere com o atleta' }, 403);
       if (!/^i\d{1,12}$/.test(String(b.dono || '')) || !/^[A-Za-z0-9_-]{1,40}$/.test(String(b.act || ''))) return json(req, { erro: 'corrida inválida' }, 400);
+      if (b.athlete !== b.dono && ((await lerBl(env, b.dono)).includes(b.athlete) || (await lerBl(env, b.athlete)).includes(b.dono))) return json(req, { erro: 'não permitido' }, 403);
       const X = (await env.BR.get('xr:' + b.dono, 'json')) || {};
       const e = X[b.act];
       if (!e) return json(req, { erro: 'sem detalhes' }, 404);
