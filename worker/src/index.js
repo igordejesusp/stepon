@@ -373,7 +373,7 @@ async function usuarios(env) {
   A.forEach((u, id) => { if (!ids.has(id)) ids.set(id, {}); });
   const lista = [...ids.keys()].filter((id) => /^i\d{1,12}$/.test(id)), pequeno = lista.length <= 40;
   const out = await Promise.all(lista.map(async (id) => {
-    const a = A.get(id), [pio, uid, bk] = await Promise.all([env.BR.get('pio:' + id, 'json'), pequeno ? env.BR.get('prov:intervals:' + id) : null, !a && pequeno ? env.BR.get('u:' + id, 'json') : null]);
+    const a = A.get(id), ob = await env.BR.get('ob:' + id, 'json').catch(() => null), [pio, uid, bk] = await Promise.all([env.BR.get('pio:' + id, 'json'), pequeno ? env.BR.get('prov:intervals:' + id) : null, !a && pequeno ? env.BR.get('u:' + id, 'json') : null]);
     const c = uid ? await env.BR.get('acc:' + uid, 'json') : null, foto = bk && bk.dados && typeof bk.dados.foto === 'string' && bk.dados.foto.length < 45000 ? bk.dados.foto : '';
     return { id, name: (a && a.name) || (pio && pio.nome) || id, t: (pio && pio.t) || null, fonte: pio && pio.fonte, rank: !!a, ob: ob && ob.p || '', at: (a && a.at) || (bk && bk.at) || null,
       corridas: a ? (a.runs || []).length : 0, pic: a && typeof a.pic === 'string' && (a.pic.startsWith('http') || a.pic.startsWith('data:image/jpeg')) ? a.pic : foto, email: c && c.email || '', emailOk: !!(c && c.emailOk) };
@@ -594,7 +594,7 @@ export default {
       if (b.entrar) await env.BR.delete('fora:' + b.athlete);
       else if (await env.BR.get('fora:' + b.athlete)) return json(req, { ok: false, fora: true });
       // cada corrida guarda o relógio usado (dev) e a visibilidade: v:'a' = só amigos. (Corrida "só eu" nem chega aqui: o app não envia.)
-      const runs = (Array.isArray(b.runs) ? b.runs : []).filter((r) => r && typeof r === 'object').slice(0, 200)
+      const runs = (Array.isArray(b.runs) ? b.runs : []).filter((r) => r && typeof r === 'object' && typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) && typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?$/.test(r.date)).slice(0, 200)
         .map((r) => ({ ...r, name: typeof r.name === 'string' && r.name ? r.name.slice(0, 60) : undefined, dev: typeof r.dev === 'string' && r.dev ? r.dev.slice(0, 40) : undefined, v: r.v === 'a' ? 'a' : undefined }));
       // foto: a escolhida no app (JPEG pequeno) ou a do Intervals; "/no-profile-pic.png" (sem foto) vira vazio
       const foto = typeof b.foto === 'string' && b.foto.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.foto) ? b.foto : '';
@@ -815,6 +815,8 @@ export default {
       if (b.acao === 'gravar') {
         await marcaEntrada(env, b.athlete, a && a.name);
         if (!b.dados || typeof b.dados !== 'object') return json(req, { erro: 'sem dados' }, 400);
+        // a capa do perfil volta para a tela de outras pessoas (ficha do admin): só aceita JPEG em base64 puro
+        if (b.dados.perfil && typeof b.dados.perfil === 'object' && b.dados.perfil.capaImg !== undefined && !(typeof b.dados.perfil.capaImg === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.dados.perfil.capaImg))) delete b.dados.perfil.capaImg;
         const at = Number.isFinite(+b.at) ? Math.min(+b.at, Date.now() + 60e3) : Date.now();
         await env.BR.put(k, JSON.stringify({ at, dados: b.dados }));
         return json(req, { ok: true, at });
