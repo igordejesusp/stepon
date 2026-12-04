@@ -3428,6 +3428,9 @@ window.verFoto=(dono,act,pid)=>{const f=(FOT[dono]||[]).find(x=>x.p===pid);if(!f
   const meu=dono===CFG.athlete&&D.acts.some(a=>a.id===act),v=document.createElement('div');v.id='fview';
   v.innerHTML=`<button class="fvb" aria-label="Voltar" onclick="fechaFoto()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fvi"><img src="${fotoUrl(dono,f)}" alt=""></div>${meu?`<div class="fvr"><button onclick="fechaFoto();openAct('${act}')">Ver o treino</button><button class="rm" onclick="apagaFoto('${pid}')">Remover foto</button></div>`:''}`;
   document.body.appendChild(v)};
+// foto de perfil ou de capa em tela cheia (toque fora ou na setinha para fechar)
+window.fotoGrande=src=>{if(!src||/avatar\.svg$/.test(src))return;fechaFoto();const v=document.createElement('div');v.id='fview';v.onclick=e=>{if(!e.target.closest('.fvb'))fechaFoto()};
+  v.innerHTML=`<button class="fvb" aria-label="Voltar" onclick="fechaFoto()"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="fvi"><img src="${esc(src)}" alt=""></div>`;document.body.appendChild(v)};
 window.apagaFoto=async pid=>{if(!confirm('Remover esta foto do treino?'))return;
   try{const r=await fetch(PUBURL+'/foto',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),acao:'apagar',pid})}),j=await r.json();if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));FOT[CFG.athlete]=j.lista;fechaFoto();closeSheet();toast('Foto removida');render()}
   catch(e){toast('Não deu para remover: '+e.message,4000)}};
@@ -3680,7 +3683,7 @@ window.socAbrir=async(dono,act)=>{
   openSheet(`<div class="cmh">Comentários</div><div class="cml" id="cml"></div>
   <div class="cmem">${['❤️','🙌','🔥','👏','😢','😍','😮','😂'].map(e=>`<button onclick="cmEmoji('${e}')">${e}</button>`).join('')}</div>
   <div id="cm-rp" class="cmrp" hidden></div>
-  <div class="cmf"><img src="${esc(myPic())}" alt=""><div class="cmw"><input id="cm-t" maxlength="280" placeholder="Adicione um comentário…" autocomplete="off" oninput="cmTecla()" onkeydown="if(event.key==='Enter')socEnviar('${dono}','${act}')"><button id="cm-b" disabled onclick="socEnviar('${dono}','${act}')">Publicar</button></div></div>`);
+  <div class="cmf"><img src="${esc(myPic())}" alt=""><div class="cmw"><input id="cm-t" maxlength="280" placeholder="Adicione um comentário…" autocomplete="off" oninput="cmTecla()" onkeydown="if(event.key==='Enter')socEnviar('${dono}','${act}')"><button id="cm-b" disabled onclick="socEnviar('${dono}','${act}')">Publicar</button></div></div>`,undefined,'cm:'+dono+':'+act);
   $('#sheet').classList.add('baixo');cmLista();
 };
 // texto do comentário: @menções em azul
@@ -3924,7 +3927,7 @@ window.openActAmigo=async(dono,id)=>{
   <div class="fa" data-k="${k}" style="margin-top:8px"><button class="fcur" onclick="socCurtir('${dono}','${id}')">${ICO.cur}<span>Curtir</span></button><button onclick="socAbrir('${dono}','${id}')">${ICO.com}<span>Comentar</span></button></div>`;
   h+=actCorpo(a,x,pace,{mx:X&&X.mx});
   if(!X)h+=`<p class="meta" style="margin-top:10px">${erro==='só amigos'?'Os detalhes desta corrida são só para amigos (quem se segue).':'Os detalhes de ritmo, frequência e parciais aparecem quando essa pessoa abrir o app atualizado.'}</p>`;
-  openSheet(h,1);$('#sbox').dataset.actf=dono+id;
+  openSheet(h,1,'aa:'+dono+':'+id);$('#sbox').dataset.actf=dono+id;
   socLoad([k]);fotosPede(dono,()=>{if($('#sbox').dataset.actf===dono+id)openActAmigo(dono,id)});
 };
 // mapa vivo da corrida (como no Strava): aproximar, afastar e arrastar o trajeto ali mesmo. A foto fixa aparece primeiro; o mapa vivo entra por cima quando fica pronto, e se algo falhar fica a foto
@@ -3988,7 +3991,7 @@ function shSnap(){const s=$('#sheet'),b=$('#sbox');if(!s.classList.contains('on'
 window.sheetVoltar=()=>{const p=SHH.pop();if(!p){closeSheet();return}
   SHBACK=1;try{if(p.act){openAct(p.act)}else{const b=$('#sbox'),s=$('#sheet');b.innerHTML=p.html;s.className=p.cls;b.dataset.act='';b.dataset.blk=p.blk;b.dataset.key=p.key;b.scrollTop=p.top;drawMaps()}}finally{SHBACK=0}};
 function openSheet(h,cheio,chave){if(SCAN)scanPara();
-  const tm=/<div class="hd"><b>([^<]*)<\/b>/.exec(h),nova=chave||(tm?tm[1]:''),cur=SHP||shSnap();SHP=null;let base=cur;
+  const tm=/<div class="hd[^"]*"><b>([^<]*)<\/b>/.exec(h),nova=chave||(tm?tm[1]:''),cur=SHP||shSnap();SHP=null;let base=cur;
   if(!SHBACK){
     if(!nova){if(cur&&cur.key)SHL=cur} // janela provisória (carregando): guarda a anterior, mas não entra no histórico
     else{if(cur&&!cur.key&&SHL)base=SHL;SHL=null;if(base&&base.key&&base.key!==nova)SHH.push(base);else if(!base)SHH.length=0}}
@@ -5391,8 +5394,8 @@ window.openPerfilAmigo=(id,tab)=>{
     }else{fotosPede(id,()=>openPerfilAmigo(id));h+=galeria(id)}
     h+=`<p class="meta" style="margin-top:8px">Só aparece o que a pessoa publicou no ranking: as corridas com GPS mais recentes.</p>`;
   }
-  h+=`<button class="b full" style="margin-top:14px" onclick="closeSheet()">◀ Voltar</button>`;
-  openSheet(h,1);
+  h+=`<button class="b full" style="margin-top:14px" onclick="sheetVoltar()">◀ Voltar</button>`;
+  openSheet(h,1,'pf:'+id);
 };
 const seqRuns=runs=>{const m=monday(TODAY());let s=0;for(let i=0;i<120;i++){const a=addD(m,-7*i),n=runs.filter(x=>{const d=String(x.date).slice(0,10);return d>=ymd(a)&&d<=ymd(addD(a,6))}).length;if(n>=1)s++;else if(i>0)break}return s};
 const medal=i=>['🥇','🥈','🥉'][i]||(i+1)+'º';
@@ -5787,7 +5790,7 @@ window.openEventoDia=id=>{const e=evPorId(id);if(!e)return;const q=evQuando(e),S
   <div class="evcta2" style="margin-top:12px">${cta}</div>
   <div class="evs"><h4>Classificação</h4><div id="ev-rank">${evRankHtml(id)}</div></div>
   <div class="evs"><h4>Premiação</h4>${prem}<p class="meta" style="margin-top:10px">Quem concluir ganha a medalha. Depois que o administrador encerra a prova, você pega a sua aqui mesmo.</p></div>
-  <button class="lk" style="margin-top:18px" onclick="openEventoInfo('${id}')">Ver regras e informações da prova ›</button>${admin}`,1);
+  <button class="lk" style="margin-top:18px" onclick="openEventoInfo('${id}')">Ver regras e informações da prova ›</button>${admin}`,1,'ev:'+id);
   clearInterval(window._evPoll);let tk=0;window._evPoll=setInterval(()=>{if(!document.getElementById('ev-rank')||!document.getElementById('evd-meu')){clearInterval(window._evPoll);return}
     tk++;evCarrega(id,1).then(()=>{evDiaAtualiza(id)});
     if(tk%3===0&&!evEnc(id)&&evQuando(e).k==='agora'&&Date.now()-(D.at||0)>150e3)sync().then(()=>evEnviaResultado(e)).catch(()=>{})},20000);
@@ -5824,7 +5827,7 @@ window.openEventoInfo=id=>{const e=evPorId(id);if(!e)return;const q=evQuando(e),
     <p class="meta" style="margin-top:12px">Quem concluir a prova ganha a medalha de <b>Finalista da ${esc(e.nome)}</b>. Depois que a prova for encerrada, você pega a medalha na hora. Ela fica guardada em Medalhas, no seu perfil.</p></div>
   <div class="evs"><h4>Inscritos</h4><div id="ev-ins">${evInscritosHtml(id)}</div></div>
   <div class="evs"><h4>Classificação</h4><div id="ev-rank">${evRankHtml(id)}</div></div>
-  <div class="evcta">${cta}</div>`,1);
+  <div class="evcta">${cta}</div>`,1,'evi:'+id);
   evCarrega(id,1)};
 /* ================= perfil estilo rede social: capa, foto, bio, link e selos ================= */
 const svgBg=(i,bg)=>`url('data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 130' preserveAspectRatio='xMidYMid slice'>${i}</svg>`).replace(/'/g,'%27')}') center/cover no-repeat,${bg}`;
@@ -5848,8 +5851,9 @@ const linkHost=u=>{try{return new URL(u).host.replace(/^www\./,'')}catch(e){retu
 function perfCab(o){
   const pf=o.perfil||{},yr=String(TODAY().getFullYear()),capaCss=pf.capa==='foto'&&/^data:image\/jpeg;base64,/.test(pf.capaImg||'')?`url('${pf.capaImg}') center/cover no-repeat,#05080d`:capaDe(pf.capa).css;
   // no perfil próprio a capa ocupa o topo inteiro, atrás dos botões, sem bloco; no perfil de amigo (janela) ela fica arredondada
-  return `<div class="pcvf${o.eu?'':' sf'}" style="background:${capaCss}"></div>${o.hd?`<div class="hd pfhd">${o.hd}</div>`:''}
-  <div class="pbd2${o.eu?'':' sf'}"><div class="prow"><div class="pav"><img src="${esc(o.pic)}" alt="">${o.eu?`<button class="pcam" onclick="pickFoto()" aria-label="Trocar foto">✎</button>`:''}</div><div class="pact">${o.eu?`<button class="pedt2" onclick="editaPerfil()">Editar perfil</button>`:''}<div class="pshc">${o.nv?escudo(o.nv,o.eu?'openNiveis()':''):''}</div></div></div>
+  const capaFoto=pf.capa==='foto'&&/^data:image\/jpeg;base64,/.test(pf.capaImg||'');
+  return `<div class="pcvf${o.eu?'':' sf'}" style="background:${capaCss}${capaFoto?';cursor:zoom-in':''}"${capaFoto?` data-img="${pf.capaImg}" onclick="fotoGrande(this.dataset.img)"`:''}></div>${o.hd?`<div class="hd pfhd">${o.hd}</div>`:''}
+  <div class="pbd2${o.eu?'':' sf'}"><div class="prow"><div class="pav"><img src="${esc(o.pic)}" alt="" style="cursor:zoom-in" onclick="fotoGrande(this.getAttribute('src'))">${o.eu?`<button class="pcam" onclick="pickFoto()" aria-label="Trocar foto">✎</button>`:''}</div><div class="pact">${o.eu?`<button class="pedt2" onclick="editaPerfil()">Editar perfil</button>`:''}<div class="pshc">${o.nv?escudo(o.nv,o.eu?'openNiveis()':''):''}</div></div></div>
   <div class="pnr"><h2 class="pn">${esc(o.nome)}</h2>${medBloco(o)}${medBtn(o)}</div>${o.sub?`<div class="meta">${o.sub}</div>`:''}
   ${pf.bio?`<p class="pbio">${esc(pf.bio)}</p>`:''}
   ${linkOk(pf.link)?`<a class="plk" href="${esc(pf.link)}" target="_blank" rel="noopener noreferrer nofollow">${LINK_IC}<span>${esc(linkHost(pf.link))}</span></a>`:''}
@@ -5942,7 +5946,7 @@ window.medAbre=(k,i)=>{
   ${eu?`<div class="meta" style="margin-top:6px">${m.v==='p'?(()=>{const f=medFixas(medsGet()),pos=f.findIndex(x=>x.m.id===m.id);return 'No seu perfil'+(pos>=0&&f.length>1?', posição '+(pos+1)+' de '+f.length+' (da esquerda para a direita)':'')})():m.v==='x'?'Só você vê':'Aparece só na página Medalhas'}</div>
   ${m.v==='p'&&medFixas(medsGet()).length>1?`<div class="grid g2" style="margin-top:10px;width:100%"><button class="b sm" onclick="medMove('${esc(m.id)}',-1)">◀ Para a esquerda</button><button class="b sm" onclick="medMove('${esc(m.id)}',1)">Para a direita ▶</button></div>`:''}`:''}</div>
   <div style="text-align:center;margin-top:16px"><button class="lk" style="text-align:center;font-size:15px" onclick="medLista('${k}')">Ver todas as medalhas</button></div>${eu?`<button class="b full" style="margin-top:10px" onclick="medForm('${esc(m.id)}')">Editar</button>`:''}
-  ${eu?`<button class="b full" style="margin-top:8px;color:#e0442f" onclick="medApaga('${esc(m.id)}')">Excluir medalha</button>`:''}`,1);
+  ${eu?`<button class="b full" style="margin-top:8px;color:#e0442f" onclick="medApaga('${esc(m.id)}')">Excluir medalha</button>`:''}`,1,'med:'+k+':'+i);
 };
 // muda a posição de uma medalha entre as que ficam no perfil
 window.medMove=(id,d)=>{const L=medsGet(),f=medFixas(L),p=f.findIndex(x=>x.m.id===id),q=p+d;if(p<0||q<0||q>=f.length)return toast(d<0?'Já é a primeira da esquerda':'Já é a última da direita',2200);
@@ -6655,7 +6659,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04r'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04s'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
