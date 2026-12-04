@@ -68,6 +68,18 @@ async function trocaNoSnap(env, id, reg) {
   await env.BR.put(SNAP, JSON.stringify(L), { metadata: { at: (metadata && metadata.at) || Date.now() } });
 }
 
+// pontos do ranking por mês (km e treinos de 1 km ou mais), calculados com TODAS as corridas, inclusive as "só amigos":
+// o ranking é igual para todo mundo; só os detalhes da corrida ficam escondidos de quem não é amigo
+function rkDe(runs) {
+  const R = {};
+  for (const r of runs || []) {
+    if (!r || !r.date) continue;
+    const m = String(r.date).slice(0, 7), o = R[m] || (R[m] = { km: 0, tr: 0 });
+    o.km += (r.dist || 0) / 1000; if ((r.dist || 0) >= 1000) o.tr++;
+  }
+  for (const m in R) R[m].km = Math.round(R[m].km * 1000) / 1000;
+  return R;
+}
 // tira o que é "só amigos" de quem não é amigo do dono (o dono vê o próprio)
 async function visivelPara(env, txt, viewer) {
   if (!txt.includes('"v":"a"')) return txt;
@@ -76,7 +88,7 @@ async function visivelPara(env, txt, viewer) {
     const tem = (u.runs || []).some((r) => r && r.v === 'a') || (u.terr || []).some((z) => z && z.v === 'a');
     if (!tem) continue;
     const amigo = viewer && (u.id === viewer || ((await lerF(env, u.id)).friends || []).includes(viewer));
-    if (!amigo) { u.runs = (u.runs || []).filter((r) => r.v !== 'a'); u.terr = (u.terr || []).filter((z) => z.v !== 'a'); }
+    if (!amigo) { u.rk = rkDe(u.runs); u.runs = (u.runs || []).filter((r) => r.v !== 'a'); u.terr = (u.terr || []).filter((z) => z.v !== 'a'); }
   }
   return JSON.stringify(L);
 }

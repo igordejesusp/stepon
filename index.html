@@ -4991,14 +4991,15 @@ function bestsOf(a,b0){const b={...(b0||{})};for(const [d] of CDIST)if(a.dist>=d
 function people(all){
   const me={id:CFG.athlete,name:((D.athlete||{}).name||'Você'),pic:myPic(),me:1,
     runs:D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').map(a=>{const x=AX[a.id]||{};return {id:a.id,date:a.date,dist:a.dist,mov:a.mov,elev:a.elev!=null?Math.round(a.elev):null,name:String(a.name||'').slice(0,60),best:bestsOf(a,x.best),map:x.map||null}})};
-  return [me,...PUBL.filter(u=>u.id!==CFG.athlete&&u.runs&&u.runs.length&&(all||MODO()==='g'||(FR.fol||[]).includes(u.id))).map(u=>({id:u.id,name:u.name||u.id,xp:u.xp,pic:okPic(u.pic),runs:u.runs,at:u.at}))];
+  return [me,...PUBL.filter(u=>u.id!==CFG.athlete&&u.runs&&(u.runs.length||u.rk)&&(all||MODO()==='g'||(FR.fol||[]).includes(u.id))).map(u=>({id:u.id,name:u.name||u.id,xp:u.xp,pic:okPic(u.pic),runs:u.runs,rk:u.rk,at:u.at}))];
 }
 const atrasoTxt=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4);return m<2?'atualizado agora':m<60?'atualizado há '+m+' min':m<1440?'atualizado há '+Math.round(m/60)+' h':'atualizado há '+Math.round(m/1440)+' d'};
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 // temporada mensal (zera todo dia 1): 1 ponto por km corrido no mês e 3 por treino (a partir de 1 km). Não depende do mapa.
 function ranking(all){
   const n=new Date(),ini=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-01',P=people(all),R={};
-  for(const u of P){const rm=u.runs.filter(r=>String(r.date).slice(0,10)>=ini),km=rm.reduce((t,r)=>t+(r.dist||0),0)/1000,tr=rm.filter(r=>(r.dist||0)>=1000).length;R[u.id]={u,km,tr}}
+  for(const u of P){const rm=u.runs.filter(r=>String(r.date).slice(0,10)>=ini),o=u.rk&&u.rk[ini.slice(0,7)]; // rk = pontos do mês com as corridas "só amigos" também, para o placar ser igual para todos
+    const km=o?o.km:rm.reduce((t,r)=>t+(r.dist||0),0)/1000,tr=o?o.tr:rm.filter(r=>(r.dist||0)>=1000).length;R[u.id]={u,km,tr}}
   const L=Object.values(R).map(o=>({...o,pts:Math.round(o.km)+3*o.tr})).sort((a,b)=>b.pts-a.pts);
   return {L,mes:MESES[n.getMonth()],dias:Math.ceil((new Date(n.getFullYear(),n.getMonth()+1,1)-n)/864e5)};
 }
@@ -5518,10 +5519,10 @@ function bonusTemporada(atualTeste){
     // o PUBL não traz a própria pessoa (é filtrado ao baixar), então o meu placar sai das minhas corridas locais
     const me=CFG.athlete;if(!me)return;
     const B=LS.get('bonusTemp',{}),hj=new Date(),atual=atualTeste||hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0'),meses=new Set(),eu=D.acts.filter(isRun).map(r=>({date:r.date,dist:r.dist}));let mud=false;
-    const gente=PUBL.map(u=>({id:u.id,runs:u.runs||[]})).concat([{id:me,runs:eu}]);
+    const gente=PUBL.map(u=>({id:u.id,runs:u.runs||[],rk:u.rk})).concat([{id:me,runs:eu}]);
     for(const u of gente)for(const r of u.runs){const m=String(r.date).slice(0,7);if(m>=BONUS_INI&&m<atual)meses.add(m)}
     for(const m of [...meses].sort()){if(B[m])continue;
-      const L=gente.map(u=>{const rm=u.runs.filter(r=>String(r.date).slice(0,7)===m),km=rm.reduce((t,r)=>t+(r.dist||0),0)/1000,tr=rm.filter(r=>(r.dist||0)>=1000).length;return {id:u.id,pts:Math.round(km)+3*tr}}).filter(x=>x.pts>0).sort((a,b)=>b.pts-a.pts);
+      const L=gente.map(u=>{const rm=u.runs.filter(r=>String(r.date).slice(0,7)===m),o=u.rk&&u.rk[m],km=o?o.km:rm.reduce((t,r)=>t+(r.dist||0),0)/1000,tr=o?o.tr:rm.filter(r=>(r.dist||0)>=1000).length;return {id:u.id,pts:Math.round(km)+3*tr}}).filter(x=>x.pts>0).sort((a,b)=>b.pts-a.pts);
       const i=L.findIndex(x=>x.id===me),pos=L.length>=3&&i>=0&&i<3?i+1:0,mn=MESES[+m.slice(5,7)-1];
       if(i<0)continue;
       B[m]={pos,b:pos?BONUS_TEMP[pos-1]:0,n:L.length,p:i+1,pts:L[i].pts};mud=true;
@@ -6672,7 +6673,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04t'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04u'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
