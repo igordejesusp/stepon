@@ -616,6 +616,7 @@ body.desk .fcard{padding:18px}body.desk .card.blc{cursor:pointer}body.desk .card
 .pseq{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:var(--txt)}.pseq svg{width:22px;height:22px}.pseg{cursor:pointer}.pcnt{margin-top:12px;font-size:14px;color:var(--dim)}.pcnt b{color:var(--hi)}
 .capas{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.cap{height:54px;border-radius:12px;border:2px solid transparent;position:relative;padding:0;overflow:hidden}.cap small{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);color:#fff;font-size:10px;padding:2px 0;text-align:center}.cap.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(74,158,255,.4)}
 .cap.capf{grid-column:1/-1;width:100%;height:76px;background:linear-gradient(135deg,#1b2735,#0d0d0d);border:2px dashed var(--line);display:flex;align-items:center;justify-content:center;color:#fff}.cap.capf.on{border:2px solid var(--blue)}.cap.capf span{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;background:rgba(0,0,0,.5);padding:8px 14px;border-radius:99px}.cap.capf svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.9;stroke-linejoin:round}
+.obac{background:var(--cell);border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:12px;padding:10px 12px;margin:0 0 14px;font-size:14px;line-height:1.45;color:var(--hi)}.obres{margin-top:12px}
 .pcvf{position:relative;height:calc(210px + env(safe-area-inset-top));margin:calc(-70px - env(safe-area-inset-top)) -12px 0;background:#05080d}
 .pcvf::after{content:'';position:absolute;left:0;right:0;bottom:0;height:110px;background:linear-gradient(transparent,var(--fd,var(--bg)))}
 .pcvf.sf{height:calc(210px + env(safe-area-inset-top));margin:calc(-16px - env(safe-area-inset-top)) -14px 0}.pbd2.sf{margin-top:-58px}.pfhd{position:absolute;top:calc(16px + env(safe-area-inset-top));left:14px;right:14px;z-index:4;margin:0!important}@media (min-width:760px){.pcvf.sf{margin:0;height:200px;border-radius:20px;overflow:hidden}.pbd2.sf{margin-top:-52px}.pfhd{left:calc(50% - 366px);right:calc(50% - 366px)}}
@@ -3055,7 +3056,7 @@ window.usuariosAdmin=async()=>{
     const ago=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4);return m<2?'agora':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
     openSheet(cab+`<div class="stt"><div><b>${j.n}</b><small>usuários</small></div><div><b class="az">${ativos}</b><small>ativos<br>na semana</small></div><div><b>${novos}</b><small>novos<br>na semana</small></div><div><b>${j.noRanking}</b><small>no<br>ranking</small></div></div>
       <div class="stbar"><i style="width:${pct}%"></i></div><p class="stcap">${pct}% das pessoas já entraram no ranking</p>
-      <div class="lst">`+L.map(u=>`<button class="li" onclick="usuarioAbre('${esc(u.id)}')"><img class="pf" src="${esc(u.pic||frPic(u.id)||'avatar.svg')}" alt="" onerror="this.onerror=null;this.src='avatar.svg'"><span class="lt"><b>${esc(u.name)}${u.id===ADMIN_ID?' <small style="display:inline;color:var(--dim)">(você)</small>':''}</b><small>Entrou em ${d(u.t)}${u.fonte==='estimada'?' (aprox.)':''}${u.rank?` · ${u.corridas} corridas${u.at?' · visto há '+ago(u.at):''}`:' · sem ranking'}</small>${u.email?`<small>${esc(u.email)}</small>`:''}</span><span class="lg">›</span></button>`).join('')+`</div>`||'<p class="empty">Nenhum usuário ainda.</p>',1)}
+      <div class="lst">`+L.map(u=>`<button class="li" onclick="usuarioAbre('${esc(u.id)}')"><img class="pf" src="${esc(u.pic||frPic(u.id)||'avatar.svg')}" alt="" onerror="this.onerror=null;this.src='avatar.svg'"><span class="lt"><b>${esc(u.name)}${u.id===ADMIN_ID?' <small style="display:inline;color:var(--dim)">(você)</small>':''}</b><small>Entrou em ${d(u.t)}${u.fonte==='estimada'?' (aprox.)':''}${u.rank?` · ${u.corridas} corridas${u.at?' · visto há '+ago(u.at):''}`:' · sem ranking'}</small>${u.ob&&u.ob!=='pronto'?`<small style="color:var(--amber)">Primeiro uso parado em: ${esc(OBNOME[u.ob]||u.ob)}</small>`:''}${u.email?`<small>${esc(u.email)}</small>`:''}</span><span class="lg">›</span></button>`).join('')+`</div>`||'<p class="empty">Nenhum usuário ainda.</p>',1)}
   catch(e){closeSheet();toast('Não foi possível carregar: '+e.message,4200)}};
 window.pfAbre=id=>{if(!id)return;if(id===CFG.athlete){closeSheet();go('perf');return}openPerfilAmigo(id)};
 window.usuarioAbre=id=>{if(id===CFG.athlete){closeSheet();go('perf');return}const u=(window._usr||[]).find(x=>x.id===id);if(u&&!u.rank){usuarioFicha(id);return}openPerfilAmigo(id)};
@@ -3066,7 +3067,7 @@ window.usuarioFicha=async id=>{
   try{const j=await srvPost('/usuario',{alvo:id}),pf=j.perfil||{},pl=j.plano||{},d=t=>t?fmtD(new Date(t).toISOString().slice(0,10))+' '+new Date(t).toTimeString().slice(0,5):'—',kv=(t,v)=>`<div class="kv"><span>${t}</span><b>${v}</b></div>`,
       meds=(pf.meds||[]).length,REL={nenhum:'sem relógio',outro:'outro relógio'};
     openSheet(perfCab({hd:`<b>Perfil</b><button class="b sm" onclick="closeSheet()">✕</button>`,id:j.id,nome:j.name,pic:j.pic||'avatar.svg',perfil:pf,nv:null,runs:j.corridas||0,tot:j.dist||0,seg:j.seguidores,sgd:j.seguindo,sub:'Sem ranking · visão do administrador'})+
-      `<div class="lst2" style="margin-top:14px">${kv('ID',esc(j.id))}${kv('Entrou em',d(j.t))}${kv('Último backup',d(j.backupAt))}${kv('E-mail',j.email?esc(j.email):'—')}${kv('Foto de perfil',j.pic?'trocou':'não trocou')}${kv('Bio',pf.bio?'preenchida':'vazia')}${kv('Medalhas guardadas',meds)}${kv('Fotos no Feed',j.fotos)}${kv('Amigos',j.amigos)}${pl.inicio?kv('Plano iniciado em',fmtD(pl.inicio)):''}${pl.meta?kv('Meta',esc(String(pl.meta))+(isNaN(pl.meta)?'':' km')):''}${pl.relogio?kv('Relógio',esc(REL[pl.relogio]||pl.relogio)):''}${pl.dias?kv('Dias de treino',pl.dias.length):''}</div>`,1,'uf:'+id)}
+      `<div class="lst2" style="margin-top:14px">${kv('ID',esc(j.id))}${kv('Entrou em',d(j.t))}${kv('Último backup',d(j.backupAt))}${kv('E-mail',j.email?esc(j.email):'—')}${kv('Foto de perfil',j.pic?'trocou':'não trocou')}${kv('Bio',pf.bio?'preenchida':'vazia')}${kv('Medalhas guardadas',meds)}${kv('Fotos no Feed',j.fotos)}${kv('Amigos',j.amigos)}${pl.inicio?kv('Plano iniciado em',fmtD(pl.inicio)):''}${pl.meta?kv('Meta',esc(String(pl.meta))+(isNaN(pl.meta)?'':' km')):''}${pl.relogio?kv('Relógio',esc(REL[pl.relogio]||pl.relogio)):''}${pl.dias?kv('Dias de treino',pl.dias.length):''}${(pl.dor||[]).length?kv('O que atrapalha',esc(pl.dor.map(k=>(DORES.find(x=>x[0]===k)||[0,k])[1]).join(', '))):''}</div>`,1,'uf:'+id)}
   catch(e){closeSheet();toast('Não foi possível abrir: '+e.message,4200)}};
 window.denunciaResolve=async id=>{try{await srvPost('/denuncias',{acao:'resolver',id});denunciasAdmin()}catch(e){toast('Erro: '+e.message,3000)}};
 // minha conta do StepOn: ID interno, e-mail e como você entra (hoje pelo Intervals; depois, e-mail com código)
@@ -4369,21 +4370,32 @@ function histo(){
   const w4=since(28).reduce((s,a)=>s+(a.dist||0),0)/4000,L=Math.max(0,...since(56).map(a=>a.dist||0))/1000,V=curVdot();
   return {n:r.length,w4,L,V:V&&V.v};
 }
-function obInit(){const H=histo();OB.a={relogio:OB.relogio||null,meta:null,dias:[2,4,0],longo:0,km0:H.n?(H.w4<1?0:H.w4<10?7:H.w4<20?15:H.w4<35?27:40):null,t5:null,H}}
-const OBS=[{id:'conn',show:()=>!temConta()},{id:'oi'},{id:'relogio'},{id:'meta'},{id:'dias'},{id:'km0',show:()=>!OB.a||OB.a.meta!=='cam'},{id:'t5',show:()=>!!OB.a&&!OB.a.H.V&&OB.a.meta!=='cam'},{id:'via',show:()=>!!OB.a&&!!OB.a.meta&&OB.a.meta!=='cam'&&viaOn(obPF0())},{id:'fim'}];
+function obInit(){const H=histo();OB.a={relogio:OB.relogio||null,meta:null,dor:[],dias:[2,4,0],longo:0,km0:H.n?(H.w4<1?0:H.w4<10?7:H.w4<20?15:H.w4<35?27:40):null,t5:null,H}}
+const OBS=[{id:'conn',show:()=>!temConta()},{id:'oi'},{id:'relogio'},{id:'meta'},{id:'dor'},{id:'dias'},{id:'km0',show:()=>!OB.a||OB.a.meta!=='cam'},{id:'t5',show:()=>!!OB.a&&!OB.a.H.V&&OB.a.meta!=='cam'},{id:'via',show:()=>!!OB.a&&!!OB.a.meta&&OB.a.meta!=='cam'&&viaOn(obPF0())},{id:'fim'}];
 function obPF(){const p=obPF0(),a=OB.a;return {...p,...viaCampos(a,p)}}
 function obPF0(){
   const a=OB.a,H=a.H,km0=a.meta==='cam'?0:a.km0||0,L0=H.L>=1?H.L:{0:0,7:3,15:5,27:8,40:12}[km0];
   const V=H.V||vdot(5000,a.t5||(km0?2100:2700));
-  return {relogio:a.relogio,meta:a.meta,...(a.meta==='x'&&a.obj?{obj:a.obj}:{}),dias:a.dias,longo:a.longo,km0,L0:r5(L0),V:Math.round(V*10)/10,Vsrc:H.V?'historico':'chute',inicio:ymd(addD(TODAY(),1))};
+  return {relogio:a.relogio,meta:a.meta,...(a.meta==='x'&&a.obj?{obj:a.obj}:{}),...(a.dor&&a.dor.length?{dor:a.dor}:{}),dias:a.dias,longo:a.longo,km0,L0:r5(L0),V:Math.round(V*10)/10,Vsrc:H.V?'historico':'chute',inicio:ymd(addD(TODAY(),1))};
 }
+// o que mais atrapalha a pessoa hoje: muda as frases de acolhimento e a tela final (ideia de onboarding por objetivo e preocupação)
+const DORES=[['tempo','Falta de tempo','Treinos curtos e dias que cabem na sua semana'],['const','Manter a constância','Correr toda semana, mesmo que pouco'],['lesao','Medo de me machucar','Aumentar a carga com calma'],['mot','Falta de motivação','Ter vontade de sair para correr'],['comeco','Não sei por onde começar','Alguém dizer o que fazer em cada dia'],['nada','Nada disso, só quero treinar','']];
+const DOR_TXT={tempo:'cada treino cabe nos dias que você escolheu, e o longo fica no dia em que você tem mais tempo',const:'a meta é pequena e toda semana: desafios do mês e a sequência semanal mostram que você está evoluindo',lesao:'a carga sobe aos poucos, o longão nunca dá um salto grande e, a cada 4 semanas, há uma semana mais leve para o corpo assimilar',mot:'desafios do mês, conquistas e o ranking com amigos dão motivo para sair de casa',comeco:'o app diz o que fazer em cada dia, com ritmo e orientação, sem você precisar entender de treino'};
+const obAcolhe=(id,a)=>{const d=a.dor||[];
+  if(id==='dor')return 'Ótima escolha. Para o plano ficar certo para você, conta uma coisa:';
+  if(id==='dias')return d.includes('lesao')?'Vamos com calma: o plano alterna treino e descanso para o corpo se adaptar.':d.includes('tempo')?'Vamos encaixar os treinos na sua rotina. Marque só os dias em que realmente dá.':d.includes('const')?'Pouco, mas toda semana, vale mais do que muito de vez em quando.':d.includes('mot')?'Treinos variados e curtos ajudam a manter a vontade.':d.includes('comeco')?'Você não precisa saber nada: o app mostra o que fazer em cada dia.':'';
+  if(id==='km0'||id==='t5')return 'Sem pressão: pode ser aproximado. O app ajusta o ritmo conforme você corre.';
+  return ''};
+// guarda em que passo cada pessoa está, para o administrador ver onde o primeiro uso trava
+let OBT='';const OBNOME={conn:'Entrar',oi:'Boas-vindas',relogio:'Relógio',meta:'Objetivo',dor:'O que atrapalha',dias:'Dias',km0:'Km por semana',t5:'Tempo de 5 km',via:'Sua carga',fim:'Plano pronto'};
+function obTrack(id){if(!temConta()||OBT===id)return;OBT=id;srvPost('/onb',{passo:id}).catch(()=>{})}
 function rOB(){
   const el=$('#ini');if(temConta()&&!OB.a)obInit();
   const st=OBS.filter(s=>!s.show||s.show());OB.i=clamp(OB.i,0,st.length-1);const s=st[OB.i],a=OB.a||{relogio:OB.relogio};
   const q=v=>typeof v==='string'?`'${v}'`:v;
   const o=(k,v,t,sub)=>`<button class="opt ${a[k]===v?'on':''}" onclick="obSet('${k}',${q(v)})"><span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`;
   let h=s.id==='conn'?'':`<div class="row" style="justify-content:space-between;margin-bottom:8px">${OB.i>0?`<button class="b sm" onclick="obGo(-1)">◀ Voltar</button>`:OB.force?`<button class="b sm" onclick="obCancel()">Cancelar</button>`:'<span></span>'}<span class="meta">${OB.i+1} de ${st.length}</span></div><div class="bar" style="margin-bottom:18px"><i style="width:${(OB.i+1)/st.length*100}%"></i></div>`;
-  if(s.id==='conn')h+=`<div style="text-align:center;margin:18px 0 16px"><img src="logo.svg" alt="" style="height:96px"></div><div class="obh" style="text-align:center">Bem-vindo ao StepOn</div><p class="obp" style="text-align:center">Treino pronto, guiado e no seu ritmo. Para começar, entre com o Intervals.icu: o site gratuito que guarda as suas corridas e conversa com vários relógios.</p>
+  if(s.id==='conn')h+=`<div style="text-align:center;margin:18px 0 16px"><img src="logo.svg" alt="" style="height:96px"></div><div class="obh" style="text-align:center">Bem-vindo ao StepOn</div><p class="obp" style="text-align:center">Chegue ao seu objetivo de corrida sem se machucar e sem desistir pelo caminho: um plano feito para você, treino a treino, no seu ritmo. Para começar, entre com o Intervals.icu: o site gratuito que guarda as suas corridas e conversa com vários relógios.</p>
     ${btnEntrar('min-height:56px;font-size:16px')}
     <p class="meta" style="margin:8px 0 16px;text-align:center;line-height:1.5">É de graça e leva uns 3 minutos. Você entra com a sua conta do Intervals, ou cria uma na hora, e autoriza o app. Não precisa copiar chave nenhuma. Depois do login, perguntamos sobre o seu relógio e montamos o plano.</p>
     <details class="card"><summary><span>Prefiro colar o ID e a chave</span></summary><div style="margin-top:10px"><div class="card"><div class="cs"><i>1</i><div><b>Tenha uma conta no Intervals</b><p class="empty">O cadastro é gratuito. Já tem conta? Pule para o passo 2.</p></div></div><a class="b full" href="https://intervals.icu/" target="_blank" rel="noopener">Abrir o Intervals.icu</a></div>
@@ -4396,6 +4408,9 @@ function rOB(){
     <p class="empty" style="margin-top:8px"><b style="color:var(--hi)">Tenho relógio Garmin.</b> No Intervals, em Settings, abra Connections e ligue o Garmin: as corridas passam a chegar sozinhas.</p>
     <p class="empty" style="margin-top:8px"><b style="color:var(--hi)">Não uso relógio.</b> Sem relógio, o Intervals serve só de arquivo: é onde ficam guardadas as corridas que você grava pelo app.</p>
     <p class="empty" style="margin-top:8px"><b style="color:var(--hi)">Meu relógio não conversa com o Intervals.</b> Tudo bem. Você segue os treinos pelo app e grava as corridas pelo próprio celular.</p></details>`;
+  {const ac=obAcolhe(s.id,a);if(ac)h+=`<div class="obac">${esc(ac)}</div>`}
+  obTrack(s.id);
+  if(s.id==='dor'){h+=`<div class="obh">O que mais atrapalha você hoje?</div><p class="obp">Escolha até 2. Cada resposta muda o plano e as orientações.</p>${DORES.map(([k,t,sub])=>`<button class="opt ${(a.dor||[]).includes(k)?'on':''}" onclick="obDor('${k}')"><span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`).join('')}<button class="b pri full" style="margin-top:12px" onclick="obGo(1)"${(a.dor||[]).length?'':' disabled'}>Continuar</button>`}
   if(s.id==='oi'){const H=a.H,nm=((D.athlete||{}).name||'').split(' ')[0];
     h+=`<div class="obh">Vamos montar o seu plano${nm?', '+esc(nm):''}</div><p class="obp">São poucas perguntas rápidas. Com as respostas e o seu histórico, o app monta os treinos semana a semana.</p>
     ${H.n?`<div class="card"><div class="lbl">Seu histórico no Intervals</div><div class="grid g3" style="margin-top:6px"><div class="cell"><div class="lbl">Corridas</div><span class="num">${H.n}</span></div><div class="cell"><div class="lbl">Km/semana</div><span class="num">${H.w4.toFixed(1)}</span><div class="meta">últ. 4 sem.</div></div><div class="cell"><div class="lbl">Maior</div><span class="num">${H.L.toFixed(1)}<small> km</small></span><div class="meta">últ. 8 sem.</div></div></div></div>`:D.strava?`<div class="card alert"><p class="empty" style="color:var(--txt)">Suas corridas chegam ao Intervals pelo Strava, e o Strava não deixa outros apps lerem esses dados. Pode seguir com o plano. Depois, no intervals.icu → Configurações → Conexões, ligue o relógio direto (Garmin Connect, Coros, Polar, Suunto ou Wahoo) para as corridas aparecerem aqui e contarem no ranking e no mapa.</p></div>`:`<div class="card"><p class="empty">Ainda não há corridas no seu Intervals. Sem problema: o plano começa leve. Para as próximas chegarem, ligue o relógio no intervals.icu → Configurações → Conexões.</p></div>`}
@@ -4423,7 +4438,9 @@ function rOB(){
   if(s.id==='via')h+=viaHtml(a,obPF(),'obGo(1)');
   if(s.id==='fim'){const pf=obPF(),P=genPlan(pf),M=metaDe(pf),Z=zonesFor(pf.V),w1=P.filter(p=>p.date<ymd(addD(monday(parseD(P[0].date)),7)));
     const lg=P.filter(p=>p.tipo==='longo'),wk={};P.forEach(p=>{const k=ymd(monday(parseD(p.date)));wk[k]=(wk[k]||0)+p.km});const pico=Math.max(...Object.values(wk));
+    const dz=(a.dor||[]).filter(k=>DOR_TXT[k]);
     h+=`<div class="obh">Seu plano está pronto</div><p class="obp">${M.n} · ${Object.keys(wk).length} semanas · de ${fmtD(P[0].date)} a ${fmtD(P[P.length-1].date)}</p>
+    <div class="card obres"><div class="lbl" style="color:var(--blue)">Como este plano cuida de você</div><p class="empty" style="margin-top:6px;color:var(--txt)">${dz.length?dz.map(k=>`<b style="color:var(--hi)">${esc(DORES.find(x=>x[0]===k)[1])}:</b> ${DOR_TXT[k]}.`).join('<br><br>'):`Em ${Object.keys(wk).length} semanas, com ${pf.dias.length} treinos por semana, você chega a <b style="color:var(--hi)">${esc(M.n)}</b>. A carga sobe aos poucos e, a cada 4 semanas, há uma semana mais leve.`}</p></div>
     <div class="grid g3"><div class="cell"><div class="lbl">Treinos</div><span class="num">${P.length}</span></div><div class="cell"><div class="lbl">Pico/sem.</div><span class="num">${Math.round(pico)}<small> km</small></span></div><div class="cell"><div class="lbl">Ritmo leve</div><span class="num" style="font-size:14px">${fmtP(Z.E[0])}–${fmtP(Z.E[1])}</span></div></div>
     <div class="sec">PRIMEIRA SEMANA</div>${w1.map(p=>{const d=parseD(p.date);return `<div class="day"><div class="d"><span>${DOW[d.getDay()]}</span><b>${pad(d.getDate())}</b></div><div class="pl">${esc(p.titulo)}<div class="meta">${kmTxt(p.km)} km</div></div><span class="tag">${tipoIc[p.tipo]}</span></div>`}).join('')}
     ${lg.length>1?`<p class="empty" style="margin-top:8px">O longão vai de ${kmTxt(lg[0].km)} km até ${kmTxt(Math.max(...lg.map(p=>p.km)))} km. A cada 4 semanas, uma semana mais leve para o corpo assimilar.</p>`:''}
@@ -4431,6 +4448,7 @@ function rOB(){
   el.innerHTML=h;
   if($('#c-go'))connStatus();
 }
+window.obDor=k=>{const a=OB.a;let d=(a.dor||[]).slice();if(k==='nada')d=d.includes('nada')?[]:['nada'];else{d=d.filter(x=>x!=='nada');d=d.includes(k)?d.filter(x=>x!==k):d.concat(k).slice(-2)}a.dor=d;rOB()};
 window.obGo=n=>{OB.i+=n;$('#v-ini').scrollTop=0;rOB()};
 window.obEntende=()=>{const t=($('#ob-txt')||{}).value||'';if(t.trim().length<4)return toast('Escreva o seu objetivo');OB.obj=entendeObj(t);OB.escreve=1;rOB()};
 window.obUsaObj=()=>{const o={...(OB.obj||{})},v=id=>($('#'+id)||{}).value||'';
@@ -4443,7 +4461,7 @@ window.obUsaObj=()=>{const o={...(OB.obj||{})},v=id=>($('#'+id)||{}).value||'';
 window.obSet=(k,v)=>{if(OB.a)OB.a[k]=v;else OB[k]=v;obGo(1)};
 window.obDia=d=>{const a=OB.a;a.dias=a.dias.includes(d)?a.dias.filter(x=>x!==d):a.dias.concat(d);a.longo=ORD.filter(x=>a.dias.includes(x)).pop(); rOB()}; // o longão fica no último dia escolhido da semana (ex.: ter, qui e dom → domingo)
 window.obConn=async()=>{const a=await connTry();if(!a)return;saveCfg();LS.set('recria',Date.now());toast('CONECTADO // '+(a.name||''),2500);OB={i:0,a:null};await sync(0)};
-window.obDone=()=>{PF=obPF();LS.set('pf',PF);OB={i:0,a:null};
+window.obDone=()=>{OBT='';srvPost('/onb',{passo:'pronto'}).catch(()=>{});PF=obPF();LS.set('pf',PF);OB={i:0,a:null};
   // a meta do objetivo entra (ou é atualizada) nos Desafios
   const M=metaDe(PF),P=genPlan(PF);
   if(M&&M.d){const L=metas().filter(x=>x.id!=='plano');L.push({id:'plano',tipo:'corrida',nome:M.n.toUpperCase(),dist:M.dist,...(M.alvo?{tempo:M.alvo}:{}),ini:PF.inicio,fim:P.length?P[P.length-1].date:PF.inicio});L.sort((a,b)=>a.fim<b.fim?-1:1);LS.set('metas',L)}
@@ -6674,7 +6692,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04v'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-04w'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},

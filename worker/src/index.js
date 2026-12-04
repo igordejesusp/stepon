@@ -375,7 +375,7 @@ async function usuarios(env) {
   const out = await Promise.all(lista.map(async (id) => {
     const a = A.get(id), [pio, uid, bk] = await Promise.all([env.BR.get('pio:' + id, 'json'), pequeno ? env.BR.get('prov:intervals:' + id) : null, !a && pequeno ? env.BR.get('u:' + id, 'json') : null]);
     const c = uid ? await env.BR.get('acc:' + uid, 'json') : null, foto = bk && bk.dados && typeof bk.dados.foto === 'string' && bk.dados.foto.length < 45000 ? bk.dados.foto : '';
-    return { id, name: (a && a.name) || (pio && pio.nome) || id, t: (pio && pio.t) || null, fonte: pio && pio.fonte, rank: !!a, at: (a && a.at) || (bk && bk.at) || null,
+    return { id, name: (a && a.name) || (pio && pio.nome) || id, t: (pio && pio.t) || null, fonte: pio && pio.fonte, rank: !!a, ob: ob && ob.p || '', at: (a && a.at) || (bk && bk.at) || null,
       corridas: a ? (a.runs || []).length : 0, pic: a && typeof a.pic === 'string' && (a.pic.startsWith('http') || a.pic.startsWith('data:image/jpeg')) ? a.pic : foto, email: c && c.email || '', emailOk: !!(c && c.emailOk) };
   }));
   out.sort((x, y) => (y.t || 0) - (x.t || 0));
@@ -489,7 +489,7 @@ async function excluirConta(env, id) {
   const uidc = await env.BR.get('prov:intervals:' + id);
   if (uidc) { const cc = await env.BR.get('acc:' + uidc, 'json'); if (cc && cc.email) await env.BR.delete('em:' + cc.email); await env.BR.delete('acc:' + uidc); }
   await env.BR.delete('prov:intervals:' + id);
-  for (const k of ['a:' + id, 'xr:' + id, 'u:' + id, 'g:' + id, 'm:' + id, 'bl:' + id, 'f:' + id, 'pio:' + id, 'av:' + id + ':p', 'av:' + id + ':c']) await env.BR.delete(k);
+  for (const k of ['a:' + id, 'xr:' + id, 'u:' + id, 'g:' + id, 'm:' + id, 'bl:' + id, 'f:' + id, 'pio:' + id, 'av:' + id + ':p', 'av:' + id + ':c', 'ob:' + id]) await env.BR.delete(k);
   await trocaNoSnap(env, id, null);
   // marca a exclusão: um app ainda aberto em outro aparelho não recria o perfil, o ranking nem o backup (só um login novo libera)
   await env.BR.put('fora:' + id, String(Date.now()));
@@ -680,6 +680,17 @@ export default {
       return json(req, (await env.BR.get('g:' + dono, 'json')) || [], 200, { 'Cache-Control': 'no-store' });
     }
 
+    // em que passo do primeiro uso (questionário) cada pessoa está: o administrador vê onde trava
+    if (req.method === 'POST' && url.pathname === '/onb') {
+      let b;
+      try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json inválido' }, 400); }
+      const a = await confere(b.athlete, b.key, b.token);
+      if (!a) return json(req, { erro: 'chave não confere com o atleta' }, 403);
+      if (!/^[a-z0-9]{2,12}$/.test(String(b.passo || ''))) return json(req, { erro: 'passo inválido' }, 400);
+      const k = 'ob:' + b.athlete, atual = await env.BR.get(k, 'json');
+      if (!atual || atual.p !== 'pronto' || b.passo === 'pronto') await env.BR.put(k, JSON.stringify({ p: b.passo, t: Date.now() }));
+      return json(req, { ok: true });
+    }
     // foto de perfil (k=p) e de capa (k=c) em alta qualidade: o registro público guarda só a miniatura; a grande fica aqui e é lida ao tocar na foto
     if (req.method === 'GET' && url.pathname === '/avatar') {
       const id = url.searchParams.get('id') || '', k = url.searchParams.get('k') === 'c' ? 'c' : 'p';
