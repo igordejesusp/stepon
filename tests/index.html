@@ -37,6 +37,8 @@ async function rodar(){
   // ----- segurança (auditoria 04/12)
   teste('id de corrida de outra pessoa não escapa do HTML do Feed (XSS)',()=>{reset();const mau="x');alert(1);('";const h=E("feedCard("+JSON.stringify({id:mau,dono:'i9',nome:'A',pic:'',date:'2026-12-01T07:00',titulo:'t',dist:5000,mov:1500,run:1,abre:1})+")");ok(!/alert\(1\)/.test(h)&&!h.includes("');"),'id cru no HTML: '+h.slice(0,200))});
   teste('capa de perfil com aspas não entra no estilo da capa',()=>{reset();const h=E("perfCab({id:'i9',perfil:{capa:'foto',capaImg:\"data:image/jpeg;base64,AA');background:url(http://x\"}})");ok(!/http:\/\/x/.test(h),'capa maliciosa aceita')});
+  teste('medalha com imagem maliciosa não escapa do atributo (XSS do admin)',()=>{reset();const h=E("medIcon("+JSON.stringify({n:'m',img:'data:image/jpeg;base64,AA"><img src=x onerror=alert(1)>'})+",80)");ok(!/onerror/.test(h)||!/<img src=x/.test(h),'img maliciosa aceita')});
+  teste('id de mapa com aspas não escapa do atributo data-map',()=>{reset();const h=E("mapBox("+JSON.stringify('a"><img src=x onerror=alert(1)>')+",190)");ok(!/<img src=x/.test(h),'id cru no HTML')});
   // ----- armazenamento e histórico
   teste('armazenamento cheio apaga só cache e grava o dado importante',()=>{reset();const real=w.Storage.prototype.setItem;let lim=300*1024;const tot=()=>{let t=0;for(let i=0;i<w.localStorage.length;i++){const k=w.localStorage.key(i);t+=k.length+w.localStorage.getItem(k).length}return t};
     w.Storage.prototype.setItem=function(k,v){if(tot()-(this.getItem(k)||'').length+k.length+String(v).length>lim){throw new w.DOMException('x','QuotaExceededError')}return real.call(this,k,v)};

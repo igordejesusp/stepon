@@ -150,6 +150,41 @@ function limpaX(x) {
   return o;
 }
 
+// perfil público: bio, link, selos e capa (tudo curto e validado). Usado ao publicar e ao mostrar o perfil de outra pessoa (ficha do admin)
+function perfilLimpo(b) {
+      const pr = b && typeof b === 'object' ? b : {};
+      const limpa = (x, n) => String(x || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+      const perfil = {
+        // fd:0 = a pessoa não quer aparecer no Feed de quem não a segue
+        fd: pr.fd === 0 ? 0 : undefined,
+        bio: limpa(pr.bio, 160),
+        link: /^https?:\/\/[^\s<>"']{3,118}$/i.test(String(pr.link || '')) ? String(pr.link) : '',
+        capaImg: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(pr.capaImg || '')) && String(pr.capaImg).length <= 60000 ? String(pr.capaImg) : '',
+        capa: /^[a-z0-9]{2,12}$/.test(String(pr.capa || '')) ? String(pr.capa) : '',
+        seg: Number.isFinite(+pr.seg) && +pr.seg >= 0 && +pr.seg <= 99999 ? Math.round(+pr.seg) : undefined,
+        sgd: Number.isFinite(+pr.sgd) && +pr.sgd >= 0 && +pr.sgd <= 99999 ? Math.round(+pr.sgd) : undefined,
+        // medalhas guardadas pela pessoa: até 12, texto curto e foto pequena (tudo validado)
+        meds: (Array.isArray(pr.meds) ? pr.meds : []).slice(0, 12).map((m) => {
+          if (!m || typeof m !== 'object') return null;
+          const n = limpa(m.n, 60);
+          if (!n) return null;
+          const k = Number.isFinite(+m.k) && +m.k > 0 && +m.k < 1e6 ? Math.round(+m.k) : undefined;
+          const t = Number.isFinite(+m.t) && +m.t > 0 && +m.t <= 864000 ? Math.round(+m.t) : undefined;
+          const img = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.img || '')) && String(m.img).length <= 23000 ? String(m.img) : undefined;
+          // formato da medalha: 'c' redonda, 'r' quadrada ou um contorno (até 90 pontos em milésimos da imagem)
+          const s = m.s === 'r' ? 'r' : Array.isArray(m.s) && m.s.length >= 6 && m.s.length <= 180 && m.s.length % 2 === 0 && m.s.every((v) => Number.isFinite(+v)) ? m.s.map((v) => Math.max(0, Math.min(1000, Math.round(+v)))) : 'c';
+          return {
+            u: MP_ID.test(String(m.u || '')) ? String(m.u) : undefined,
+            id: /^[a-z0-9]{3,16}$/i.test(String(m.id || '')) ? String(m.id) : undefined, n,
+            d: /^\d{4}-\d{2}-\d{2}$/.test(String(m.d || '')) ? String(m.d) : '', k, t, l: limpa(m.l, 40), o: limpa(m.o, 140),
+            sp: /^(co|tl|tr|du|ci|na|ou)$/.test(String(m.sp || '')) ? String(m.sp) : undefined, v: m.v === 'p' ? 'p' : 'l', e: /^(ouro|prata|bronze|final)$/.test(String(m.e || '')) ? String(m.e) : undefined, img, s: img ? s : undefined,
+            c: /^#[0-9a-f]{6}$/i.test(String(m.c || '')) || m.c === 'n' ? String(m.c) : undefined,
+          };
+        }).filter(Boolean),
+      };
+      return perfil;
+}
+
 // ---------- leitura de atividade "só amigos" ----------
 // as leituras por GET aceitam credencial opcional nos cabeçalhos; sem ela (ou sem amizade), atividade "só amigos" fica escondida
 async function quemLe(req) {
@@ -414,7 +449,7 @@ async function usuarioDetalhe(env, id) {
   const [pio, a, bk, uid, g, f] = await Promise.all([env.BR.get('pio:' + id, 'json'), env.BR.get('a:' + id, 'json'), env.BR.get('u:' + id, 'json'), env.BR.get('prov:intervals:' + id), env.BR.get('g:' + id, 'json'), env.BR.get('f:' + id, 'json')]);
   if (!pio && !a && !bk && !uid) return { erro: 'pessoa não encontrada' };
   const c = uid ? await env.BR.get('acc:' + uid, 'json') : null, d = (bk && bk.dados) || {};
-  const perfil = (a && a.perfil) || d.perfil || {}, pic = (a && a.pic) || (typeof d.foto === 'string' ? d.foto : '');
+  const perfil = perfilLimpo((a && a.perfil) || d.perfil || {}), pic = (a && a.pic) || (typeof d.foto === 'string' ? d.foto : '');
   const runs = a ? (a.runs || []) : [];
   return { ok: true, id, name: (a && a.name) || (pio && pio.nome) || id, pic, perfil, rank: !!a, t: (pio && pio.t) || null, at: (a && a.at) || null, backupAt: (bk && bk.at) || null,
     corridas: runs.length, dist: runs.reduce((t, r) => t + (r.dist || 0), 0), xp: a ? a.xp : null, email: c && c.email || '', emailOk: !!(c && c.emailOk),
@@ -635,7 +670,13 @@ export default {
       else if (await env.BR.get('fora:' + b.athlete)) return json(req, { ok: false, fora: true });
       // cada corrida guarda o relógio usado (dev) e a visibilidade: v:'a' = só amigos. (Corrida "só eu" nem chega aqui: o app não envia.)
       const runs = (Array.isArray(b.runs) ? b.runs : []).filter((r) => r && typeof r === 'object' && typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) && typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?$/.test(r.date)).slice(0, 200)
-        .map((r) => ({ ...r, name: typeof r.name === 'string' && r.name ? r.name.slice(0, 60) : undefined, dev: typeof r.dev === 'string' && r.dev ? r.dev.slice(0, 40) : undefined, v: r.v === 'a' ? 'a' : undefined }));
+        .map((r) => {
+          const num = (v, mi, ma) => (Number.isFinite(+v) && v !== null && v !== '' && +v >= mi && +v <= ma ? +v : undefined);
+          const best = {};
+          if (r.best && typeof r.best === 'object') for (const d of ['1000', '3000', '5000', '10000', '21097.5']) { const t = num(r.best[d], 30, 86400); if (t !== undefined) best[d] = Math.round(t); }
+          const map = Array.isArray(r.map) ? r.map.slice(0, 400).filter((q) => Array.isArray(q) && Number.isFinite(+q[0]) && Number.isFinite(+q[1]) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180).map((q) => [+q[0], +q[1]]) : null;
+          return { id: r.id, date: r.date, x: r.x, name: typeof r.name === 'string' && r.name ? r.name.slice(0, 60) : undefined, dist: num(r.dist, 0, 1e6), mov: num(r.mov, 0, 864000), elev: r.elev == null ? null : num(r.elev, -1000, 30000), best, map: map && map.length > 2 ? map : null, dev: typeof r.dev === 'string' && r.dev ? r.dev.slice(0, 40) : undefined, v: r.v === 'a' ? 'a' : undefined };
+        });
       // foto: a escolhida no app (JPEG pequeno) ou a do Intervals; "/no-profile-pic.png" (sem foto) vira vazio
       const foto = typeof b.foto === 'string' && b.foto.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.foto) ? b.foto : '';
       const doIcu = /^https:\/\//.test(a.profile_medium || '') ? a.profile_medium : '';
@@ -649,36 +690,7 @@ export default {
         return p.length >= 3 ? { d: z.d, h, r, p, v: z.v === 'a' ? 'a' : undefined } : null;
       }).filter(Boolean);
       // perfil público: bio, link, selos e capa (tudo curto e validado)
-      const pr = b.perfil && typeof b.perfil === 'object' ? b.perfil : {};
-      const limpa = (x, n) => String(x || '').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
-      const perfil = {
-        // fd:0 = a pessoa não quer aparecer no Feed de quem não a segue
-        fd: pr.fd === 0 ? 0 : undefined,
-        bio: limpa(pr.bio, 160),
-        link: /^https?:\/\/[^\s<>"']{3,118}$/i.test(String(pr.link || '')) ? String(pr.link) : '',
-        capaImg: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(pr.capaImg || '')) && String(pr.capaImg).length <= 60000 ? String(pr.capaImg) : '',
-        capa: /^[a-z0-9]{2,12}$/.test(String(pr.capa || '')) ? String(pr.capa) : '',
-        seg: Number.isFinite(+pr.seg) && +pr.seg >= 0 && +pr.seg <= 99999 ? Math.round(+pr.seg) : undefined,
-        sgd: Number.isFinite(+pr.sgd) && +pr.sgd >= 0 && +pr.sgd <= 99999 ? Math.round(+pr.sgd) : undefined,
-        // medalhas guardadas pela pessoa: até 12, texto curto e foto pequena (tudo validado)
-        meds: (Array.isArray(pr.meds) ? pr.meds : []).slice(0, 12).map((m) => {
-          if (!m || typeof m !== 'object') return null;
-          const n = limpa(m.n, 60);
-          if (!n) return null;
-          const k = Number.isFinite(+m.k) && +m.k > 0 && +m.k < 1e6 ? Math.round(+m.k) : undefined;
-          const t = Number.isFinite(+m.t) && +m.t > 0 && +m.t <= 864000 ? Math.round(+m.t) : undefined;
-          const img = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.img || '')) && String(m.img).length <= 23000 ? String(m.img) : undefined;
-          // formato da medalha: 'c' redonda, 'r' quadrada ou um contorno (até 90 pontos em milésimos da imagem)
-          const s = m.s === 'r' ? 'r' : Array.isArray(m.s) && m.s.length >= 6 && m.s.length <= 180 && m.s.length % 2 === 0 && m.s.every((v) => Number.isFinite(+v)) ? m.s.map((v) => Math.max(0, Math.min(1000, Math.round(+v)))) : 'c';
-          return {
-            u: MP_ID.test(String(m.u || '')) ? String(m.u) : undefined,
-            id: /^[a-z0-9]{3,16}$/i.test(String(m.id || '')) ? String(m.id) : undefined, n,
-            d: /^\d{4}-\d{2}-\d{2}$/.test(String(m.d || '')) ? String(m.d) : '', k, t, l: limpa(m.l, 40), o: limpa(m.o, 140),
-            sp: /^(co|tl|tr|du|ci|na|ou)$/.test(String(m.sp || '')) ? String(m.sp) : undefined, v: m.v === 'p' ? 'p' : 'l', e: /^(ouro|prata|bronze|final)$/.test(String(m.e || '')) ? String(m.e) : undefined, img, s: img ? s : undefined,
-            c: /^#[0-9a-f]{6}$/i.test(String(m.c || '')) || m.c === 'n' ? String(m.c) : undefined,
-          };
-        }).filter(Boolean),
-      };
+      const perfil = perfilLimpo(b.perfil);
       // os detalhes (x) saem do resumo e vão para 'xr:<atleta>', lidos só quando um amigo abre a corrida
       const X = {};
       for (const r of runs) { if (r.x) { const x = limpaX(r.x); if (x && r.id != null) X[String(r.id).slice(0, 40)] = { ...x, v: r.v }; } delete r.x; }
