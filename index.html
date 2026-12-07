@@ -997,6 +997,10 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .rcrow{display:flex;gap:12px;margin-top:2px}.rcrow>div{flex:1;padding:14px 12px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}.rcrow small{display:block;font-size:11px;color:rgba(255,255,255,.7);margin-bottom:3px}.rcrow b{font-size:19px;font-weight:800;white-space:nowrap}
 .rcsh{margin:6px 0 16px;display:flex;filter:drop-shadow(0 6px 22px rgba(74,158,255,.55))}
 .rcbt{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+#rcp .rcbt{gap:12px;margin-top:30px;pointer-events:auto}#rcp .rcbt .b{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;margin:0;min-height:54px;padding:0 20px;border-radius:16px;font-size:16px;font-weight:700;letter-spacing:.01em;text-transform:none}
+#rcp .rcbt .b.pri{background:linear-gradient(180deg,#5aa9ff,#2f7be8);border:0;color:#fff;box-shadow:0 8px 22px rgba(47,123,232,.38)}
+#rcp .rcbt .b:not(.pri){background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#rcp .rcbt .ciclx{margin:4px auto 0;color:rgba(255,255,255,.65);font-size:14px;padding:8px 14px}
 .rcc{position:relative;overflow:hidden;cursor:pointer;background:linear-gradient(160deg,#1f6fe0,#0a1c4d 70%);border:1px solid rgba(143,196,255,.35);color:#fff}.rcc .rccg{position:absolute;right:-50px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(closest-side,rgba(143,208,255,.55),transparent 70%)}.rcc>*{position:relative}.rcc .rck{color:#cfe6ff;margin-bottom:8px}.rcc h2{margin:0 0 6px;font-size:22px;color:#fff}.rcc p{margin:0 0 12px;color:rgba(255,255,255,.85);font-size:14px;line-height:1.45}.rccb{display:inline-block;padding:9px 16px;border-radius:999px;background:#fff;color:#0a1c4d;font-weight:800;font-size:14px}
 .cgg{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:6px 4px 12px}
 .cgc{position:relative;aspect-ratio:9/16;padding:0;border:0;border-radius:22px;overflow:hidden;background:conic-gradient(#3a3f46 25%,#2b3036 0 50%,#3a3f46 0 75%,#2b3036 0) 0 0/24px 24px;outline:3px solid transparent;outline-offset:3px;cursor:pointer}
@@ -6714,7 +6718,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-07a'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-07b'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
