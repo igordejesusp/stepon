@@ -171,14 +171,13 @@ svg.ch{width:100%;display:block}
 .plt{height:8px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:6px}.plt i{display:block;height:100%;width:0;background:#4a9eff;border-radius:4px;transition:width .25s}.plb.ok .plt i{background:#2ecc71}.plb.alto .plt i{background:#ff9f1a}
 .plm{width:30px;height:30px;border-radius:50%;border:3px solid #4a9eff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:grab}
 #pl-dlg{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center}.pld{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;max-height:80%;overflow:auto}
-#tour{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}#tour.on{display:flex}
-.tr-top{display:flex;align-items:center;gap:12px;padding:14px 18px 6px;flex:none}.tr-dots{flex:1;display:flex;gap:5px}.tr-dots i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .25s}.tr-dots i.on{background:var(--blue)}.tr-dots i.ok{background:var(--blue);opacity:.45}
-.tr-pula{border:0;background:transparent;color:var(--dim);font-size:15px;font-weight:600;padding:8px 4px;cursor:pointer;font-family:inherit}
-.tr-box{flex:1;overflow:auto;padding:18px 22px 10px;max-width:560px;width:100%;margin:0 auto}.tr-box.in{animation:trIn .28s ease-out}@keyframes trIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-.tr-ic{width:96px;height:96px;border-radius:28px;display:grid;place-items:center;color:var(--c);background:linear-gradient(145deg,color-mix(in srgb,var(--c) 28%,transparent),color-mix(in srgb,var(--c) 8%,transparent));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);margin:6px 0 18px}.tr-ic svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.tr-box h2{font-size:30px;line-height:1.1;margin:0 0 6px;color:var(--hi);letter-spacing:-.01em}.tr-s{font-size:17px;color:var(--dim);margin:0 0 18px;line-height:1.4}
-.tr-l{display:flex;flex-direction:column;gap:10px}.tr-i{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px}.tr-i>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);margin-top:7px}.tr-i b{display:block;font-size:16px;color:var(--hi);margin-bottom:2px}.tr-i span{font-size:14.5px;color:var(--txt);line-height:1.45}
-.tr-bt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px calc(18px + env(safe-area-inset-bottom));flex:none;max-width:560px;width:100%;margin:0 auto}.tr-v{border:0;background:transparent;color:var(--dim);font-size:16px;font-weight:600;padding:12px 8px;cursor:pointer;font-family:inherit}.tr-n{flex:1;max-width:300px;margin-left:auto;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:700;padding:16px;cursor:pointer;font-family:inherit}
+#tour{position:fixed;inset:0;z-index:80;display:none}#tour.on{display:block}
+.tr-bg{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(6,10,16,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tr-ring{position:absolute;pointer-events:none;box-shadow:0 0 0 2.5px #fff,0 0 0 6px rgba(74,158,255,.45),0 0 26px 6px rgba(74,158,255,.55);animation:trPulso 1.6s ease-in-out infinite}@keyframes trPulso{50%{box-shadow:0 0 0 2.5px #fff,0 0 0 9px rgba(74,158,255,.25),0 0 30px 10px rgba(74,158,255,.4)}}
+.tr-ar{position:absolute;width:30px;height:34px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));animation:trSalta .9s ease-in-out infinite}.tr-ar.up{animation-name:trSobe}@keyframes trSalta{50%{transform:translateY(7px)}}@keyframes trSobe{50%{transform:translateY(-7px)}}
+.tr-tip{position:absolute;width:min(330px,calc(100vw - 28px));background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.45)}.tr-tip.tr-c{width:min(360px,calc(100vw - 28px));padding:22px 20px 14px}
+.tr-tip b{display:block;font-size:19px;color:var(--hi);margin-bottom:6px}.tr-tip p{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--txt)}
+.tr-bt{display:flex;align-items:center;gap:10px}.tr-n{flex:1;text-align:center;font-size:12px;color:var(--dim);font-weight:600}.tr-pula,.tr-v{border:0;background:transparent;color:var(--dim);font-size:14.5px;font-weight:600;padding:9px 4px;cursor:pointer;font-family:inherit}.tr-go{border:0;border-radius:13px;background:var(--blue);color:#fff;font-size:15px;font-weight:700;padding:11px 20px;cursor:pointer;font-family:inherit}
 .rh-hero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 30%,transparent),color-mix(in srgb,#8f7bff 16%,transparent));border:1px solid color-mix(in srgb,var(--blue) 35%,transparent);margin-bottom:14px}.rh-hero .ri{flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--blue);color:#fff}.rh-hero svg,.rh-st .ri svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.rh-hero b{display:block;font-size:19px;color:var(--hi);margin-bottom:3px}.rh-hero span{font-size:14px;color:var(--txt);line-height:1.4}
 .rh-st{display:flex;gap:13px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;position:relative}.rh-st .ri{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}.rh-st .ri svg{width:24px;height:24px}.rh-st .n{position:absolute;top:10px;right:14px;font-size:26px;font-weight:800;color:var(--c);opacity:.22}.rh-st>div>b{display:block;font-size:16.5px;color:var(--hi);margin-bottom:3px}.rh-st p{margin:0;font-size:14.5px;line-height:1.5;color:var(--txt)}.rh-st p b{color:var(--hi)}
 .rh-ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.rh-ch i{font-style:normal;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
@@ -5369,7 +5368,7 @@ function infoTerr(){const M=MODO(),tot=TD.reduce((s,o)=>s+o.km2,0),np=people().l
   $('#c-info').textContent=TD.length?`${M==='a'?(np>1?`${np-1} ${np===2?'seguindo':'seguindo'}`:'só você'):`${np} ${np===1?'atleta':'atletas'}`} · ${fmtKm2(tot)} dominados`:(M==='a'&&np<2?'Siga pessoas e corra para dominar áreas':'Feche um circuito correndo para dominar uma área')}
 function rComp(){
   const el=$('#comp'),M=MODO();
-  if(!$('#cmap'))el.innerHTML=`<div id="cmap"></div><div class="cbar"><div class="cr"><div class="seg" id="c-seg"><button data-m="a" onclick="setModo('a')">SEGUINDO</button><button data-m="g" onclick="setModo('g')">GERAL</button></div><button class="chip b" onclick="openRotas()">PLANEJAR ROTA</button></div><div class="cr"><span class="chip" id="c-info">CARREGANDO…</span><button class="chip b" id="c-add" onclick="openSeg('g')">+ SEGUIR</button></div></div><button class="fab fabl" onclick="openRank()" aria-label="Ranking"><span class="fem">🏆</span><i id="c-rkd" class="rkd"></i></button><button class="fab" onpointerdown="locHold(1)" onpointerup="locHold(0)" onpointerleave="locHold(0)" onpointercancel="locHold(0)" oncontextmenu="return false" onclick="locToque()" aria-label="Onde estou"><i class="bola"></i></button>`;
+  if(!$('#cmap'))el.innerHTML=`<div id="cmap"></div><div class="cbar"><div class="cr"><div class="seg" id="c-seg"><button data-m="a" onclick="setModo('a')">SEGUINDO</button><button data-m="g" onclick="setModo('g')">GERAL</button></div><button class="chip b" id="c-rota" onclick="openRotas()">PLANEJAR ROTA</button></div><div class="cr"><span class="chip" id="c-info">CARREGANDO…</span><button class="chip b" id="c-add" onclick="openSeg('g')">+ SEGUIR</button></div></div><button class="fab fabl" onclick="openRank()" aria-label="Ranking"><span class="fem">🏆</span><i id="c-rkd" class="rkd"></i></button><button class="fab" onpointerdown="locHold(1)" onpointerup="locHold(0)" onpointerleave="locHold(0)" onpointercancel="locHold(0)" oncontextmenu="return false" onclick="locToque()" aria-label="Onde estou"><i class="bola"></i></button>`;
   document.querySelectorAll('#c-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
   document.querySelector('#c-seg button[data-m=a]').innerHTML='SEGUINDO';
   $('#c-add').style.display=M==='a'?'':'none';
@@ -5657,48 +5656,70 @@ function recGuia(){
   RM.getSource('guiam').setData({type:'FeatureCollection',features:r?r.pts.filter(p=>p[2]).map(p=>({type:'Feature',properties:{cor:PL_TAGS[p[2]]||'#fff'},geometry:{type:'Point',coordinates:[p[0],p[1]]}})):[]});
   if(r&&c.length&&!recGuia._v){recGuia._v=1;try{const b=new maplibregl.LngLatBounds();c.forEach(q=>b.extend(q));if(!(FIX&&REC&&REC.st==='run'))RM.fitBounds(b,{padding:50,animate:false,maxZoom:16});toast('ROTA GUIA: '+r.nome+' ('+plK(r.km)+' KM)',3500)}catch(e){}}
 }
-// ---------- tutorial de primeiro uso (passo a passo, com "Pular"); reabre em Configurações › Ver tutorial ----------
-const TOUR_V=1;
-const TS=(d)=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+// ---------- tutorial de primeiro uso: setinha apontando para o botão, resto da tela borrado e uma explicação curta; reabre em Configurações › Ajuda e contato ----------
+const TOUR_V=2;
+const TAB=v=>`#tabbar button[data-v=${v}]`;
 const TOUR=[
-  {c:'#4a9eff',i:'<img src="logo.svg" alt="" style="width:46px;height:46px">',t:'Bem-vindo ao StepOn',s:'Treino, amigos e território no mesmo lugar. Em 1 minuto você conhece cada parte do app.',
-   b:[['Pule quando quiser','Se você já manja de apps de corrida, toque em Pular lá em cima.'],['Dá para rever depois','Em Configurações › Ver tutorial do app.']]},
-  {c:'#4a9eff',i:TS('<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>'),t:'Início',s:'Seu dia a dia em uma tela.',
-   b:[['Próximo treino','Toque nele para ver os detalhes e escolher Fazer treino agora (com guia por voz).'],['Disposição','Marque de 1 a 5 como você acordou. O app junta isso com sono e batimentos para dizer como está o seu corpo.'],['Resumo e desafios','A semana e os desafios do mês aparecem aqui.']]},
-  {c:'#8f7bff',i:TS('<rect x="4" y="3.5" width="16" height="7.5" rx="1.8"/><rect x="4" y="13" width="16" height="7.5" rx="1.8"/>'),t:'Feed',s:'A turma correndo.',
-   b:[['Corridas de quem você segue','Curta e comente.'],['Você escolhe quem vê','Em cada corrida: só você, só amigos ou todos.']]},
-  {c:'#34c77b',i:TS('<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>'),t:'Calendário',s:'Seu plano de treino, dia por dia.',
-   b:[['Semanal ou Mensal','Troque no topo da tela. As setas mudam a semana ou o mês.'],['Cor e ícone por tipo','Cada tipo de treino tem a sua cor. O botão Legenda explica todas.'],['Toque no dia','Veja o treino, edite, mova para outro dia ou mande para o relógio.'],['Feito, parcial ou perdido','O treino conta como feito com 80% da distância ou mais.']]},
-  {c:'#ff8a3d',i:TS('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>'),t:'Plano e objetivo',s:'O app monta o treino em volta da sua meta.',
-   b:[['Meu plano','Em Configurações, veja a meta, os dias de treino, o dia do longão e os seus ritmos.'],['Progresso e objetivo','No Perfil, acompanhe os anéis de progresso e o objetivo do plano.'],['Ritmos que acompanham você','Depois de testes ou de evolução, os ritmos dos próximos treinos são ajustados.']]},
-  {c:'#25cbb8',i:TS('<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),t:'Mapa e território',s:'Correr também conquista áreas.',
-   b:[['Feche um circuito','Quando o seu trajeto fecha uma volta, a área dentro dela passa a ser sua.'],['Seguindo e Geral','Seguindo mostra você e quem você segue. Geral mostra todo mundo.'],['+ Seguir e ranking','Siga pessoas pelo ID ou QR Code. O troféu abre o ranking.'],['Botão de localização','Toca: volta para onde você está. Segure: oculta ou mostra a bolinha da sua posição (ótimo para tirar print).']]},
-  {c:'#4a9eff',i:TS('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h6.5"/>'),t:'Planejar rota',s:'Desenhe o percurso antes de correr.',
-   b:[['Planejar rota','Botão no topo do Mapa. Toque no mapa para marcar pontos: o trajeto segue as ruas.'],['Meta de distância','Defina a meta ou vincule a rota a um treino da semana. A barra mostra quanto falta.'],['Voltas e etiquetas','Ao início fecha o circuito, Repetir soma voltas. Toque num ponto para marcar Hidratação, Subida ou Retorno.'],['Relógio','Exporte o arquivo e leve para o relógio. O ícone ⓘ explica o passo a passo.']]},
-  {c:'#f0b72f',i:TS('<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.6-6.5 8-6.5s7.4 2.1 8 6.5"/>'),t:'Perfil',s:'Você e a sua evolução.',
-   b:[['Seus números','Nível, sequência de semanas, corridas e quilômetros do ano.'],['Medalhas e território','Conquistas, áreas dominadas e desafios do mês.'],['Seguidores','Toque nos números para ver quem segue você e encontrar gente nova.']]},
-  {c:'#ff5a6e',i:TS('<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>'),t:'Sino, sincronizar e ajustes',s:'Os três botões lá do topo.',
-   b:[['Sino','Notificações: curtidas, comentários, resumo da semana e avisos.'],['Sincronizar','Busca suas corridas novas no Intervals. Use depois de correr, se a corrida ainda não apareceu.'],['Engrenagem','Configurações: relógio, plano, modo diurno e noturno, conta e este tutorial.']]},
-  {c:'#34c77b',i:TS('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),t:'Tudo pronto',s:'Bora correr.',
-   b:[['Quer rever?','Configurações › Ver tutorial do app.']]}
+  {c:1,t:'Vamos conhecer o StepOn',x:'Em 1 minuto eu aponto cada botão importante e explico para que serve. Se você já sabe mexer, toque em Pular.'},
+  {v:'ini',s:TAB('ini'),t:'Início',x:'Seu próximo treino, como está o seu corpo hoje (Disposição) e os desafios do mês.'},
+  {v:'feed',s:TAB('feed'),t:'Feed',x:'As corridas de quem você segue. Curta, comente e escolha quem vê as suas.'},
+  {v:'cal',s:TAB('cal'),t:'Calendário',x:'Seu plano de treino, dia por dia.'},
+  {v:'cal',s:'#cal .seg',t:'Semanal ou Mensal',x:'Troque a visão aqui. As setas ao lado mudam a semana ou o mês.'},
+  {v:'cal',s:'#cal .day:not(.rest)',t:'Cada treino tem cor e tipo',x:'Toque no dia para ver o treino, editar, mover ou mandar para o relógio. Conta como feito com 80% da distância ou mais.'},
+  {v:'comp',s:TAB('comp'),t:'Mapa',x:'Correr conquista território: feche um circuito e a área dentro dele passa a ser sua.'},
+  {v:'comp',s:'#c-seg',mc:1,t:'Seguindo e Geral',x:'Seguindo mostra você e quem você segue. Geral mostra todo mundo.'},
+  {v:'comp',s:'#c-rota',mc:1,t:'Planejar rota',x:'Desenhe o percurso tocando no mapa, defina a meta de distância e leve a rota para o relógio.'},
+  {v:'comp',s:'.fab.fabl',mc:1,t:'Ranking',x:'Veja quem domina mais área e quem corre mais.'},
+  {v:'comp',s:'.fab[aria-label="Onde estou"]',mc:1,t:'Sua localização',x:'Toque para voltar ao ponto onde você está. Segure para ocultar a bolinha da sua posição (ótimo para tirar print).'},
+  {v:'perf',s:TAB('perf'),t:'Perfil',x:'Seus números, medalhas, território, progresso e o objetivo do plano.'},
+  {s:'#tema',t:'Notificações',x:'Curtidas, comentários, resumo da semana e avisos.'},
+  {s:'#sync',t:'Sincronizar',x:'Busca suas corridas novas no Intervals. Use depois de correr, se a corrida ainda não apareceu.'},
+  {s:'#menu',t:'Configurações',x:'Relógio, plano de treino, modo diurno ou noturno, conta e este tutorial.'},
+  {c:1,fim:1,t:'Tudo pronto',x:'Bora correr! Para rever este passo a passo: Configurações › Ajuda e contato › Ver tutorial do app.'}
 ];
-let TI=0;
+let TL=[],TI=0,TVEZ=0;
 const tourFeito=()=>LS.get('tourV',0)>=TOUR_V;
-function tourDesenha(){
-  const el=$('#tour');if(!el)return;const p=TOUR[TI],ult=TI===TOUR.length-1;
-  el.innerHTML=`<div class="tr-top"><div class="tr-dots">${TOUR.map((_,k)=>`<i class="${k===TI?'on':k<TI?'ok':''}"></i>`).join('')}</div>${ult?'':'<button class="tr-pula" onclick="tourFim()">Pular</button>'}</div>
-  <div class="tr-box" id="tr-box"><div class="tr-ic" style="--c:${p.c}">${p.i}</div><h2>${esc(p.t)}</h2><p class="tr-s">${esc(p.s)}</p>
-  <div class="tr-l">${p.b.map(x=>`<div class="tr-i" style="--c:${p.c}"><i></i><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></div>`).join('')}</div></div>
-  <div class="tr-bt">${TI?'<button class="tr-v" onclick="tourVai(-1)">Voltar</button>':'<span></span>'}<button class="tr-n" onclick="${ult?'tourFim()':'tourVai(1)'}">${ult?'Começar':TI===0?'Vamos lá':'Próximo'}</button></div>`;
-  const b=$('#tr-box');b.classList.remove('in');void b.offsetWidth;b.classList.add('in');
+const dorme=ms=>new Promise(r=>setTimeout(r,ms));
+async function tourMostra(dir){
+  const vez=++TVEZ;dir=dir||1;
+  while(TI>=0&&TI<TL.length){
+    const p=TL[TI];
+    if(p.v&&VIEW!==p.v){tourLimpa(1);go(p.v);await dorme(600);if(vez!==TVEZ)return}
+    let el=null;
+    if(p.s){el=document.querySelector(p.s);if(!el||!el.offsetWidth){await dorme(500);if(vez!==TVEZ)return;el=document.querySelector(p.s)}
+      if(!el||!el.offsetWidth){TI+=dir;continue}
+      try{if(!el.closest('#tabbar,#top,.fab'))el.scrollIntoView({block:'center'})}catch(e){}await dorme(120);if(vez!==TVEZ)return}
+    return tourDesenha(el)}
+  if(TI<0){TI=0;return tourMostra(1)}
+  tourFim();
 }
-window.tourVai=n=>{TI=Math.max(0,Math.min(TOUR.length-1,TI+n));tourDesenha()};
+function tourLimpa(so){const o=$('#tour');if(o&&so)o.innerHTML='<div class="tr-bg"></div>'}
+function tourDesenha(el){
+  const o=$('#tour');if(!o)return;const p=TL[TI],W=innerWidth,H=innerHeight,ult=TI===TL.length-1;
+  const bt=`<div class="tr-bt">${p.c?(TI?'<span></span>':`<button class="tr-pula" onclick="tourFim()">Pular</button>`):`<button class="tr-pula" onclick="tourFim()">Pular</button>`}<span class="tr-n">${TL.indexOf(p)+1} de ${TL.length}</span>${TI&&!p.c?'<button class="tr-v" onclick="tourVai(-1)">Voltar</button>':''}<button class="tr-go" onclick="${ult?'tourFim()':'tourVai(1)'}">${ult?'Começar':TI===0?'Vamos lá':'Próximo'}</button></div>`;
+  if(!el){ // cartão no centro (abertura e fim)
+    o.innerHTML=`<div class="tr-bg"></div><div class="tr-tip tr-c" id="tr-tip"><b>${esc(p.t)}</b><p>${esc(p.x)}</p>${bt}</div>`;
+    const t=$('#tr-tip');t.style.left=Math.max(14,(W-t.offsetWidth)/2)+'px';t.style.top=Math.max(40,(H-t.offsetHeight)/2-30)+'px';return}
+  const r=el.getBoundingClientRect(),pad=6,x=r.left-pad,y=r.top-pad,w=r.width+2*pad,h=r.height+2*pad,rad=Math.min(26,h/2,w/2);
+  const abaixo=(r.top+r.height/2)<H*0.45,cx=Math.min(W-30,Math.max(30,r.left+r.width/2));
+  const X0=Math.max(0,x),Y0=Math.max(0,y),X1=Math.min(W,x+w),Y1=Math.min(H,y+h),bg=(l,t,ww,hh)=>`<div class="tr-bg" style="left:${l}px;top:${t}px;width:${ww}px;height:${hh}px"></div>`;
+  o.innerHTML=bg(0,0,W,Y0)+bg(0,Y1,W,H-Y1)+bg(0,Y0,X0,Y1-Y0)+bg(X1,Y0,W-X1,Y1-Y0)+`<div class="tr-ring" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${rad}px"></div>
+  <svg class="tr-ar ${abaixo?'up':'down'}" viewBox="0 0 24 24" style="left:${cx-15}px;top:${abaixo?y+h+4:y-38}px"><path d="${abaixo?'M12 21V4M5 11l7-7 7 7':'M12 3v17M5 13l7 7 7-7'}"/></svg>
+  <div class="tr-tip" id="tr-tip" style="visibility:hidden"><b>${esc(p.t)}</b><p>${esc(p.x)}</p>${bt}</div>`;
+  const t=$('#tr-tip'),tw=t.offsetWidth,th=t.offsetHeight;
+  t.style.left=Math.min(W-tw-14,Math.max(14,cx-tw/2))+'px';
+  if(abaixo)t.style.top=Math.min(H-th-10,y+h+44)+'px';else t.style.top=Math.max(10,y-44-th)+'px';
+  t.style.visibility='visible';
+}
+window.tourVai=n=>{TI+=n;tourMostra(n)};
 window.tourAbre=manual=>{
-  if(manual&&typeof closeSheet==='function'&&sheetAberto())closeSheet();
+  if(manual&&sheetAberto())closeSheet();
   let el=$('#tour');if(!el){el=document.createElement('div');el.id='tour';document.body.appendChild(el)}
-  TI=0;el.classList.add('on');tourDesenha();
+  const comp=LS.get('comp',null)!=null;TL=TOUR.filter(p=>comp||!p.mc);TI=0;
+  el.classList.add('on');el.innerHTML='<div class="tr-bg"></div>';tourMostra(1);
 };
-window.tourFim=()=>{LS.set('tourV',TOUR_V);const el=$('#tour');if(el){el.classList.remove('on');el.innerHTML=''}try{go('ini')}catch(e){}};
+window.tourFim=()=>{TVEZ++;LS.set('tourV',TOUR_V);const el=$('#tour');if(el){el.classList.remove('on');el.innerHTML=''}try{go('ini')}catch(e){}};
+addEventListener('resize',()=>{if($('#tour.on')&&TL[TI]&&!TL[TI].c)tourMostra(1)});
 // aparece sozinho uma vez, para todo mundo: quando já está conectado, sem janela aberta e sem o questionário de boas-vindas na frente
 setInterval(()=>{try{
   if(tourFeito()||window.parent!==window||$('#tour.on'))return;
@@ -7108,7 +7129,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-07k'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-07l'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
