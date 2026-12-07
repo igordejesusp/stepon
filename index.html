@@ -171,6 +171,18 @@ svg.ch{width:100%;display:block}
 .plt{height:8px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:6px}.plt i{display:block;height:100%;width:0;background:#4a9eff;border-radius:4px;transition:width .25s}.plb.ok .plt i{background:#2ecc71}.plb.alto .plt i{background:#ff9f1a}
 .plm{width:30px;height:30px;border-radius:50%;border:3px solid #4a9eff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:grab}
 #pl-dlg{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center}.pld{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;max-height:80%;overflow:auto}
+#tour{position:fixed;inset:0;z-index:80;background:var(--bg);display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}#tour.on{display:flex}
+.tr-top{display:flex;align-items:center;gap:12px;padding:14px 18px 6px;flex:none}.tr-dots{flex:1;display:flex;gap:5px}.tr-dots i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .25s}.tr-dots i.on{background:var(--blue)}.tr-dots i.ok{background:var(--blue);opacity:.45}
+.tr-pula{border:0;background:transparent;color:var(--dim);font-size:15px;font-weight:600;padding:8px 4px;cursor:pointer;font-family:inherit}
+.tr-box{flex:1;overflow:auto;padding:18px 22px 10px;max-width:560px;width:100%;margin:0 auto}.tr-box.in{animation:trIn .28s ease-out}@keyframes trIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+.tr-ic{width:96px;height:96px;border-radius:28px;display:grid;place-items:center;color:var(--c);background:linear-gradient(145deg,color-mix(in srgb,var(--c) 28%,transparent),color-mix(in srgb,var(--c) 8%,transparent));border:1px solid color-mix(in srgb,var(--c) 40%,transparent);margin:6px 0 18px}.tr-ic svg{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tr-box h2{font-size:30px;line-height:1.1;margin:0 0 6px;color:var(--hi);letter-spacing:-.01em}.tr-s{font-size:17px;color:var(--dim);margin:0 0 18px;line-height:1.4}
+.tr-l{display:flex;flex-direction:column;gap:10px}.tr-i{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px 14px}.tr-i>i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c);margin-top:7px}.tr-i b{display:block;font-size:16px;color:var(--hi);margin-bottom:2px}.tr-i span{font-size:14.5px;color:var(--txt);line-height:1.45}
+.tr-bt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px calc(18px + env(safe-area-inset-bottom));flex:none;max-width:560px;width:100%;margin:0 auto}.tr-v{border:0;background:transparent;color:var(--dim);font-size:16px;font-weight:600;padding:12px 8px;cursor:pointer;font-family:inherit}.tr-n{flex:1;max-width:300px;margin-left:auto;border:0;border-radius:16px;background:var(--blue);color:#fff;font-size:17px;font-weight:700;padding:16px;cursor:pointer;font-family:inherit}
+.rh-hero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 30%,transparent),color-mix(in srgb,#8f7bff 16%,transparent));border:1px solid color-mix(in srgb,var(--blue) 35%,transparent);margin-bottom:14px}.rh-hero .ri{flex:none;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:var(--blue);color:#fff}.rh-hero svg,.rh-st .ri svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.rh-hero b{display:block;font-size:19px;color:var(--hi);margin-bottom:3px}.rh-hero span{font-size:14px;color:var(--txt);line-height:1.4}
+.rh-st{display:flex;gap:13px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px;position:relative}.rh-st .ri{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent)}.rh-st .ri svg{width:24px;height:24px}.rh-st .n{position:absolute;top:10px;right:14px;font-size:26px;font-weight:800;color:var(--c);opacity:.22}.rh-st>div>b{display:block;font-size:16.5px;color:var(--hi);margin-bottom:3px}.rh-st p{margin:0;font-size:14.5px;line-height:1.5;color:var(--txt)}.rh-st p b{color:var(--hi)}
+.rh-ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.rh-ch i{font-style:normal;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.rh-tip{display:flex;gap:11px;border-radius:16px;padding:13px 14px;margin-top:10px;background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent);font-size:14.5px;line-height:1.5;color:var(--txt)}.rh-tip b{color:var(--hi)}.rh-tip>i{flex:none;font-style:normal;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--c);text-transform:uppercase;padding-top:2px;min-width:58px}
 #rec{position:absolute;inset:0;z-index:15;background:var(--bg);display:none;flex-direction:column}#rec.on{display:flex}
 .rtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);background:linear-gradient(var(--panel),var(--hd2))}
 #rmap{flex:1 1 auto;min-height:150px;position:relative;background:var(--bg)}#r-st:empty{display:none}
@@ -2926,7 +2938,7 @@ function rMais(soTres){
   const planoH=h.indexOf('<div class="sec">MEU PLANO</div>')>=0?h.slice(h.indexOf('<div class="sec">MEU PLANO</div>')):''.replace('<div class="sec">MEU PLANO</div>','');
   if(souAdmin())h+=`<div class="sec">ADMINISTRAÇÃO</div><button class="card mpq" onclick="medCtl()"><b>Controle de medalhas</b><span class="meta">Pedidos de medalha em estilo de jogo: baixar a foto e enviar a imagem pronta.</span></button>`;
   const k1=h.length;
-  h+=`<div class="sec">MODO DO APP</div><div class="card"><div class="seg"><button class="${TEMA()==='light'?'on':''}" onclick="setTema(1)">DIURNO</button><button class="${TEMA()==='light'?'':'on'}" onclick="setTema(0)">NOTURNO</button></div><p class="empty" style="margin-top:8px">Diurno deixa o app claro; noturno deixa o fundo preto.</p></div>`;
+  h+=`<div class="sec">MODO DO APP</div><div class="card"><div class="seg"><button class="${TEMA()==='light'?'on':''}" onclick="setTema(1)">DIURNO</button><button class="${TEMA()==='light'?'':'on'}" onclick="setTema(0)">NOTURNO</button></div><p class="empty" style="margin-top:8px">Diurno deixa o app claro; noturno deixa o fundo preto.</p></div><div class="sec">TUTORIAL</div><div class="card"><button class="b pri full" onclick="tourAbre(1)">Ver tutorial do app</button><p class="empty" style="margin-top:8px">Rever o passo a passo de cada parte do app.</p></div>`;
   const k2=h.length;
   h+=`<div class="sec">BIBLIOTECA DE TREINOS</div><div class="card"><p class="empty" style="color:var(--txt)">${BIBL.length} treinos prontos: rodagens, fartlek, ritmo, tiros, HIIT, pirâmide, escada de ritmos e testes. Veja como é cada um e agende no calendário, nos seus ritmos.</p><button class="b pri full" style="margin-top:10px" onclick="openBib()">Abrir a biblioteca</button></div>`;
   const mA=h.length;
@@ -3062,7 +3074,7 @@ window.excluirConta2=async()=>{
   openSheet(`<div class="hd"><b>Conta excluída</b></div><p class="empty" style="color:var(--txt)">Os seus dados do StepOn foram apagados. Até mais.</p>`,1);setTimeout(()=>location.replace(redirUri()),2200)};
 // ajuda e contato
 window.ajudaHtml=()=>{const q=(t,r)=>`<details class="mrw" style="display:block;border-bottom:1px solid var(--line);padding:15px 2px"><summary style="font-weight:600;font-size:15px;cursor:pointer;list-style:none">${t}</summary><p class="empty" style="margin-top:8px;color:var(--txt);line-height:1.5">${r}</p></details>`;
-  return `<div class="lst2">${q('Como entro no ranking?','Na aba Mapa, toque no troféu e depois em Entrar. Só quem entra tem as corridas e as áreas publicadas.')}${q('Não consigo conectar o Intervals','Em Configurações › Conexão, toque em Entrar com o Intervals. Se perdeu o acesso, toque em Reconectar. O Intervals só mantém um aparelho conectado por vez.')}${q('Minhas corridas não aparecem','Confira em Configurações › Dispositivos se o relógio está enviando para o Intervals.icu e toque em Sincronizar tudo.')}${q('Como denuncio ou bloqueio alguém?','Abra o perfil da pessoa e toque nos três pontinhos no topo. Também dá para denunciar comentários e atividades pelos três pontinhos.')}${q('Como excluo minha conta?','Em Configurações › Excluir conta. Os seus dados do StepOn são apagados; a conta do Intervals continua com você.')}</div>
+  return `<button class="b pri full" style="margin-bottom:12px" onclick="tourAbre(1)">Ver tutorial do app</button><div class="lst2">${q('Como entro no ranking?','Na aba Mapa, toque no troféu e depois em Entrar. Só quem entra tem as corridas e as áreas publicadas.')}${q('Não consigo conectar o Intervals','Em Configurações › Conexão, toque em Entrar com o Intervals. Se perdeu o acesso, toque em Reconectar. O Intervals só mantém um aparelho conectado por vez.')}${q('Minhas corridas não aparecem','Confira em Configurações › Dispositivos se o relógio está enviando para o Intervals.icu e toque em Sincronizar tudo.')}${q('Como denuncio ou bloqueio alguém?','Abra o perfil da pessoa e toque nos três pontinhos no topo. Também dá para denunciar comentários e atividades pelos três pontinhos.')}${q('Como excluo minha conta?','Em Configurações › Excluir conta. Os seus dados do StepOn são apagados; a conta do Intervals continua com você.')}</div>
   <div class="mgt">Fale com a gente</div>${SUPORTE_EMAIL?`<a class="b pri full" href="mailto:${SUPORTE_EMAIL}?subject=StepOn%20-%20Ajuda" style="text-decoration:none">Enviar e-mail para o suporte</a><p class="meta" style="margin-top:8px;text-align:center">${SUPORTE_EMAIL}</p>`:'<p class="empty">O e-mail de contato será divulgado em breve.</p>'}`};
 // denúncias (só o administrador)
 window.denunciasAdmin=async()=>{
@@ -5576,14 +5588,18 @@ window.plGpxArq=id=>{
   toast('ARQUIVO GPX PRONTO',2500);
 };
 // ajuda geral (vale para qualquer relógio): como a rota chega ao pulso
-const plAjudaHtml=()=>`<p class="meta" style="margin:0 0 12px;line-height:1.5">Uma rota do StepOn é um arquivo <b>GPX</b>. Relógio nenhum recebe isso direto do app: o arquivo passa pelo app ou site da <b>marca</b> do seu relógio e vai para o pulso na sincronização.</p>
-  <div class="tdc"><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;line-height:1.5">
-  <li><b>Exporte a rota.</b> Em Mapa › Planejar rota, toque no ícone do relógio da rota e depois em <b>Exportar arquivo GPX</b>. Salve em Arquivos ou envie para o computador (AirDrop, e-mail ou WhatsApp).</li>
-  <li><b>Abra o app ou site da marca.</b> Garmin: Garmin Connect (no site). Coros: app COROS. Suunto: app Suunto. Polar: Polar Flow (no site). Amazfit: app Zepp. Procure a área de <b>Rotas</b> ou <b>Percursos</b> e escolha <b>Importar</b> (em alguns, basta compartilhar o arquivo direto para o app).</li>
-  <li><b>Envie para o relógio.</b> Na rota importada, toque em algo como <b>Enviar para o dispositivo</b> ou <b>Sincronizar</b>. Depois abra o app da marca no celular, com o Bluetooth ligado, para o relógio sincronizar.</li>
-  <li><b>Use no relógio.</b> Antes de começar a corrida, procure <b>Navegação</b>, <b>Rotas</b> ou <b>Percursos</b> no menu da atividade e escolha a rota. O relógio mostra o trajeto e avisa se você sair dele.</li></ol></div>
-  <div class="tdc"><b>Bom saber</b><ul style="margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:8px;line-height:1.5"><li>Os nomes dos menus mudam de uma marca e de um modelo para outro. A ideia é sempre a mesma: importar, enviar, sincronizar e escolher no relógio.</li><li><b>Vincular a um treino</b> vale só dentro do StepOn: define a meta de distância e faz a rota aparecer em laranja no mapa quando você grava. No relógio, a rota e o treino são coisas separadas. A corrida conta para o treino do dia pela data e pela distância.</li><li>Nem todo relógio aceita rotas. Nos que não aceitam, grave pelo StepOn e siga a rota laranja no mapa.</li></ul></div>
-  <p class="meta" style="margin-top:10px">O passo a passo da marca do seu relógio fica na tela do ícone de relógio de cada rota.</p>`;
+const plAjudaHtml=()=>{
+  const I=d=>`<span class="ri"><svg viewBox="0 0 24 24">${d}</svg></span>`;
+  const st=(n,c,ic,t,x,chips)=>`<div class="rh-st" style="--c:${c}">${I(ic)}<div><b>${t}</b><p>${x}</p>${chips?`<div class="rh-ch">${chips.map(s=>`<i>${s}</i>`).join('')}</div>`:''}</div><span class="n">${n}</span></div>`;
+  return `<div class="rh-hero"><span class="ri"><svg viewBox="0 0 24 24"><rect x="7" y="6.5" width="10" height="11" rx="3"/><path d="M9.5 3h5M9.5 21h5M12 14.5v-4M10.2 12.2L12 10.4l1.8 1.8"/></svg></span><div><b>Sua rota no pulso</b><span>O relógio não recebe a rota direto do app. Ela passa pelo app ou site da marca. São 4 passos, e só a primeira vez parece trabalhosa.</span></div></div>
+  ${st(1,'#4a9eff','<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>','Exporte o arquivo','Na rota, toque no ícone do relógio e em <b>Exportar arquivo GPX</b>. Salve em Arquivos ou mande para o computador (AirDrop, e-mail ou WhatsApp).',['GPX'])}
+  ${st(2,'#8f7bff','<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>','Entre no app ou site da marca','Procure <b>Rotas</b> ou <b>Percursos</b> e escolha <b>Importar</b>. Em alguns apps basta compartilhar o arquivo direto.',['Garmin Connect','COROS','Suunto','Polar Flow','Zepp (Amazfit)'])}
+  ${st(3,'#25cbb8','<path d="M20 11a8 8 0 00-14.3-4.9L4 8"/><path d="M4 4v4h4M4 13a8 8 0 0014.3 4.9L20 16M20 20v-4h-4"/>','Envie e sincronize','Na rota importada, toque em <b>Enviar para o dispositivo</b> (ou Sincronizar). Depois abra o app da marca no celular, com o Bluetooth ligado, para o relógio atualizar.')}
+  ${st(4,'#34c77b','<path d="M5 21V4"/><path d="M5 5h12l-2.5 4L17 13H5"/>','Escolha no relógio','Antes de começar a corrida, procure <b>Navegação</b>, <b>Rotas</b> ou <b>Percursos</b> no menu da atividade. O relógio mostra o trajeto e avisa se você sair dele.')}
+  <div class="rh-tip" style="--c:#4a9eff"><i>Dica</i><div>Os nomes dos menus mudam de marca para marca e de modelo para modelo, mas a ideia é sempre a mesma: <b>importar, enviar, sincronizar e escolher</b>.</div></div>
+  <div class="rh-tip" style="--c:#8f7bff"><i>Vínculo</i><div><b>Vincular a um treino</b> vale só dentro do StepOn: define a meta de distância e mostra a rota em laranja no mapa quando você grava. No relógio, rota e treino são coisas separadas. A corrida conta para o treino do dia pela data.</div></div>
+  <div class="rh-tip" style="--c:#ff8a3d"><i>Atenção</i><div>Nem todo relógio aceita rotas. Nos que não aceitam, <b>grave pelo StepOn</b> e siga a rota laranja no mapa.</div></div>
+  <p class="meta" style="margin:12px 2px 0">O passo a passo da marca do seu relógio fica na tela do ícone de relógio de cada rota.</p>`};
 window.plAjuda=()=>{
   if(PL){$('#pl-dlg').innerHTML=`<div class="plfull"><div class="plh"><button class="ntp-v" onclick="plDlg(0)" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b style="flex:1">Rota no relógio</b></div><div class="plbody">${plAjudaHtml()}</div></div>`;plDlg(1)}
   else openSheet(`<div class="hd"><b>Como levar a rota ao relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div>${plAjudaHtml()}`,1);
@@ -5624,6 +5640,54 @@ function recGuia(){
   RM.getSource('guiam').setData({type:'FeatureCollection',features:r?r.pts.filter(p=>p[2]).map(p=>({type:'Feature',properties:{cor:PL_TAGS[p[2]]||'#fff'},geometry:{type:'Point',coordinates:[p[0],p[1]]}})):[]});
   if(r&&c.length&&!recGuia._v){recGuia._v=1;try{const b=new maplibregl.LngLatBounds();c.forEach(q=>b.extend(q));if(!(FIX&&REC&&REC.st==='run'))RM.fitBounds(b,{padding:50,animate:false,maxZoom:16});toast('ROTA GUIA: '+r.nome+' ('+plK(r.km)+' KM)',3500)}catch(e){}}
 }
+// ---------- tutorial de primeiro uso (passo a passo, com "Pular"); reabre em Configurações › Ver tutorial ----------
+const TOUR_V=1;
+const TS=(d)=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+const TOUR=[
+  {c:'#4a9eff',i:'<img src="logo.svg" alt="" style="width:46px;height:46px">',t:'Bem-vindo ao StepOn',s:'Treino, amigos e território no mesmo lugar. Em 1 minuto você conhece cada parte do app.',
+   b:[['Pule quando quiser','Se você já manja de apps de corrida, toque em Pular lá em cima.'],['Dá para rever depois','Em Configurações › Ver tutorial do app.']]},
+  {c:'#4a9eff',i:TS('<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>'),t:'Início',s:'Seu dia a dia em uma tela.',
+   b:[['Próximo treino','Toque nele para ver os detalhes e escolher Fazer treino agora (com guia por voz).'],['Disposição','Marque de 1 a 5 como você acordou. O app junta isso com sono e batimentos para dizer como está o seu corpo.'],['Resumo e desafios','A semana e os desafios do mês aparecem aqui.']]},
+  {c:'#8f7bff',i:TS('<rect x="4" y="3.5" width="16" height="7.5" rx="1.8"/><rect x="4" y="13" width="16" height="7.5" rx="1.8"/>'),t:'Feed',s:'A turma correndo.',
+   b:[['Corridas de quem você segue','Curta e comente.'],['Você escolhe quem vê','Em cada corrida: só você, só amigos ou todos.']]},
+  {c:'#34c77b',i:TS('<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>'),t:'Calendário',s:'Seu plano de treino, dia por dia.',
+   b:[['Semanal ou Mensal','Troque no topo da tela. As setas mudam a semana ou o mês.'],['Cor e ícone por tipo','Cada tipo de treino tem a sua cor. O botão Legenda explica todas.'],['Toque no dia','Veja o treino, edite, mova para outro dia ou mande para o relógio.'],['Feito, parcial ou perdido','O treino conta como feito com 80% da distância ou mais.']]},
+  {c:'#ff8a3d',i:TS('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>'),t:'Plano e objetivo',s:'O app monta o treino em volta da sua meta.',
+   b:[['Meu plano','Em Configurações, veja a meta, os dias de treino, o dia do longão e os seus ritmos.'],['Progresso e objetivo','No Perfil, acompanhe os anéis de progresso e o objetivo do plano.'],['Ritmos que acompanham você','Depois de testes ou de evolução, os ritmos dos próximos treinos são ajustados.']]},
+  {c:'#25cbb8',i:TS('<path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>'),t:'Mapa e território',s:'Correr também conquista áreas.',
+   b:[['Feche um circuito','Quando o seu trajeto fecha uma volta, a área dentro dela passa a ser sua.'],['Seguindo e Geral','Seguindo mostra você e quem você segue. Geral mostra todo mundo.'],['+ Seguir e ranking','Siga pessoas pelo ID ou QR Code. O troféu abre o ranking.'],['Botão de localização','Toca: volta para onde você está. Segure: oculta ou mostra a bolinha da sua posição (ótimo para tirar print).']]},
+  {c:'#4a9eff',i:TS('<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h6.5"/>'),t:'Planejar rota',s:'Desenhe o percurso antes de correr.',
+   b:[['Planejar rota','Botão no topo do Mapa. Toque no mapa para marcar pontos: o trajeto segue as ruas.'],['Meta de distância','Defina a meta ou vincule a rota a um treino da semana. A barra mostra quanto falta.'],['Voltas e etiquetas','Ao início fecha o circuito, Repetir soma voltas. Toque num ponto para marcar Hidratação, Subida ou Retorno.'],['Relógio','Exporte o arquivo e leve para o relógio. O ícone ⓘ explica o passo a passo.']]},
+  {c:'#f0b72f',i:TS('<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4.4 3.6-6.5 8-6.5s7.4 2.1 8 6.5"/>'),t:'Perfil',s:'Você e a sua evolução.',
+   b:[['Seus números','Nível, sequência de semanas, corridas e quilômetros do ano.'],['Medalhas e território','Conquistas, áreas dominadas e desafios do mês.'],['Seguidores','Toque nos números para ver quem segue você e encontrar gente nova.']]},
+  {c:'#ff5a6e',i:TS('<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/>'),t:'Sino, sincronizar e ajustes',s:'Os três botões lá do topo.',
+   b:[['Sino','Notificações: curtidas, comentários, resumo da semana e avisos.'],['Sincronizar','Busca suas corridas novas no Intervals. Use depois de correr, se a corrida ainda não apareceu.'],['Engrenagem','Configurações: relógio, plano, modo diurno e noturno, conta e este tutorial.']]},
+  {c:'#34c77b',i:TS('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),t:'Tudo pronto',s:'Bora correr.',
+   b:[['Quer rever?','Configurações › Ver tutorial do app.']]}
+];
+let TI=0;
+const tourFeito=()=>LS.get('tourV',0)>=TOUR_V;
+function tourDesenha(){
+  const el=$('#tour');if(!el)return;const p=TOUR[TI],ult=TI===TOUR.length-1;
+  el.innerHTML=`<div class="tr-top"><div class="tr-dots">${TOUR.map((_,k)=>`<i class="${k===TI?'on':k<TI?'ok':''}"></i>`).join('')}</div>${ult?'':'<button class="tr-pula" onclick="tourFim()">Pular</button>'}</div>
+  <div class="tr-box" id="tr-box"><div class="tr-ic" style="--c:${p.c}">${p.i}</div><h2>${esc(p.t)}</h2><p class="tr-s">${esc(p.s)}</p>
+  <div class="tr-l">${p.b.map(x=>`<div class="tr-i" style="--c:${p.c}"><i></i><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></div>`).join('')}</div></div>
+  <div class="tr-bt">${TI?'<button class="tr-v" onclick="tourVai(-1)">Voltar</button>':'<span></span>'}<button class="tr-n" onclick="${ult?'tourFim()':'tourVai(1)'}">${ult?'Começar':TI===0?'Vamos lá':'Próximo'}</button></div>`;
+  const b=$('#tr-box');b.classList.remove('in');void b.offsetWidth;b.classList.add('in');
+}
+window.tourVai=n=>{TI=Math.max(0,Math.min(TOUR.length-1,TI+n));tourDesenha()};
+window.tourAbre=manual=>{
+  if(manual&&typeof closeSheet==='function'&&sheetAberto())closeSheet();
+  let el=$('#tour');if(!el){el=document.createElement('div');el.id='tour';document.body.appendChild(el)}
+  TI=0;el.classList.add('on');tourDesenha();
+};
+window.tourFim=()=>{LS.set('tourV',TOUR_V);const el=$('#tour');if(el){el.classList.remove('on');el.innerHTML=''}try{go('ini')}catch(e){}};
+// aparece sozinho uma vez, para todo mundo: quando já está conectado, sem janela aberta e sem o questionário de boas-vindas na frente
+setInterval(()=>{try{
+  if(tourFeito()||window.parent!==window||$('#tour.on'))return;
+  if(!temConta()||(typeof needOB==='function'&&needOB())||sheetAberto()||$('#rec.on')||$('#rpl.on')||($('#ntp')&&getComputedStyle($('#ntp')).display!=='none'))return;
+  if(!document.body||document.hidden)return;
+  tourAbre(0)}catch(e){lgErro(e)}},4000);
 // seguir (como no Instagram): seguir é na hora, sem pedido. fol = quem eu sigo, seg = quem me segue, friends = quem se segue (amigo: vale para o "só amigos")
 const FR0=LS.get('frs',{});
 let FR={friends:[],fol:[],seg:[],inc:[],out:[],pessoas:{},...FR0};
@@ -7027,7 +7091,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-07h'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-07i'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
