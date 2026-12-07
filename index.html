@@ -921,6 +921,23 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 :root[data-theme="light"] #tabbar button.on{background:linear-gradient(135deg,rgba(255,255,255,.9),rgba(255,255,255,.4))}
 .gb svg,#tabbar svg{filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
 
+/* vidro líquido 2 (inspirado no efeito da Apple): brilho especular, borda de luz, lente que desliza na aba ativa e mola ao tocar */
+:root{--lg2-hi:radial-gradient(130% 100% at 12% -10%,rgba(255,255,255,.42),rgba(255,255,255,0) 52%),radial-gradient(90% 70% at 100% 120%,rgba(120,170,255,.16),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.02) 45%,rgba(255,255,255,.07))}
+:root[data-theme="light"]{--lg2-hi:radial-gradient(130% 100% at 12% -10%,rgba(255,255,255,.95),rgba(255,255,255,0) 55%),radial-gradient(90% 70% at 100% 120%,rgba(120,170,255,.2),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18) 50%,rgba(255,255,255,.35))}
+.gb,#top .gb,:root[data-theme="light"] #top .gb,#tabbar,:root[data-theme="light"] #tabbar,.fab{background:var(--lg2-hi),var(--lg-fill)!important;-webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(1.06)!important;backdrop-filter:blur(14px) saturate(1.9) brightness(1.06)!important;border:1px solid rgba(255,255,255,.28)!important;
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1.5px 0 rgba(255,255,255,.16),inset 1.5px 0 0 rgba(255,255,255,.22),inset -1.5px 0 0 rgba(255,255,255,.1),inset 0 0 18px rgba(255,255,255,.1),0 0 0 .5px rgba(0,0,0,.28),0 14px 32px rgba(0,0,0,.34)!important}
+:root[data-theme="light"] .gb,:root[data-theme="light"] #tabbar,:root[data-theme="light"] .fab{border-color:rgba(255,255,255,.9)!important;box-shadow:inset 0 1.5px 0 #fff,inset 0 -1.5px 0 rgba(255,255,255,.5),inset 0 0 18px rgba(255,255,255,.5),0 0 0 .5px rgba(20,40,70,.12),0 14px 30px rgba(20,40,70,.2)!important}
+body:not(.desk) #top .gb{background:var(--lg2-hi),linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),rgba(24,30,40,.78)!important}
+#tabbar button{position:relative;z-index:1}
+#tabbar button.on,:root[data-theme="light"] #tabbar button.on{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#tabbar .lens{position:absolute;left:0;top:0;z-index:0;width:0;height:0;border-radius:99px;pointer-events:none;opacity:0;transition:transform .5s cubic-bezier(.3,1.35,.4,1),width .5s cubic-bezier(.3,1.35,.4,1),opacity .2s;
+  background:radial-gradient(120% 110% at 20% -10%,rgba(255,255,255,.55),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.35);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 14px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.25);-webkit-backdrop-filter:saturate(1.8) brightness(1.1);backdrop-filter:saturate(1.8) brightness(1.1)}
+#tabbar .lens.on{opacity:1}#tabbar .lens.sem{transition:none}
+:root[data-theme="light"] #tabbar .lens{background:radial-gradient(120% 110% at 20% -10%,#fff,rgba(255,255,255,0) 65%),linear-gradient(180deg,rgba(255,255,255,.95),rgba(255,255,255,.5));border-color:#fff;box-shadow:inset 0 1.5px 0 #fff,0 4px 14px rgba(20,40,70,.18)}
+#tabbar button,.gb,.fab{transition:transform .35s cubic-bezier(.3,1.6,.5,1),color .2s}#tabbar button:active,.gb:active,.fab:active{transform:scale(.9);transition-duration:.12s}
+body.desk #tabbar .lens{display:none}
+
 /* evento: dia da prova, ranking ao vivo */
 .evhoje .evsub{margin-top:6px;font-size:13px;color:#b6c3d4}.evq.apurando{color:#f0c24b}.evq.fim{color:#7cc4ff}
 .evm2{border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:3px;background:var(--card)}.evm2 b{font-size:18px;color:var(--hi)}.evm2 span{font-size:14px;color:var(--txt)}.evm2 small{font-size:12px;color:var(--dim)}
@@ -1114,7 +1131,7 @@ body:not(.desk) #top .gb{-webkit-backdrop-filter:none!important;backdrop-filter:
   <section class="view" id="v-desaf"><div class="wrap" id="desaf"></div></section>
 </main>
 
-<nav id="tabbar">
+<nav id="tabbar"><i class="lens" id="lens"></i>
   <button data-v="ini" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Início</button>
   <button data-v="feed"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7.5" rx="1.8"/><rect x="4" y="13" width="16" height="7.5" rx="1.8"/></svg>Feed</button>
   <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
@@ -7091,7 +7108,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-07j'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-07k'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -7236,8 +7253,14 @@ temaIcone();
 /* ================= navegação ================= */
 const TITLES={ini:'INÍCIO',feed:'FEED',cal:'CALENDÁRIO',des:'DESAFIOS',comp:'MAPA',mais:'MAIS',perf:'PERFIL',marc:'MELHORES MARCAS',desaf:'DESAFIOS'};
 let VIEW='ini';
+// lente de vidro que desliza até a aba ativa
+function lensPos(sem){const L=$('#lens'),b=document.querySelector('#tabbar button.on');if(!L||!b||!b.offsetWidth)return;
+  if(sem){L.classList.add('sem')}
+  L.style.width=(b.offsetWidth-2)+'px';L.style.height=(b.offsetHeight-2)+'px';L.style.transform='translate('+(b.offsetLeft+1)+'px,'+(b.offsetTop+1)+'px)';L.classList.add('on');
+  if(sem)requestAnimationFrame(()=>requestAnimationFrame(()=>L.classList.remove('sem')))}
+addEventListener('resize',()=>lensPos(1));addEventListener('load',()=>{lensPos(1);setTimeout(()=>lensPos(1),600)});
 function go2(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='marc'&&b.dataset.v==='perf')||(v==='desaf'&&b.dataset.v==='perf')))}
-function go(v){window._desRec={};if(v==='des'){PT='des';LS.set('pt','des');v='perf'}VIEW=v;go2(v);render()}
+function go(v){window._desRec={};if(v==='des'){PT='des';LS.set('pt','des');v='perf'}VIEW=v;go2(v);lensPos();render()}
 // tocar na aba em que já está (ou no botão de configurações) rola suave até o topo, sem abrir a página de novo; no Mapa não faz sentido
 const rolaTopo=el=>{if(!el)return false;const alvo=[el,document.scrollingElement].find(x=>x&&x.scrollTop>4);if(!alvo)return false;
   const y0=alvo.scrollTop,dur=Math.min(520,260+y0/6),t0=performance.now();let parar=false;const p=()=>{parar=true};
