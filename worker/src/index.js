@@ -6,6 +6,7 @@
 const OAUTH_ID = '1688'; // ID público do app no Intervals (não é segredo)
 const ORIGENS = ['https://igordejesusp.github.io', 'http://localhost:8768'];
 const MAXPED = 100; // pedidos pendentes por pessoa
+const RLIM = new Map(), RCACHE = new Map(); // limite e cache das rotas a pé
 const LIMITE = 700_000; // tamanho máximo do resumo de um atleta (bytes)
 
 const cors = (req) => {
@@ -522,6 +523,7 @@ async function contaStepOn(env, athlete, a, acao, b) {
 }
 async function excluirConta(env, id) {
   await env.BR.put('del:' + id, String(Date.now())); // marca primeiro: um app aberto em outro aparelho não recria nada enquanto a limpeza roda
+  await env.BR.delete('ro:' + id); // rotas planejadas
   // fotos
   const g = (await env.BR.get('g:' + id, 'json')) || [];
   for (const f of g) await env.BR.delete('p:' + id + ':' + f.a + ':' + f.p);
@@ -936,6 +938,52 @@ export default {
       return json(req, { ok: true, x }, 200, { 'Cache-Control': 'no-store' });
     }
 
+    // ---------- planejador de rotas ----------
+    if (req.method === 'POST' && (url.pathname === '/rota' || url.pathname === '/rotas')) {
+      let b;
+      try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json inválido' }, 400); }
+      const a = await confere(b.athlete, b.key, b.token);
+      if (!a) return json(req, { erro: 'chave não confere com o atleta' }, 403);
+      if (await contaExcluida(env, b.athlete, b.novo)) return json(req, { erro: 'conta excluída', excluido: true }, 410);
+      if (url.pathname === '/rota') {
+        const pts = Array.isArray(b.pts) ? b.pts.slice(0, 60) : [];
+        if (pts.length < 2 || pts.some((q) => !Array.isArray(q) || !isFinite(q[0]) || !isFinite(q[1]) || Math.abs(q[0]) > 180 || Math.abs(q[1]) > 90)) return json(req, { erro: 'pontos inválidos' }, 400);
+        const agora = Date.now(), L = (RLIM.get(b.athlete) || []).filter((t) => agora - t < 60e3);
+        if (L.length >= 40) return json(req, { erro: 'muitas rotas seguidas, espere um pouco' }, 429);
+        L.push(agora); RLIM.set(b.athlete, L); if (RLIM.size > 500) RLIM.clear();
+        const cs = pts.map((q) => (+q[0]).toFixed(5) + ',' + (+q[1]).toFixed(5)).join(';');
+        const hit = RCACHE.get(cs);
+        if (hit && agora - hit.t < 6 * 3600e3) return json(req, hit.v);
+        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+        try {
+          const r = await fetch('https://routing.openstreetmap.de/routed-foot/route/v1/foot/' + cs + '?overview=full&geometries=geojson&continue_straight=false', { headers: { 'User-Agent': 'StepOn/1.0 (planejador de rotas)' }, signal: ctl.signal });
+          const d = r.ok ? await r.json() : null;
+          const rt = d && d.routes && d.routes[0];
+          if (!rt) return json(req, { erro: 'sem caminho a pé entre esses pontos' }, 404);
+          const v = { ok: true, km: rt.distance / 1000, coords: rt.geometry.coordinates.map((q) => [+q[0].toFixed(5), +q[1].toFixed(5)]) };
+          if (RCACHE.size > 200) RCACHE.clear();
+          RCACHE.set(cs, { t: agora, v });
+          return json(req, v);
+        } catch (e) { return json(req, { erro: 'serviço de rotas indisponível' }, 502); } finally { clearTimeout(tm); }
+      }
+      const kk = 'ro:' + b.athlete;
+      let lista = (await env.BR.get(kk, 'json')) || [];
+      if (b.acao === 'salva') {
+        const r = b.rota || {};
+        const id = /^[A-Za-z0-9_-]{1,40}$/.test(String(r.id || '')) ? r.id : null;
+        if (!id || !Array.isArray(r.pts) || r.pts.length < 2 || r.pts.length > 80) return json(req, { erro: 'rota inválida' }, 400);
+        const item = { id, nome: String(r.nome || 'Rota').slice(0, 60), pts: r.pts.slice(0, 80), coords: Array.isArray(r.coords) ? r.coords.slice(0, 4000) : [], km: +r.km || 0, alvo: +r.alvo || 0, data: /^\d{4}-\d{2}-\d{2}$/.test(String(r.data || '')) ? r.data : null, lens: Array.isArray(r.lens) ? r.lens.slice(0, 80).map((n) => n | 0) : null, marcas: Array.isArray(r.marcas) ? r.marcas.slice(0, 40) : [], modo: r.modo === 'reta' ? 'reta' : 'ruas', t: Date.now() };
+        const i = lista.findIndex((x) => x.id === id);
+        if (i >= 0) lista[i] = item; else { if (lista.length >= 30) return json(req, { erro: 'limite de 30 rotas salvas' }, 400); lista.push(item); }
+        if (JSON.stringify(lista).length > 900_000) return json(req, { erro: 'rotas grandes demais' }, 413);
+        await env.BR.put(kk, JSON.stringify(lista));
+      } else if (b.acao === 'apaga') {
+        lista = lista.filter((x) => x.id !== b.id);
+        await env.BR.put(kk, JSON.stringify(lista));
+      }
+      return json(req, { ok: true, rotas: lista });
+    }
+
     if (req.method === 'POST' && url.pathname === '/amigos') {
       let b;
       try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json inválido' }, 400); }
@@ -961,6 +1009,6 @@ export default {
       return json(req, await denuncias(env, b));
     }
 
-    return json(req, { app: 'StepOn', rotas: ['GET /all', 'POST /publish', 'DELETE /me', 'POST /amigos', 'GET /social', 'POST /social', 'GET /fotos', 'GET /foto', 'POST /foto', 'POST /marcar', 'POST /marcados', 'GET /juntos', 'POST /dados', 'POST /oauth/token'] });
+    return json(req, { app: 'StepOn', rotas: ['GET /all', 'POST /publish', 'DELETE /me', 'POST /rota', 'POST /rotas', 'POST /amigos', 'GET /social', 'POST /social', 'GET /fotos', 'GET /foto', 'POST /foto', 'POST /marcar', 'POST /marcados', 'GET /juntos', 'POST /dados', 'POST /oauth/token'] });
   },
 };

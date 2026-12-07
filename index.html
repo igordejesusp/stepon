@@ -158,6 +158,14 @@ svg.ch{width:100%;display:block}
 #recfab.on{display:flex}#recfab i{width:20px;height:20px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(224,68,47,.22);flex:none}
 #recfab span{display:none;font-family:var(--m);font-size:14px;color:var(--hi);font-weight:600}#recfab.live{right:auto;left:50%;transform:translateX(-50%)}#recfab.live span{display:inline}#recfab.live i{animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.3}}
 #v-ini{padding-bottom:96px}
+#rpl{position:absolute;inset:0;z-index:16;background:var(--bg);display:none;flex-direction:column}#rpl.on{display:flex}
+#rpl .rtop{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}#rpl .rtop input{flex:1;min-width:0;text-align:center;font-weight:700}
+#pl-map{flex:1 1 auto;min-height:150px;position:relative}.plp{padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line,#2a3342)}
+.plb{margin-bottom:4px}.plkm{font-size:26px;letter-spacing:-.01em}.plkm b{font-size:30px}.plkm span{color:var(--dim,#8a94a6);font-size:16px}.plkm u{text-decoration:none;border-bottom:1px dashed currentColor;cursor:pointer}
+.plmsg{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--dim,#8a94a6)}.plb.ok .plmsg{color:#2ecc71}.plb.baixo .plmsg{color:#4a9eff}.plb.alto .plmsg{color:#ff9f1a}
+.plt{height:8px;border-radius:4px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:6px}.plt i{display:block;height:100%;width:0;background:#4a9eff;border-radius:4px;transition:width .25s}.plb.ok .plt i{background:#2ecc71}.plb.alto .plt i{background:#ff9f1a}
+.plbt{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.plm{width:30px;height:30px;border-radius:50%;border:3px solid #4a9eff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:grab}
+#pl-dlg{position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center}.pld{width:100%;max-width:520px;background:var(--bg);border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;max-height:80%;overflow:auto}
 #rec{position:absolute;inset:0;z-index:15;background:var(--bg);display:none;flex-direction:column}#rec.on{display:flex}
 .rtop{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line);background:linear-gradient(var(--panel),var(--hd2))}
 #rmap{flex:1 1 auto;min-height:150px;position:relative;background:var(--bg)}#r-st:empty{display:none}
@@ -1099,7 +1107,7 @@ body:not(.desk) #top .gb{-webkit-backdrop-filter:none!important;backdrop-filter:
 
 <div id="sheet"><div class="box" id="sbox"></div></div>
 <button id="recfab" onclick="openRec()" aria-label="Gravar corrida"><i></i><span id="recfab-t"></span></button>
-<div id="rec"></div>
+<div id="rec"></div><div id="rpl"></div>
 <div id="toast"></div>
 
 <!-- polygon-clipping 0.15.7 (MIT, Mike Fogel): junta e recorta as áreas do mapa -->
@@ -5327,7 +5335,7 @@ function infoTerr(){const M=MODO(),tot=TD.reduce((s,o)=>s+o.km2,0),np=people().l
   $('#c-info').textContent=TD.length?`${M==='a'?(np>1?`${np-1} ${np===2?'seguindo':'seguindo'}`:'só você'):`${np} ${np===1?'atleta':'atletas'}`} · ${fmtKm2(tot)} dominados`:(M==='a'&&np<2?'Siga pessoas e corra para dominar áreas':'Feche um circuito correndo para dominar uma área')}
 function rComp(){
   const el=$('#comp'),M=MODO();
-  if(!$('#cmap'))el.innerHTML=`<div id="cmap"></div><div class="cbar"><div class="cr"><div class="seg" id="c-seg"><button data-m="a" onclick="setModo('a')">SEGUINDO</button><button data-m="g" onclick="setModo('g')">GERAL</button></div><button class="chip b" id="c-add" onclick="openSeg('g')">+ SEGUIR</button></div><div class="cr"><span class="chip" id="c-info">CARREGANDO…</span></div></div><button class="fab fabl" onclick="openRank()" aria-label="Ranking"><span class="fem">🏆</span><i id="c-rkd" class="rkd"></i></button><button class="fab" onpointerdown="locHold(1)" onpointerup="locHold(0)" onpointerleave="locHold(0)" onpointercancel="locHold(0)" oncontextmenu="return false" onclick="locToque()" aria-label="Onde estou"><i class="bola"></i></button>`;
+  if(!$('#cmap'))el.innerHTML=`<div id="cmap"></div><div class="cbar"><div class="cr"><div class="seg" id="c-seg"><button data-m="a" onclick="setModo('a')">SEGUINDO</button><button data-m="g" onclick="setModo('g')">GERAL</button></div><button class="chip b" id="c-add" onclick="openSeg('g')">+ SEGUIR</button></div><div class="cr"><span class="chip" id="c-info">CARREGANDO…</span><button class="chip b" onclick="openRotas()">PLANEJAR ROTA</button></div></div><button class="fab fabl" onclick="openRank()" aria-label="Ranking"><span class="fem">🏆</span><i id="c-rkd" class="rkd"></i></button><button class="fab" onpointerdown="locHold(1)" onpointerup="locHold(0)" onpointerleave="locHold(0)" onpointercancel="locHold(0)" oncontextmenu="return false" onclick="locToque()" aria-label="Onde estou"><i class="bola"></i></button>`;
   document.querySelectorAll('#c-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
   document.querySelector('#c-seg button[data-m=a]').innerHTML='SEGUINDO';
   $('#c-add').style.display=M==='a'?'':'none';
@@ -5370,6 +5378,205 @@ window.locateMe=(fly,init)=>{
     if(init&&CM)CM.jumpTo({center:c,zoom:14.5});else if(fly&&CM)CM.flyTo({center:c,zoom:14.5})},
     ()=>{if(init)fitPlaces();else fly&&toast(locMsg(),3500)},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 };
+// ---------- planejador de rotas (aba Mapa): toque no mapa, roteamento a pé pelas ruas, meta do treino, voltas e etiquetas ----------
+const PL_TAGS={'Hidratação':'#29b6f6','Subida':'#ff9800','Retorno':'#ab47bc'};
+const plD=(a,b)=>hav([a[1],a[0]],[b[1],b[0]]); // metros entre dois pontos [lng,lat] (o hav do app usa [lat,lng])
+const plK=v=>(+v||0).toFixed(1).replace('.',',');
+let PL=null,PM=null,PLMK=[],_plTk=0,_plAvisou=0,_plTerr=null;
+const plLista=()=>LS.get('rotas',[]);
+async function plApi(path,body){
+  if(!temConta())throw new Error('sem conexão com o Intervals');
+  const r=await fetch(PUBURL+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),...body})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));return j;
+}
+const plKmTotal=()=>PL?PL.legs.reduce((s,l)=>s+(l?l.km:0),0):0;
+const plCoords=()=>{const c=[];PL.legs.forEach(l=>{if(l)l.coords.forEach((q,i)=>{if(c.length&&!i)return;c.push(q)})});return c};
+// uma perna = trecho entre duas marcas; só ela é recalculada quando algo muda
+async function plLeg(i){
+  if(!PL||i<0||i>=PL.w.length-1)return;
+  const a=PL.w[i].ll,b=PL.w[i+1].ll,tk=PL.w[i].tk=(PL.w[i].tk||0)+1,chave=a.join()+'>'+b.join()+PL.modo;
+  const reta=()=>({km:plD(a,b)/1000,coords:[a,b],reta:1,chave});
+  if(PL.modo==='reta'){PL.legs[i]=reta();return}
+  try{const j=await plApi('/rota',{pts:[a,b]});if(!PL||PL.w[i]&&PL.w[i].tk!==tk)return;PL.legs[i]={km:j.km,coords:j.coords,chave}}
+  catch(e){if(!PL)return;PL.legs[i]=reta();if(Date.now()-_plAvisou>8000){_plAvisou=Date.now();toast('SEM CAMINHO A PÉ AQUI: USEI LINHA RETA ('+(e.message||'erro').slice(0,40).toUpperCase()+')',3500)}}
+}
+const plLegsDe=async is=>{await Promise.all(is.map(plLeg));plDraw()};
+window.plAdd=async ll=>{if(!PL)return;PL.w.push({ll});if(PL.w.length>1)PL.legs.push(null);plDraw();if(PL.w.length>1)await plLegsDe([PL.w.length-2])};
+window.plUndo=async()=>{if(!PL||!PL.w.length)return;PL.w.pop();PL.legs.length=Math.max(0,PL.w.length-1);plDraw()};
+window.plLimpa=()=>{if(!PL||!PL.w.length)return;PL.w=[];PL.legs=[];plDraw()};
+window.plVolta=async()=>{if(!PL||PL.w.length<2)return toast('MARQUE PELO MENOS 2 PONTOS');const f=PL.w[0].ll,u=PL.w[PL.w.length-1].ll;if(plD(f,u)<30)return toast('A ROTA JÁ VOLTA AO INÍCIO');await plAdd([...f])};
+window.plRepete=async()=>{
+  if(!PL||PL.w.length<3)return toast('FECHE UMA VOLTA PRIMEIRO');
+  if(plD(PL.w[0].ll,PL.w[PL.w.length-1].ll)>=30)return toast('VOLTE AO INÍCIO ANTES DE REPETIR');
+  if(PL.w.length*2-1>78)return toast('ROTA GRANDE DEMAIS PARA REPETIR');
+  const n=PL.w.length,L0=PL.legs.slice();
+  PL.w.push(...PL.w.slice(1).map(x=>({ll:[...x.ll],...(x.tag?{tag:x.tag}:{})})));
+  PL.legs=L0.concat(L0.map(l=>l?{...l}:null)); // a volta repetida é igual à primeira: reaproveita as pernas
+  plDraw();toast('VOLTA REPETIDA. TOTAL '+plK(plKmTotal())+' KM',2500);
+};
+window.plModo=async()=>{if(!PL)return;PL.modo=PL.modo==='ruas'?'reta':'ruas';toast(PL.modo==='ruas'?'SEGUINDO AS RUAS':'LINHA RETA ENTRE OS PONTOS',2200);PL.legs=PL.legs.map(()=>null);plDraw();await plLegsDe(PL.legs.map((_,i)=>i))};
+// meta e barra de progresso
+function plBarra(){
+  const km=plKmTotal(),al=PL.alvo||0,b=$('#pl-bar');if(!b)return;
+  let cls='',msg='';
+  if(al){const d=km-al,pc=Math.abs(d)/al;cls=pc<=.05?'ok':(km<al?'baixo':'alto');msg=pc<=.05?'NA META':(d<0?'faltam '+plK(-d)+' km':'passou '+plK(d)+' km')}
+  else msg='toque na meta para definir';
+  b.className='plb '+cls;
+  $('#pl-km').innerHTML=`<b>${plK(km)}</b><span> / <u onclick="plMeta()">${al?plK(al)+' km':'sem meta'}</u></span>`;
+  $('#pl-msg').textContent=msg;
+  $('#pl-fill').style.width=Math.min(100,al?km/al*100:0)+'%';
+  $('#pl-vinc').textContent=PL.data?'🔗 '+fmtD(PL.data)+' · '+(planOn(PL.data)?planOn(PL.data).titulo:'treino'):'Vincular a um treino';
+  document.querySelectorAll('#pl-modo').forEach(e=>e.textContent=PL.modo==='ruas'?'Ruas':'Reta');
+}
+window.plMeta=()=>{const v=prompt('Meta da rota em km (ex.: 10)',PL.alvo?String(PL.alvo).replace('.',','):'');if(v==null)return;const n=parseFloat(String(v).replace(',','.'));PL.alvo=n>0&&n<300?n:0;plBarra()};
+// território: o que já está dominado fica visível; prévia do que o circuito fechado conquista
+function plPrev(){
+  const e=$('#pl-terr');if(!e)return;clearTimeout(plPrev._t);
+  if(PL.w.length<4||plD(PL.w[0].ll,PL.w[PL.w.length-1].ll)>=120){e.textContent=PL.w.length>=4?'Volte ao início para fechar o circuito e dominar uma área':'Feche um circuito para dominar uma área';return}
+  plPrev._t=setTimeout(()=>{try{
+    let fim=PL.w.length-1;for(let i=2;i<PL.w.length;i++)if(plD(PL.w[0].ll,PL.w[i].ll)<30){fim=i;break}
+    const ring=[];PL.legs.slice(0,fim).forEach(l=>{if(l)l.coords.forEach((q,i)=>{if(ring.length&&!i)return;ring.push(q)})});if(ring.length<4)return;if(ring[0].join()!==ring[ring.length-1].join())ring.push(ring[0]);
+    const km2=geoKm2([[ring]]);let novo=km2;
+    if(TD.length&&window.polygonClipping){let un=TD.map(o=>o.geom);let u=un[0];for(let i=1;i<un.length&&u;i++)u=pcSeguro('union',u,un[i]);
+      if(u){const d=pcSeguro('difference',[[ring]],u);if(d)novo=geoKm2(d)}}
+    e.textContent=novo>=0.0005?`Circuito fechado: +${fmtKm2(Math.max(0,novo))} de território novo`:'Circuito fechado, mas essa área já é toda dominada'}catch(x){lgErro(x);e.textContent='Circuito fechado'}},350);
+}
+function plDraw(){
+  if(!PL||!PM)return;
+  const c=plCoords();
+  if(PM.getSource('pl'))PM.getSource('pl').setData({type:'Feature',geometry:{type:'LineString',coordinates:c.length>1?c:[]}});
+  PLMK.forEach(m=>m.remove());PLMK=[];
+  PL.w.forEach((p,i)=>{
+    const el=document.createElement('div'),cor=p.tag?PL_TAGS[p.tag]:'#fff',fim=i===0?'I':String(i+1);
+    el.className='plm'+(p.tag?' tg':'');el.style.cssText='background:'+(p.tag?cor:'#fff')+';border-color:'+(p.tag?'#fff':'#4a9eff')+';color:'+(p.tag?'#fff':'#1d6fd8');el.textContent=i===0?'▶':fim;
+    el.onclick=ev=>{ev.stopPropagation();plTag(i)};
+    const m=new maplibregl.Marker({element:el,draggable:true}).setLngLat(p.ll).addTo(PM);
+    m.on('dragend',async()=>{const l=m.getLngLat();p.ll=[+l.lng.toFixed(5),+l.lat.toFixed(5)];el._arr=1;setTimeout(()=>el._arr=0,350);const is=[];if(i>0)is.push(i-1);if(i<PL.w.length-1)is.push(i);await plLegsDe(is)});
+    PLMK.push(m)});
+  plBarra();plPrev();
+}
+// toque numa marca: etiqueta ou remover
+window.plTag=i=>{
+  const p=PL.w[i];if(!p)return;
+  const b=(t,fn)=>`<button class="sgb big" onclick="${fn}">${t}</button>`;
+  $('#pl-dlg').innerHTML=`<div class="pld"><b>Ponto ${i+1}${i===0?' (início)':''}</b><div class="meta">Etiqueta opcional para este ponto</div>
+  ${Object.keys(PL_TAGS).map(t=>`<button class="sgb big${p.tag===t?' pri':''}" onclick="plSetTag(${i},'${t}')">${t}</button>`).join('')}
+  ${p.tag?b('Tirar etiqueta',`plSetTag(${i},null)`):''}${b('Remover ponto',`plDel(${i})`)}${b('Fechar',`plDlg(0)`)}</div>`;
+  plDlg(1);
+};
+window.plDlg=on=>{const d=$('#pl-dlg');d.style.display=on?'flex':'none';if(!on)d.innerHTML=''};
+window.plSetTag=(i,t)=>{const p=PL.w[i];if(p){if(t)p.tag=t;else delete p.tag}plDlg(0);plDraw()};
+window.plDel=async i=>{plDlg(0);if(PL.w.length<=1){PL.w=[];PL.legs=[];return plDraw()}
+  PL.w.splice(i,1);PL.legs=PL.w.slice(1).map(()=>null);plDraw();await plLegsDe(PL.w.slice(1).map((_,k)=>k))};
+// vincular ao treino da semana: a distância do treino vira a meta
+window.plVincula=()=>{
+  const hoje=ymd(TODAY()),P=plan().filter(p=>!p.off&&p.date>=hoje&&+p.km>0).slice(0,14);
+  $('#pl-dlg').innerHTML=`<div class="pld"><b>Vincular a um treino</b><div class="meta">A distância do treino vira a meta da rota</div>
+  ${P.length?P.map(p=>`<button class="sgb big${PL.data===p.date?' pri':''}" onclick="plLiga('${sid(p.date)}')">${fmtD(p.date)} · ${esc(p.titulo)} · ${plK(p.km)} km</button>`).join(''):'<p class="meta">Nenhum treino com distância nos próximos dias.</p>'}
+  ${PL.data?'<button class="sgb big" onclick="plLiga(null)">Desvincular (rota livre)</button>':''}<button class="sgb big" onclick="plDlg(0)">Fechar</button></div>`;
+  plDlg(1);
+};
+window.plLiga=ds=>{
+  if(ds){const p=planOn(ds);PL.data=ds;if(p){PL.alvo=+p.km||PL.alvo;if(!PL.nome||/^Rota( \d+)?$/.test(PL.nome)){PL.nome=p.titulo;$('#pl-nome').value=PL.nome}}}else PL.data=null;
+  plDlg(0);plBarra();
+};
+window.plSalva=async()=>{
+  if(!PL||PL.w.length<2)return toast('MARQUE PELO MENOS 2 PONTOS');
+  if(PL.legs.some(l=>!l))return toast('AGUARDE O CÁLCULO DAS RUAS');
+  const nome=($('#pl-nome').value||'').trim()||'Rota';PL.nome=nome;
+  const coords=plCoords(),passo=coords.length>3900?Math.ceil(coords.length/3900):1;
+  const r={id:PL.id,nome,pts:PL.w.map(p=>p.tag?{ll:p.ll,tag:p.tag}:{ll:p.ll}).map(p=>[p.ll[0],p.ll[1],p.tag||'']),coords:coords.filter((_,i)=>i%passo===0||i===coords.length-1),lens:passo===1?PL.legs.map(l=>l.coords.length-1):null,km:+plKmTotal().toFixed(3),alvo:PL.alvo||0,data:PL.data||null,marcas:[],modo:PL.modo,t:Date.now()};
+  // se outra rota já estava vinculada ao mesmo treino, ela fica livre
+  const mud=[],L=plLista().filter(x=>x.id!==r.id).map(x=>{if(r.data&&x.data===r.data){const y={...x,data:null,t:Date.now()};mud.push(y);return y}return x});L.push(r);LS.set('rotas',L);
+  toast('ROTA SALVA',2200);
+  try{for(const x of [...mud,r])await plApi('/rotas',{acao:'salva',rota:x})}catch(e){toast('SALVA NO CELULAR (SERVIDOR: '+String(e.message).slice(0,40).toUpperCase()+')',3500)}
+  plFecha();openRotas();
+};
+function plIniMapa(){
+  mlLoad().then(st=>{
+    if(!PL)return;if(PM){try{PM.remove()}catch(e){}PM=null}
+    if(!window.maplibregl)return;
+    const lp=LS.get('lastpos',null),c0=PL.w[0]?PL.w[0].ll:(lp||(TD[0]&&[TD[0].geom[0][0][0][0],TD[0].geom[0][0][0][1]])||[-48.277,-18.918]);
+    PM=new maplibregl.Map({...optMapa(),container:'pl-map',style:clonaSt(aliviaEstilo(clonaSt(st))),center:c0,zoom:PL.w.length?14:(lp?14.5:13),dragRotate:false,pitchWithRotate:false,maxPitch:0,attributionControl:{compact:true,customAttribution:'OpenFreeMap'}});
+    PM.touchZoomRotate.disableRotation();vigiaMapa(PM,()=>{try{PM.remove()}catch(e){lgErro(e)}PM=null});
+    PM.on('load',()=>{
+      PM.addSource('terr',{type:'geojson',data:terrGeo()});PM.addSource('pl',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:[]}}});
+      PM.addLayer({id:'terr',type:'fill',source:'terr',paint:{'fill-color':['get','cor'],'fill-opacity':.32}});
+      PM.addLayer({id:'terr-l',type:'line',source:'terr',paint:{'line-color':['get','cor'],'line-opacity':.9,'line-width':['interpolate',['linear'],['zoom'],10,1.2,16,3]}});
+      PM.addLayer({id:'pl0',type:'line',source:'pl',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':TM[TEMA()].sob,'line-opacity':.65,'line-width':8}});
+      PM.addLayer({id:'pl1',type:'line',source:'pl',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#4a9eff','line-width':4.5}});
+      PM.on('click',e=>{if(e.originalEvent&&e.originalEvent.target&&e.originalEvent.target.closest&&e.originalEvent.target.closest('.plm'))return;plAdd([+e.lngLat.lng.toFixed(5),+e.lngLat.lat.toFixed(5)])});
+      plDraw();if(PL.w.length>1){const b=new maplibregl.LngLatBounds();plCoords().forEach(q=>b.extend(q));if(!b.isEmpty())PM.fitBounds(b,{padding:60,animate:false,maxZoom:16})}
+      if(!PL.w.length&&!lp&&navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{if(PM&&!PL.w.length)PM.jumpTo({center:[p.coords.longitude,p.coords.latitude],zoom:14.5})},()=>{},{timeout:8000,maximumAge:120000});
+    });
+  }).catch(e=>{mapDiag('planejador: '+(e&&e.message||'erro'));toast('MAPA NÃO ABRIU')});
+}
+window.plAbre=r=>{
+  const el=$('#rpl');
+  PL=r?{id:r.id,nome:r.nome,alvo:r.alvo||0,data:r.data||null,modo:r.modo==='reta'?'reta':'ruas',w:r.pts.map(p=>({ll:[p[0],p[1]],...(p[2]?{tag:p[2]}:{})})),legs:[]}
+     :{id:'r'+Date.now().toString(36),nome:'Rota',alvo:0,data:null,modo:'ruas',w:[],legs:[]};
+  if(r){ // pernas da rota salva: recortadas das coordenadas guardadas (sem pedir ao servidor de novo)
+    const C=r.coords||[],Ln=r.lens;let k=0;
+    const km=s=>{let t=0;for(let q=1;q<s.length;q++)t+=plD(s[q-1],s[q])/1000;return t};
+    PL.legs=PL.w.slice(1).map((p,i)=>{const a=PL.w[i].ll,b=p.ll;let seg;
+      if(Ln&&Ln.length===PL.w.length-1){seg=C.slice(k,k+Ln[i]+1);k+=Ln[i]}
+      else{let ia=k,best=1e12;for(let j=k;j<C.length;j++){const d=plD(C[j],b);if(d<best-1){best=d;ia=j}if(best<3)break}seg=C.slice(k,ia+1);k=ia}
+      return seg.length<2?{km:plD(a,b)/1000,coords:[a,b],reta:1,chave:''}:{km:km(seg),coords:seg,chave:''}})}
+  el.innerHTML=`<div class="rtop"><button class="b sm" onclick="plFecha()" aria-label="Fechar">✕</button><input id="pl-nome" maxlength="60" value="${esc(PL.nome)}" aria-label="Nome da rota"><button class="b sm pri" onclick="plSalva()">Salvar</button></div>
+  <div id="pl-map"></div>
+  <div class="plp"><div class="plb" id="pl-bar"><div class="plkm" id="pl-km"></div><div class="plmsg" id="pl-msg"></div><div class="plt"><i id="pl-fill"></i></div></div>
+  <div class="meta" id="pl-terr" style="text-align:center;margin:6px 0"></div>
+  <div class="plbt"><button class="sgb" onclick="plUndo()">↶ Desfazer</button><button class="sgb" onclick="plVolta()">⟲ Voltar ao início</button><button class="sgb" onclick="plRepete()">⟳ Repetir volta</button><button class="sgb" onclick="plModo()">Trajeto: <b id="pl-modo">Ruas</b></button><button class="sgb" onclick="plLimpa()">Limpar</button></div>
+  <button class="sgb big pri" id="pl-vinc" onclick="plVincula()" style="width:100%;margin-top:8px"></button>
+  <p class="meta" style="text-align:center;margin-top:6px">Toque no mapa para marcar pontos. Toque num ponto para etiquetar ou remover; arraste para mover.</p></div><div id="pl-dlg" style="display:none"></div>`;
+  el.classList.add('on');closeSheet();plBarra();plIniMapa();
+};
+window.plFecha=()=>{PLMK.forEach(m=>m.remove());PLMK=[];if(PM){try{PM.remove()}catch(e){}PM=null}PL=null;const el=$('#rpl');el.classList.remove('on');el.innerHTML=''};
+// lista das rotas salvas
+window.openRotas=nopull=>{
+  const L=plLista().slice().sort((a,b)=>(b.t||0)-(a.t||0));
+  openSheet(`<div class="hd"><b>Rotas</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  <button class="sgb big pri" style="width:100%;margin:6px 0 12px" onclick="plAbre()">+ Planejar nova rota</button>
+  ${L.length?L.map(r=>`<div class="tdc"><b>${esc(r.nome)}</b><div class="meta">${plK(r.km)} km${r.alvo?' · meta '+plK(r.alvo)+' km':''}${r.data?' · 🔗 '+fmtD(r.data)+(planOn(r.data)?' ('+esc(planOn(r.data).titulo)+')':''):' · livre'}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px"><button class="sgb" onclick="plEdita('${sid(r.id)}')">Editar</button><button class="sgb" onclick="plGpx('${sid(r.id)}')">Exportar GPX</button>${r.data?`<button class="sgb" onclick="plDesv('${sid(r.id)}')">Desvincular</button>`:''}<button class="sgb" onclick="plApaga('${sid(r.id)}')">Apagar</button></div></div>`).join(''):'<p class="empty">Nenhuma rota salva ainda.</p>'}`,1);
+  if(nopull!==1)plPuxa();
+};
+async function plPuxa(){ // junta com o servidor (ele guarda as rotas de todos os aparelhos)
+  try{const j=await plApi('/rotas',{acao:'lista'});if(!Array.isArray(j.rotas))return;
+    const loc=plLista(),ids=new Set(j.rotas.map(x=>x.id)),so=loc.filter(x=>!ids.has(x.id)&&(Date.now()-(x.t||0))<6e4),nv=[...j.rotas,...so];
+    if(JSON.stringify(nv)!==JSON.stringify(loc)){LS.set('rotas',nv);if(!PL&&$('#sheet').classList.contains('on')&&/Planejar nova rota/.test(($('#sbox')||{}).textContent||''))openRotas(1)}}catch(e){}
+}
+window.plEdita=id=>{const r=plLista().find(x=>x.id===id);if(r)plAbre(r)};
+window.plDesv=async id=>{const L=plLista().map(x=>x.id===id?{...x,data:null,t:Date.now()}:x);LS.set('rotas',L);try{await plApi('/rotas',{acao:'salva',rota:L.find(x=>x.id===id)})}catch(e){}openRotas(1);toast('ROTA DESVINCULADA',2000)};
+window.plApaga=async id=>{if(!confirm('Apagar esta rota?'))return;LS.set('rotas',plLista().filter(x=>x.id!==id));try{await plApi('/rotas',{acao:'apaga',id})}catch(e){}openRotas(1)};
+// exportar GPX para o relógio: trajeto + pontos com o nome da etiqueta (passo a passo por marca)
+window.plGpx=id=>{
+  const r=plLista().find(x=>x.id===id);if(!r)return;
+  const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),C=r.coords&&r.coords.length>1?r.coords:r.pts.map(p=>[p[0],p[1]]);
+  let acum=0,mk=[];const cum=[0];for(let i=1;i<C.length;i++){acum+=plD(C[i-1],C[i]);cum.push(acum)}
+  r.pts.forEach((p,i)=>{if(!(p[2]||i===0||i===r.pts.length-1))return;let b=0,bd=1e12;C.forEach((q,j)=>{const d=plD(q,[p[0],p[1]]);if(d<bd){bd=d;b=j}});if(i===r.pts.length-1)b=C.length-1;
+    mk.push({lng:p[0],lat:p[1],nome:i===0?'Início':(i===r.pts.length-1&&!p[2]?'Chegada':p[2]),km:cum[b]/1000})});
+  const w=mk.map(m=>`<wpt lat="${m.lat}" lon="${m.lng}"><name>${X(m.nome+' · km '+plK(m.km))}</name><sym>${m.nome==='Hidratação'?'Water Source':m.nome==='Início'?'Flag, Green':m.nome==='Chegada'?'Flag, Red':'Waypoint'}</sym></wpt>`).join('');
+  const g=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="StepOn" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${X(r.nome)}</name></metadata>${w}<trk><name>${X(r.nome)}</name><type>running</type><trkseg>${C.map(q=>`<trkpt lat="${q[1]}" lon="${q[0]}"></trkpt>`).join('')}</trkseg></trk></gpx>`;
+  const nome=(r.nome.replace(/[^A-Za-z0-9À-ÿ _-]/g,'').trim()||'rota')+'.gpx',f=new File([g],nome,{type:'application/gpx+xml'});
+  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:r.nome}).catch(()=>{});
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+  toast('GPX PRONTO. NO GARMIN CONNECT: TREINO › PERCURSOS › IMPORTAR',5000);
+};
+// guia na gravação: a rota vinculada ao treino aparece destacada no mapa
+const plDoTreino=()=>{const p=RSEL&&RSEL.modo==='treino'?RSEL.p:null;return p?plLista().find(x=>x.data===p.date):null};
+function recGuia(){
+  if(!RM||!RM.isStyleLoaded||!RM.getSource('rt'))return;
+  const r=plDoTreino(),c=r&&r.coords&&r.coords.length>1?r.coords:[];
+  if(!RM.getSource('guia')){
+    RM.addSource('guia',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:[]}}});RM.addSource('guiam',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+    RM.addLayer({id:'guia0',type:'line',source:'guia',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ffffff','line-opacity':.85,'line-width':11}},'rt0');
+    RM.addLayer({id:'guia1',type:'line',source:'guia',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#ff9f1a','line-width':6}},'rt0');
+    RM.addLayer({id:'guiam',type:'circle',source:'guiam',paint:{'circle-radius':8,'circle-color':['get','cor'],'circle-stroke-color':'#fff','circle-stroke-width':2.5}})}
+  RM.getSource('guia').setData({type:'Feature',geometry:{type:'LineString',coordinates:c}});
+  RM.getSource('guiam').setData({type:'FeatureCollection',features:r?r.pts.filter(p=>p[2]).map(p=>({type:'Feature',properties:{cor:PL_TAGS[p[2]]||'#fff'},geometry:{type:'Point',coordinates:[p[0],p[1]]}})):[]});
+  if(r&&c.length&&!recGuia._v){recGuia._v=1;try{const b=new maplibregl.LngLatBounds();c.forEach(q=>b.extend(q));if(!(FIX&&REC&&REC.st==='run'))RM.fitBounds(b,{padding:50,animate:false,maxZoom:16});toast('ROTA GUIA: '+r.nome+' ('+plK(r.km)+' KM)',3500)}catch(e){}}
+}
 // seguir (como no Instagram): seguir é na hora, sem pedido. fol = quem eu sigo, seg = quem me segue, friends = quem se segue (amigo: vale para o "só amigos")
 const FR0=LS.get('frs',{});
 let FR={friends:[],fol:[],seg:[],inc:[],out:[],pessoas:{},...FR0};
@@ -6546,7 +6753,7 @@ window.openRec=d=>{
   el.classList.add('on');$('#recfab').classList.remove('on');recWatch(1);
   clearInterval(RTK);RTK=setInterval(recUI,1000);recUI();
   mlLoad().then(st=>{
-    if(RM){RM.resize();recDraw();return}
+    if(RM){RM.resize();recDraw();recGuia();return}
     RM=new maplibregl.Map({...optMapa(),container:'rmap',style:clonaSt(aliviaEstilo(clonaSt(st))),center:FIX?[FIX.ll[1],FIX.ll[0]]:[-48.277,-18.918],zoom:FIX?16:12,dragRotate:false,pitchWithRotate:false,maxPitch:0,attributionControl:{compact:true,customAttribution:'OpenFreeMap'}});
     vigiaMapa(RM,()=>{try{RM.remove()}catch(e){lgErro(e)}RM=null});
     RM.on('load',()=>{
@@ -6555,7 +6762,7 @@ window.openRec=d=>{
       RM.addLayer({id:'rt1',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#4a9eff','line-width':4.5}});
       RM.addLayer({id:'me0',type:'circle',source:'me',paint:{'circle-radius':18,'circle-color':'#4a9eff','circle-opacity':.2}});
       RM.addLayer({id:'me',type:'circle',source:'me',paint:{'circle-radius':7,'circle-color':'#fff','circle-stroke-color':'#4a9eff','circle-stroke-width':3}});
-      recDraw()});
+      recDraw();recGuia()});
   }).catch(()=>{});
 };
 window.closeRec=()=>{$('#rec').classList.remove('on');if(!recLive()){recWatch(0);clearInterval(RTK);RTK=null}render()};
@@ -6773,7 +6980,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-07c'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-07d'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},

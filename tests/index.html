@@ -51,6 +51,14 @@ async function rodar(){
   // ----- ritmo e etapas
   teste('suavização do ritmo corta picos de GPS',()=>{const t=[],p=[];for(let i=1;i<=180;i++){t.push(i*8);p.push(300)}p[50]=217;const s=E("suavRitmo("+JSON.stringify(p)+","+JSON.stringify(t)+",30)").filter(Boolean);ok(Math.min(...s)>255,'pico não foi suavizado')});
   teste('modelo Parciais só com etapas',()=>{reset();E("D.acts=[{id:'a',type:'Run',date:'2026-12-02T07:00:00',dist:5000,mov:1500}];AX['a']={etapas:null};CART.id='a'");igual(E("cartTemEtapas()"),false);E("AX['a']={etapas:[{d:400,t:95},{d:200,t:60}]}");igual(E("cartTemEtapas()"),true)});
+  // ----- planejador de rotas
+  teste('planejador: distância entre pontos [lng,lat] confere (1 grau de latitude = ~111 km)',()=>{const d=E("plD([-48,-18],[-48,-17])");ok(Math.abs(d-111195)<400,'distância '+d)});
+  teste('planejador: meta com tolerância de 5% (na meta, abaixo, acima) e repetir volta soma o dobro',()=>{reset();E("PL={id:'x',nome:'t',alvo:10,data:null,modo:'reta',w:[],legs:[]};document.body.insertAdjacentHTML('beforeend','<div id=\\'pl-bar\\'><div id=\\'pl-km\\'></div><div id=\\'pl-msg\\'></div><div id=\\'pl-fill\\'></div><b id=\\'pl-vinc\\'></b></div>')");
+    const T=km=>{E("PL.legs=[{km:"+km+",coords:[[0,0],[0,0.1]]}];plBarra()");return w.document.querySelector('#pl-bar').className.trim()};
+    igual(T(9.6),'plb ok');igual(T(10.4),'plb ok');igual(T(8.2),'plb baixo');igual(T(11),'plb alto');
+    E("PL.w=[{ll:[0,0]},{ll:[0,0.05]},{ll:[0.05,0.05]},{ll:[0,0]}];PL.legs=[{km:1,coords:[[0,0],[0,0.05]]},{km:1,coords:[[0,0.05],[0.05,0.05]]},{km:1.5,coords:[[0.05,0.05],[0,0]]}]");w.eval("plDraw=function(){}");E("plRepete()");igual(E("PL.w.length"),7);igual(+E("plKmTotal()").toFixed(2),7)});
+  teste('planejador: rota guardada reconstrói as pernas pelos tamanhos (volta repetida não encolhe)',()=>{reset();const r={id:'r',nome:'x',alvo:0,data:null,modo:'ruas',km:4,pts:[[0,0,''],[0,0.01,''],[0,0,'']],coords:[[0,0],[0,0.005],[0,0.01],[0,0.005],[0,0]],lens:[2,2]};
+    w.eval("window.mlLoad=()=>new Promise(()=>{})");E("plAbre("+JSON.stringify(r)+")");igual(E("PL.legs.length"),2);igual(E("PL.legs[1].coords.length"),3);ok(Math.abs(E("plKmTotal()")-2.22)<0.05,'km '+E("plKmTotal()"));E("plFecha()")});
   // ----- resumo da semana
   teste('resumo da semana soma a semana certa e compara com a anterior',()=>{reset();E("D.acts=[{id:'a',type:'Run',date:'2026-11-23T07:00:00',dist:10000,mov:3000},{id:'b',type:'Run',date:'2026-11-30T07:00:00',dist:5000,mov:1500},{id:'c',type:'Run',date:'2026-12-02T07:00:00',dist:5000,mov:1500}]");const d=E("semanaDados('2026-11-30')");igual(d.n,2);igual(d.dist,10000);igual(d.pc,0)});
   // ----- plano e nível
