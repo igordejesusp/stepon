@@ -4045,7 +4045,7 @@ function cartTrack(id,corta){
 }
 const tempoCart=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${pad(m)}min`:`${m}min ${pad(x)}s`};
 // imagens com fundo transparente para stories (estilo dos modelos do Strava, na identidade do StepOn: azul, "StepOn" branco e o S com ponto)
-const CART_TPL=[['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['g','Mapa gigante'],['r','Na rua'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
+const CART_TPL=[['m','Mapa'],['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['g','Mapa gigante'],['r','Na rua'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
 const CART_AZUL='#4a9eff',CART_F='-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif';
 const CART_S=[[66,24],[27,35],[73,65],[14,79]];
 // o S com o ponto (símbolo do StepOn), só em branco
@@ -4064,6 +4064,60 @@ function cartRota(ctx,id,corta,cx,cy,bw,bh,lw){
   ctx.save();ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=CART_AZUL;ctx.lineWidth=lw;ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=10;
   ctx.beginPath();P.forEach((p,i)=>{const X=ox+(p[0]-x0)*sc,Y=oy+(p[1]-y0)*sc;i?ctx.lineTo(X,Y):ctx.moveTo(X,Y)});ctx.stroke();ctx.restore();
 }
+// ---------- modelo "Mapa": mapa de verdade (claro ou escuro, igual ao tema do app) com o trajeto azul, nome do treino, logo e dados ----------
+// o mapa é desenhado uma vez fora da tela e guardado como imagem; enquanto ele não chega, o modelo mostra um fundo liso com o trajeto
+async function cartMapaFazer(){
+  const tr=cartTrack(CART.id,CART.corta);if(tr.length<2)return null;
+  try{await mlLoad()}catch(e){mapDiag('cartão Mapa: biblioteca do mapa não carregou')}
+  if(typeof maplibregl==='undefined')return null;
+  const ll=tr.map(p=>[p[1],p[0]]),b=ll.reduce((b,p)=>b.extend(p),new maplibregl.LngLatBounds(ll[0],ll[0])),light=TEMA()==='light';
+  for(let tent=0;tent<2;tent++){
+    let box=null,m=null;
+    try{
+      const st=tent?estiloRaster():await mlLoad();
+      box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:540px;height:960px;pointer-events:none';document.body.appendChild(box);
+      m=new maplibregl.Map({...optMapa(),pixelRatio:2,container:box,style:clonaSt(aliviaEstilo(clonaSt(st))),interactive:false,pitch:0,bearing:0,maxPitch:0,attributionControl:false,preserveDrawingBuffer:true,fadeDuration:0,bounds:b,fitBoundsOptions:{padding:{top:160,bottom:360,left:80,right:80},maxZoom:16}});
+      let falhas=0;m.on('error',e=>{if(e&&(e.tile||e.sourceId))falhas++});
+      const cv=await new Promise((ok,er)=>{
+        const tmo=setTimeout(()=>er(new Error('tempo esgotado')),14000);
+        m.on('load',()=>{
+          m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:ll}}});
+          m.addSource('pt',{type:'geojson',data:{type:'FeatureCollection',features:[ll[0],ll[ll.length-1]].map((c,i)=>({type:'Feature',properties:{f:i},geometry:{type:'Point',coordinates:c}}))}});
+          const lay={'line-join':'round','line-cap':'round'},azul=light?'#2f7be8':'#4a9eff';
+          m.addLayer({id:'rt0',type:'line',source:'rt',layout:lay,paint:{'line-color':light?'#ffffff':'#000000','line-opacity':.7,'line-width':9}});
+          m.addLayer({id:'rt1',type:'line',source:'rt',layout:lay,paint:{'line-color':azul,'line-width':5}});
+          m.addLayer({id:'pt',type:'circle',source:'pt',paint:{'circle-radius':7,'circle-color':['case',['==',['get','f'],0],'#ffffff',azul],'circle-stroke-width':3,'circle-stroke-color':['case',['==',['get','f'],0],azul,'#ffffff']}});
+          m.once('idle',()=>{clearTimeout(tmo);if(mapaRuim(m,falhas))return er(new Error('blocos do mapa não chegaram'));if(mapaPreto(m.getCanvas())&&!light)return er(new Error('imagem saiu preta'));
+            const c=document.createElement('canvas');c.width=1080;c.height=1920;c.getContext('2d').drawImage(m.getCanvas(),0,0,1080,1920);ok(c)})});
+      });
+      try{m.remove()}catch(e){lgErro(e)}box.remove();return cv;
+    }catch(e){mapDiag('cartão Mapa: '+(e&&e.message||'erro'));try{m&&m.remove()}catch(x){}if(box)box.remove()}
+  }
+  return null}
+function cartMapaGaranta(){
+  const key=CART.id+'|'+TEMA()+'|'+CART.corta;CART._mk=CART._mk||{};const e=CART._mk[key];if(e)return e.img||null;
+  const o=CART._mk[key]={img:null,fim:0};
+  if(typeof maplibregl==='undefined'&&!_mlj){try{mlLoad().catch(()=>{})}catch(e){lgErro(e)}}
+  cartMapaFazer().then(cv=>{o.fim=1;if(cv){o.img=cv;if(document.getElementById('cart')&&CART.id)cartRedesenha()}}).catch(e=>{o.fim=1;lgErro(e)});
+  return null}
+function cartMapaCartao(ctx,W,H,a,st,pace){
+  const light=TEMA()==='light',F=CART_F,img=cartMapaGaranta();
+  ctx.save();ctx.shadowColor='transparent';ctx.shadowBlur=0;
+  if(img)ctx.drawImage(img,0,0,W,H);
+  else{ctx.fillStyle=light?'#e3e9ee':'#000';ctx.fillRect(0,0,W,H);ctx.strokeStyle=light?'#2f7be8':CART_AZUL;ctx.fillStyle=ctx.strokeStyle;ctx.shadowColor='transparent';cartRota(ctx,CART.id,CART.corta,W/2,760,840,640,10)}
+  // degradê embaixo para os dados ficarem legíveis em qualquer mapa
+  const g=ctx.createLinearGradient(0,1120,0,H),c0=light?'255,255,255':'0,0,0';g.addColorStop(0,`rgba(${c0},0)`);g.addColorStop(.42,`rgba(${c0},.82)`);g.addColorStop(1,`rgba(${c0},.94)`);ctx.fillStyle=g;ctx.fillRect(0,1120,W,H-1120);
+  const tx=light?'#0b1220':'#ffffff',mu=light?'#556070':'rgba(255,255,255,.72)',x0=84,logoFs=58;
+  ctx.font=`800 ${logoFs}px ${F}`;const lw=ctx.measureText('StepOn').width*0.985;
+  // nome do treino (cabe ao lado da logo)
+  let ti=String(a.name||nomeHora(a.date)||'Corrida'),tf=64;const maxw=W-x0*2-lw-110;ctx.font=`800 ${tf}px ${F}`;while(ctx.measureText(ti).width>maxw&&tf>34){tf-=2;ctx.font=`800 ${tf}px ${F}`}
+  if(ctx.measureText(ti).width>maxw){while(ti.length>3&&ctx.measureText(ti+'…').width>maxw)ti=ti.slice(0,-1);ti=ti.trim()+'…'}
+  ctx.save();ctx.translate(x0,1488-46);ctx.scale(2,2);ctx.fillStyle=tx;ctx.fill(new Path2D(CART_RUN));ctx.restore();
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle=tx;ctx.font=`800 ${tf}px ${F}`;ctx.fillText(ti,x0+68,1488);
+  cartNome(ctx,W-x0-lw,1488,logoFs,'l',light?0:1);
+  // distância, ritmo e tempo
+  [['Distância',st.Distância,x0],['Ritmo',st.Ritmo,x0+330],['Tempo',st.Tempo,x0+660]].forEach(([l,v,x])=>{ctx.fillStyle=mu;ctx.font=`600 32px ${F}`;ctx.fillText(l,x,1590);ctx.fillStyle=tx;ctx.font=`800 62px ${F}`;ctx.fillText(v,x,1662)});
+  ctx.restore()}
 function drawSticker(cv){
   const a=D.acts.find(x=>x.id===CART.id);if(!a||!cv)return;
   const W=1080,H=1920,ctx=cv.getContext('2d'),F=CART_F,t=CART.tpl||'c';
@@ -4071,6 +4125,7 @@ function drawSticker(cv){
   if(t==='v1'||t==='v2'){cartVidro(ctx,W,H,t,a);return}
   ctx.fillStyle='#fff';ctx.textBaseline='alphabetic';ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=10;
   const pace=a.dist?a.mov/a.dist*1000:null,st={Distância:km(a.dist).replace('.',',')+' km',Ritmo:fmtP(pace)+' /km',Tempo:tempoCart(a.mov),'Elevação':a.elev!=null?Math.round(a.elev)+' m':null,'FC méd':a.hr?a.hr+' bpm':null};
+  if(t==='m'){cartMapaCartao(ctx,W,H,a,st,pace);return}
   if(t==='c'){
     cartRota(ctx,CART.id,CART.corta,W/2,1000,620,640,15);
     const L=Object.entries(st).filter(([,v])=>v);ctx.textAlign='center';
@@ -4203,7 +4258,7 @@ function cartDrawFoto(ctx,W,H,bg){const k=Math.max(W/bg.width,H/bg.height)*CART.
 // monta a imagem: foto (se houver) e, por cima, o adesivo do modelo na posição e no tamanho escolhidos
 function drawCart(cv,opt){
   const a=D.acts.find(x=>x.id===CART.id);if(!a||!cv)return;
-  const W=1080,H=1920,bg=cartBgEf(),P=opt&&opt.base?{x:0,y:0,s:1}:CART.pos,st=document.createElement('canvas');
+  const W=1080,H=1920,bg=cartBgEf(),P=opt&&opt.base||CART.tpl==='m'?{x:0,y:0,s:1}:CART.pos,st=document.createElement('canvas');
   CART._P=P;CART._ph=null;if(bg){const p=document.createElement('canvas');p.width=W;p.height=H;cartDrawFoto(p.getContext('2d'),W,H,bg);CART._ph=p}
   const t0=CART.pos;drawSticker(st);
   cv.width=W;cv.height=H;const ctx=cv.getContext('2d');ctx.clearRect(0,0,W,H);
@@ -4225,7 +4280,7 @@ window.cartFotoLida=inp=>{const f=inp.files&&inp.files[0];if(!f)return;const im=
 window.cartTpl=k=>{CART.tpl=k;document.querySelectorAll('.cgc').forEach(b=>b.classList.toggle('on',b.dataset.k===k));drawCart($('#cart'))};
 window.openCartao=async id=>{
   if(CART.id!==id){CART.bg=null;CART.useBg=false;CART.pos={x:0,y:0,s:1};CART.ph={x:0,y:0,s:1}}
-  CART.id=id;CART.tpl=CART.tpl||'c';CART.editM=false;{const oc=cartOcultos();if(oc.includes(CART.tpl))CART.tpl=(CART_TPL.find(([k])=>!oc.includes(k)&&k!=='q')||['c'])[0]}
+  CART.id=id;CART.tpl=CART.tpl||'m';CART.editM=false;{const oc=cartOcultos();if(oc.includes(CART.tpl))CART.tpl=(CART_TPL.find(([k])=>!oc.includes(k)&&k!=='q')||['c'])[0]}
   if(!AX[id]){try{await loadAX(id);LS.set('ax5',AX)}catch(e){lgErro(e)}}
   try{await LOGO_CART.decode()}catch(e){lgErro(e)}
   try{if(AX[id]&&AX[id].etapas===undefined&&temConta())await loadEtapas(id)}catch(e){lgErro(e)}
@@ -6718,7 +6773,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-07b'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-07c'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
