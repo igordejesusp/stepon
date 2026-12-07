@@ -883,6 +883,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 /* botões do mapa: troféu em emoji e "onde estou" com bolinha azul com luz */
 .fab .fem{font-size:25px;line-height:1;display:block}
 .fab .bola{display:block;width:14px;height:14px;border-radius:50%;background:#4a9eff;margin:auto;box-shadow:0 0 0 5px rgba(74,158,255,.22),0 0 14px 4px rgba(74,158,255,.55)}
+.fab.oc .bola{background:transparent;box-shadow:none;border:2px dashed #8b95a8;width:12px;height:12px;position:relative}.fab.oc .bola::after{content:'';position:absolute;left:-5px;top:4px;width:22px;height:2px;background:#e0442f;transform:rotate(-45deg);border-radius:2px}
 
 /* vidro líquido: quase transparente, deixa as cores de trás passarem (sem borrar), com brilho de borda */
 :root{--lg-fill:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 50%,rgba(255,255,255,.05)),rgba(24,30,40,.40);--lg-bd:rgba(255,255,255,.2);--lg-f:blur(7px) saturate(1.6) brightness(1.04)}
@@ -1128,7 +1129,7 @@ body:not(.desk) #top .gb{-webkit-backdrop-filter:none!important;backdrop-filter:
 'use strict';
 /* ================= util ================= */
 const $=s=>document.querySelector(s);
-const sid=x=>String(x==null?'':x).replace(/[^A-Za-z0-9_-]/g,'');
+const sid=x=>String(x==null?'':x).replace(/[^A-Za-z0-9_:.-]/g,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // falhas engolidas pelo código (catch): guarda as últimas 15 diferentes em Configurações › Diagnóstico do app, para dar para investigar depois
 function lgErro(e){try{const q=(window._lgq=window._lgq||{}),m=String((e&&e.message)||e).slice(0,120),st=String((e&&e.stack)||'').split('\n')[1]||'',k=m+st.slice(-40);if(q[k]){q[k]++;return}q[k]=1;const L=JSON.parse(localStorage.getItem('br.errosq')||'[]');L.unshift({t:Date.now(),m,l:st.trim().slice(-70)});localStorage.setItem('br.errosq',JSON.stringify(L.slice(0,15)))}catch(x){}}
@@ -1445,11 +1446,11 @@ function readiness(dt){
   // sono 30 (quantidade, meta 8 h) + 10 (nota de sono do relógio) · HRV 15 · FC repouso 15 · equilíbrio 20 · como acordou 10
   const hb=D.well.filter(x=>x.d<ds&&x.d>=ymd(addD(dt,-28))&&x.hrv).map(x=>x.hrv),hbm=hb.length?hb.reduce((a,b)=>a+b,0)/hb.length:null;
   let sc=0,parts=[];
-  const sl=w.sleep,sd=sl?30*clamp(sl/(8*3600),0,1):18,sq=w.ss?10*clamp((w.ss-40)/50,0,1):6;sc+=sd+sq;parts.push(['SONO',sl?fmtSleep(sl)+(w.ss?' · nota '+Math.round(w.ss):''):'--',(sd+sq)/40]);
-  let hp=10;if(w.hrv&&hbm){const dl=(w.hrv-hbm)/hbm;hp=15*clamp(1+dl*3,0,1)}sc+=hp;parts.push(['HRV',w.hrv&&hbm?Math.round(w.hrv)+' ms ('+((w.hrv-hbm)>=0?'+':'')+Math.round((w.hrv-hbm)/hbm*100)+'%)':'--',hp/15]);
-  let rp=11;if(w.rhr&&rb){const dl=w.rhr-rb;rp=15-clamp(dl,0,6)*2.5}sc+=rp;parts.push(['FC REPOUSO',w.rhr?w.rhr+(rb?(w.rhr-rb>=0?' (+':' (')+(w.rhr-rb).toFixed(0)+')':''):'--',rp/15]);
-  const tp=20*clamp((p.tsb+30)/25,0,1);sc+=tp;parts.push(['EQUILÍBRIO',vg((Math.round(p.tsb*10)/10||0).toFixed(1)),tp/20]);
-  const ck=LS.get('ck',{})[ds];sc+=ck?(ck-1)*2.5:5;
+  const sl=w.sleep,sd=sl?30*clamp(sl/(8*3600),0,1):18,sq=w.ss?10*clamp((w.ss-40)/50,0,1):6;sc+=sd+sq;parts.push(['SONO',sl?fmtSleep(sl)+(w.ss?' · nota '+Math.round(w.ss):''):'--',(sd+sq)/40,40]);
+  let hp=10;if(w.hrv&&hbm){const dl=(w.hrv-hbm)/hbm;hp=15*clamp(1+dl*3,0,1)}sc+=hp;parts.push(['HRV',w.hrv&&hbm?Math.round(w.hrv)+' ms ('+((w.hrv-hbm)>=0?'+':'')+Math.round((w.hrv-hbm)/hbm*100)+'%)':'--',hp/15,15]);
+  let rp=11;if(w.rhr&&rb){const dl=w.rhr-rb;rp=15-clamp(dl,0,6)*2.5}sc+=rp;parts.push(['FC REPOUSO',w.rhr?w.rhr+(rb?(w.rhr-rb>=0?' (+':' (')+(w.rhr-rb).toFixed(0)+')':''):'--',rp/15,15]);
+  const tp=20*clamp((p.tsb+30)/25,0,1);sc+=tp;parts.push(['EQUILÍBRIO',vg((Math.round(p.tsb*10)/10||0).toFixed(1)),tp/20,20]);
+  const ck=LS.get('ck',{})[ds];sc+=ck?(ck-1)*2.5:5;parts.push(['COMO ACORDOU',ck?['','Destruído','Cansado','Normal','Bem','100%'][ck]:'sem resposta',(ck?(ck-1)*2.5:5)/10,10]);
   sc=Math.round(clamp(sc,0,100));
   return {sc,parts,st:gen(sc>=75?'ÓTIMO':sc>=50?'BOM':'BAIXO'),cls:sc>=75?'ok':sc>=50?'warn':'bad',w,rb,p};
 }
@@ -2437,7 +2438,7 @@ function rIni(){
   const mD=h.length;let mD2,mC2,mV2,mP2,mE2;
   // disposição
   h+=`<div class="sec"><span>DISPOSIÇÃO${qb('disp')}</span><small>HOJE</small></div><div class="card ${r.cls==='bad'?'alert':''}"><div class="ring">${bateria(Math.round(r.sc)).replace('class="bat"','class="bat bg"')}<div style="flex:1"><div class="lbl">Hoje está</div><div class="num big ${r.cls}">${r.st}</div>
-    ${r.parts.map(p=>`<div class="row" style="justify-content:space-between;margin-top:4px;font-size:11px"><span class="dim">${p[0]}</span><span class="num" style="font-size:11px">${p[1]}</span></div><div class="bar ${p[2]<.5?'red':''}" style="margin-top:2px;height:3px"><i style="width:${p[2]*100}%"></i></div>`).join('')}</div></div>
+    ${r.parts.map(p=>`<div class="row" style="justify-content:space-between;margin-top:4px;font-size:11px"><span class="dim">${p[0]}</span><span class="num" style="font-size:11px">${p[1]}${p[3]&&p[2]<.93?` <small class="dim">· −${Math.max(1,Math.round((1-p[2])*p[3]))} pts</small>`:''}</span></div><div class="bar ${p[2]<.5?'red':''}" style="margin-top:2px;height:3px"><i style="width:${p[2]*100}%"></i></div>`).join('')}</div></div>
     <div class="lbl" style="margin-top:12px">Como você acordou?</div><div class="feel" style="margin-top:5px">${[1,2,3,4,5].map(n=>`<button class="${(LS.get('ck',{})[ds])===n?'on':''}" onclick="checkin(${n})">${n}</button>`).join('')}</div>
     <div class="row meta" style="justify-content:space-between;margin-top:3px"><span>destruído</span><span>100%</span></div></div>`;
   const mC=h.length;
@@ -5267,7 +5268,7 @@ function infoTerr(){const M=MODO(),tot=TD.reduce((s,o)=>s+o.km2,0),np=people().l
   $('#c-info').textContent=TD.length?`${M==='a'?(np>1?`${np-1} ${np===2?'seguindo':'seguindo'}`:'só você'):`${np} ${np===1?'atleta':'atletas'}`} · ${fmtKm2(tot)} dominados`:(M==='a'&&np<2?'Siga pessoas e corra para dominar áreas':'Feche um circuito correndo para dominar uma área')}
 function rComp(){
   const el=$('#comp'),M=MODO();
-  if(!$('#cmap'))el.innerHTML=`<div id="cmap"></div><div class="cbar"><div class="cr"><div class="seg" id="c-seg"><button data-m="a" onclick="setModo('a')">SEGUINDO</button><button data-m="g" onclick="setModo('g')">GERAL</button></div><button class="chip b" id="c-add" onclick="openSeg('g')">+ SEGUIR</button></div><div class="cr"><span class="chip" id="c-info">CARREGANDO…</span></div></div><button class="fab fabl" onclick="openRank()" aria-label="Ranking"><span class="fem">🏆</span><i id="c-rkd" class="rkd"></i></button><button class="fab" onclick="locateMe(1)" aria-label="Onde estou"><i class="bola"></i></button>`;
+  if(!$('#cmap'))el.innerHTML=`<div id="cmap"></div><div class="cbar"><div class="cr"><div class="seg" id="c-seg"><button data-m="a" onclick="setModo('a')">SEGUINDO</button><button data-m="g" onclick="setModo('g')">GERAL</button></div><button class="chip b" id="c-add" onclick="openSeg('g')">+ SEGUIR</button></div><div class="cr"><span class="chip" id="c-info">CARREGANDO…</span></div></div><button class="fab fabl" onclick="openRank()" aria-label="Ranking"><span class="fem">🏆</span><i id="c-rkd" class="rkd"></i></button><button class="fab" onpointerdown="locHold(1)" onpointerup="locHold(0)" onpointerleave="locHold(0)" onpointercancel="locHold(0)" oncontextmenu="return false" onclick="locToque()" aria-label="Onde estou"><i class="bola"></i></button>`;
   document.querySelectorAll('#c-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
   document.querySelector('#c-seg button[data-m=a]').innerHTML='SEGUINDO';
   $('#c-add').style.display=M==='a'?'':'none';
@@ -5288,7 +5289,7 @@ function rComp(){
       CM.on('click','terr',e=>{const f=e.features&&e.features[0];if(f)openTerr(f.properties.id)});
       CM.on('mouseenter','terr',()=>CM.getCanvas().style.cursor='pointer');CM.on('mouseleave','terr',()=>CM.getCanvas().style.cursor='');
       drawPins();if(!lp)fitPlaces();
-      locateMe(0,1);
+      locVis();locateMe(0,1);
     });
   }).catch(e=>{mapDiag('mapa: '+(e&&e.message||'erro')+(e&&e.stack?' @ '+String(e.stack).split('\n')[1]:''));const c=$('#c-info');if(c)c.textContent=navigator.onLine===false?'Mapa indisponível sem internet':'Mapa não abriu. Veja Configurações › Diagnóstico do mapa'});
   rkAtualiza();
@@ -5296,10 +5297,17 @@ function rComp(){
   if(Date.now()-LS.get('pubAt',0)>120e3)rede();
 }
 // ao abrir, o mapa já vem perto e centrado em você (init); o botão ◎ voltar para você (fly)
+// ocultar a bolinha da sua posição (para tirar print do mapa em casa): segure o botão ◎ para ocultar ou mostrar
+const locOculta=()=>!!LS.get('locOc',0);
+function locVis(){try{if(CM){const v=locOculta()?'none':'visible';['eu0','eu'].forEach(id=>{if(CM.getLayer(id))CM.setLayoutProperty(id,'visibility',v)})}const b=document.querySelector('.fab[aria-label="Onde estou"]');if(b)b.classList.toggle('oc',locOculta())}catch(e){lgErro(e)}}
+let _locT=0,_locLong=0;
+window.locHold=on=>{clearTimeout(_locT);if(!on)return;_locLong=0;_locT=setTimeout(()=>{_locLong=1;LS.set('locOc',locOculta()?0:1);locVis();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}toast(locOculta()?'SUA POSIÇÃO ESTÁ OCULTA NO MAPA. SEGURE O BOTÃO PARA MOSTRAR':'SUA POSIÇÃO VOLTOU A APARECER',3500)},550)};
+window.locToque=()=>{if(_locLong){_locLong=0;return}if(locOculta())return toast('SUA POSIÇÃO ESTÁ OCULTA. SEGURE O BOTÃO ◎ PARA MOSTRAR',3000);locateMe(1)};
 window.locateMe=(fly,init)=>{
   if(!navigator.geolocation){if(init)fitPlaces();return fly&&toast('GPS INDISPONÍVEL')}
   navigator.geolocation.getCurrentPosition(p=>{const c=[p.coords.longitude,p.coords.latitude];LS.set('lastpos',c);
     if(CM&&CM.getSource('eu'))CM.getSource('eu').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{},geometry:{type:'Point',coordinates:c}}]});
+    locVis();
     if(init&&CM)CM.jumpTo({center:c,zoom:14.5});else if(fly&&CM)CM.flyTo({center:c,zoom:14.5})},
     ()=>{if(init)fitPlaces();else fly&&toast(locMsg(),3500)},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
 };
@@ -6706,7 +6714,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-04zx'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-07a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
