@@ -5562,7 +5562,7 @@ window.plEdita=id=>{const r=plLista().find(x=>x.id===id);if(r)plAbre(r)};
 window.plDesv=async id=>{const L=plLista().map(x=>x.id===id?{...x,data:null,t:Date.now()}:x);LS.set('rotas',L);try{await plApi('/rotas',{acao:'salva',rota:L.find(x=>x.id===id)})}catch(e){}openRotas(1);toast('ROTA DESVINCULADA',2000)};
 window.plApaga=async id=>{if(!confirm('Apagar esta rota?'))return;LS.set('rotas',plLista().filter(x=>x.id!==id));try{await plApi('/rotas',{acao:'apaga',id})}catch(e){}openRotas(1)};
 // exportar GPX para o relógio: trajeto + pontos com o nome da etiqueta (passo a passo por marca)
-window.plGpx=id=>{
+window.plGpxArq=id=>{
   const r=plLista().find(x=>x.id===id);if(!r)return;
   const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),C=r.coords&&r.coords.length>1?r.coords:r.pts.map(p=>[p[0],p[1]]);
   let acum=0,mk=[];const cum=[0];for(let i=1;i<C.length;i++){acum+=plD(C[i-1],C[i]);cum.push(acum)}
@@ -5573,7 +5573,28 @@ window.plGpx=id=>{
   const nome=(r.nome.replace(/[^A-Za-z0-9À-ÿ _-]/g,'').trim()||'rota')+'.gpx',f=new File([g],nome,{type:'application/gpx+xml'});
   if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:r.nome}).catch(()=>{});
   else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-  toast('GPX PRONTO. NO GARMIN CONNECT: TREINO › PERCURSOS › IMPORTAR',5000);
+  toast('ARQUIVO GPX PRONTO',2500);
+};
+// como levar a rota ao relógio, por marca (pesquisado nos suportes de cada marca; só o Garmin foi confirmado em uso real)
+const ROTA_REL={
+  garmin:{ok:1,t:['Toque em <b>Exportar arquivo GPX</b> e salve em Arquivos ou mande para o computador (AirDrop).','No computador, abra <b>connect.garmin.com › Treino › Percursos › Importar</b> e escolha o arquivo.','Abra o percurso e toque em <b>Enviar para o dispositivo</b>. Depois sincronize o relógio pelo app Garmin Connect.','No relógio: <b>START › Corrida</b>, segure o botão de cima e entre em <b>Navegação › Percursos</b>.']},
+  coros:{t:['Toque em <b>Exportar arquivo GPX</b> e, na folha de compartilhar, escolha o app <b>COROS</b> (ou salve em Arquivos e abra o arquivo com o COROS).','No app COROS, salve a rota na biblioteca (aba Explorar).','Abra a rota e toque em <b>Sincronizar com o dispositivo</b>.','No relógio: abra a atividade (Corrida) e role até <b>Navegação</b>.'],n:'O relógio guarda cerca de 10 rotas; modelos sem mapa mostram só o traçado.'},
+  suunto:{t:['Toque em <b>Exportar arquivo GPX</b> e escolha o app <b>Suunto</b> na folha de compartilhar (ou abra o arquivo pelo app Arquivos com o Suunto).','No app Suunto, confira a rota e salve, com o relógio conectado pelo Bluetooth.','Sincronize com o relógio.','No relógio, no modo de esporte, abra <b>Navegação › Rotas</b>.'],n:'O Suunto pode ignorar as etiquetas (Hidratação, Subida, Retorno): o traçado vem inteiro.'},
+  polar:{t:['Toque em <b>Exportar arquivo GPX</b> e mande para o computador.','Em <b>flow.polar.com</b>, abra Favoritos (ícone no canto superior direito) › <b>Importar rota</b> e escolha o arquivo GPX. Dê um nome.','Sincronize o relógio (app Polar Flow ou FlowSync).','No relógio, antes de começar, escolha a rota em Favoritos (Guia de rota).'],n:'Nos modelos mais antigos, rotas longas são reduzidas a 500 pontos.'},
+  amazfit:{t:['Toque em <b>Exportar arquivo GPX</b> e abra o arquivo no app <b>Zepp</b> (compartilhar › Zepp).','No Zepp, salve a rota e envie para o relógio.','No relógio: <b>Treino › Navegação › Minhas rotas</b>, escolha a rota e inicie.'],n:'Confirmado pela Amazfit em modelos de trilha; no Active 2 o caminho exato pode variar.'},
+  apple:{t:['O app Treino do Apple Watch não segue rota GPX.','Instale um app de rotas para o relógio, como <b>WorkOutDoors</b>, <b>TrackGuide</b> ou <b>WristTopo</b>.','Toque em <b>Exportar arquivo GPX</b>, escolha esse app na folha de compartilhar e ele leva a rota ao relógio.'],n:'Alguns desses apps têm recursos pagos.'},
+  generico:{t:['Este relógio não tem um caminho de importação de rota confirmado.','Toque em <b>Exportar arquivo GPX</b> e veja se o app do seu relógio aceita importar rotas GPX.','Se não aceitar, o StepOn guia a corrida: vincule a rota ao treino e ela aparece em laranja no mapa da gravação.']}
+};
+const rotaRelDe=m=>ROTA_REL[m]?m:'generico';
+window.plGpx=id=>{
+  const r=plLista().find(x=>x.id===id);if(!r)return;
+  const m=rotaRelDe(marcaRel()),bloco=(k,aberto)=>{const g=ROTA_REL[k];return `<div class="tdc"><b>${k==='generico'?'Outros relógios':MARCAS[k]||k}</b><div class="meta" style="margin:2px 0 8px">${g.ok?'Confirmado em uso real':k==='generico'?'':'Segundo o suporte da marca; ainda não testado em relógio'}</div><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;line-height:1.45">${g.t.map(s=>'<li>'+s+'</li>').join('')}</ol>${g.n?`<p class="meta" style="margin-top:8px">${g.n}</p>`:''}</div>`};
+  const outras=Object.keys(ROTA_REL).filter(k=>k!==m);
+  openSheet(`<div class="hd"><b>Rota no relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  <p class="meta" style="margin:0 0 10px">${esc(r.nome)} · ${plK(r.km)} km</p>
+  <button class="sgb big pri" style="width:100%;margin-bottom:12px" onclick="plGpxArq('${sid(id)}')">Exportar arquivo GPX</button>
+  ${bloco(m)}
+  <details style="margin-top:12px"><summary class="meta" style="cursor:pointer;padding:8px 0">Outras marcas de relógio</summary>${outras.map(k=>bloco(k)).join('')}</details>`,1);
 };
 // guia na gravação: a rota vinculada ao treino aparece destacada no mapa
 const plDoTreino=()=>{const p=RSEL&&RSEL.modo==='treino'?RSEL.p:null;return p?plLista().find(x=>x.data===p.date):null};
@@ -6992,7 +7013,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-07f'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-07g'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
