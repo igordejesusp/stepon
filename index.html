@@ -5590,7 +5590,7 @@ window.plEdita=id=>{const r=plLista().find(x=>x.id===id);if(r)plAbre(r)};
 window.plDesv=async id=>{const L=plLista().map(x=>x.id===id?{...x,data:null,t:Date.now()}:x);LS.set('rotas',L);try{await plApi('/rotas',{acao:'salva',rota:L.find(x=>x.id===id)})}catch(e){}openRotas(1);toast('ROTA DESVINCULADA',2000)};
 window.plApaga=async id=>{if(!confirm('Apagar esta rota?'))return;LS.set('rotas',plLista().filter(x=>x.id!==id));try{await plApi('/rotas',{acao:'apaga',id})}catch(e){}openRotas(1)};
 // exportar GPX para o relógio: trajeto + pontos com o nome da etiqueta (passo a passo por marca)
-window.plGpxArq=id=>{
+window.plGpxArq=(id,modo)=>{
   const r=plLista().find(x=>x.id===id);if(!r)return;
   const X=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),C=r.coords&&r.coords.length>1?r.coords:r.pts.map(p=>[p[0],p[1]]);
   let acum=0,mk=[];const cum=[0];for(let i=1;i<C.length;i++){acum+=plD(C[i-1],C[i]);cum.push(acum)}
@@ -5598,10 +5598,18 @@ window.plGpxArq=id=>{
     mk.push({lng:p[0],lat:p[1],nome:i===0?'Início':(i===r.pts.length-1&&!p[2]?'Chegada':p[2]),km:cum[b]/1000})});
   const w=mk.map(m=>`<wpt lat="${m.lat}" lon="${m.lng}"><name>${X(m.nome+' · km '+plK(m.km))}</name><sym>${m.nome==='Hidratação'?'Water Source':m.nome==='Início'?'Flag, Green':m.nome==='Chegada'?'Flag, Red':'Waypoint'}</sym></wpt>`).join('');
   const g=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="StepOn" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${X(r.nome)}</name></metadata>${w}<trk><name>${X(r.nome)}</name><type>running</type><trkseg>${C.map(q=>`<trkpt lat="${q[1]}" lon="${q[0]}"></trkpt>`).join('')}</trkseg></trk></gpx>`;
-  const nome=(r.nome.replace(/[^A-Za-z0-9À-ÿ _-]/g,'').trim()||'rota')+'.gpx',f=new File([g],nome,{type:'application/gpx+xml'});
-  if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:r.nome}).catch(()=>{});
-  else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-  toast('ARQUIVO GPX PRONTO',2500);
+  const nome=(r.nome.replace(/[^A-Za-z0-9À-ÿ _-]/g,'').trim()||'rota')+'.gpx';
+  const baixa=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([g],{type:'application/octet-stream'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('SALVO NA PASTA DOWNLOADS DO APARELHO',4500)};
+  if(modo==='salvar'){
+    if(window.showSaveFilePicker){window.showSaveFilePicker({suggestedName:nome,types:[{description:'Rota GPX',accept:{'application/gpx+xml':['.gpx']}}]}).then(async h=>{const w=await h.createWritable();await w.write(g);await w.close();toast('ARQUIVO SALVO',2500)}).catch(e=>{if(!e||e.name!=='AbortError')baixa()})}
+    else baixa();
+    return;
+  }
+  // enviar: o Android costuma recusar application/gpx+xml no compartilhamento; testa outros tipos
+  let f=null;
+  for(const t of ['application/gpx+xml','application/xml','text/xml','text/plain']){try{const c=new File([g],t==='text/plain'?nome+'.txt':nome,{type:t});if(navigator.canShare&&navigator.canShare({files:[c]})){f=c;break}}catch(e){}}
+  if(f)navigator.share({files:[f],title:r.nome}).catch(e=>{if(e&&e.name!=='AbortError')baixa()});
+  else baixa();
 };
 // ajuda geral (vale para qualquer relógio): como a rota chega ao pulso
 const plAjudaHtml=()=>{
@@ -5637,7 +5645,9 @@ window.plGpx=id=>{
   const outras=Object.keys(ROTA_REL).filter(k=>k!==m);
   openSheet(`<div class="hd"><b>Rota no relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <p class="meta" style="margin:0 0 10px">${esc(r.nome)} · ${plK(r.km)} km</p>
-  <button class="sgb big pri" style="width:100%;margin-bottom:12px" onclick="plGpxArq('${sid(id)}')">Exportar arquivo GPX</button>
+  <button class="sgb big pri" style="width:100%;margin-bottom:8px" onclick="plGpxArq('${sid(id)}','enviar')">Compartilhar arquivo GPX</button>
+  <button class="sgb big" style="width:100%;margin-bottom:6px" onclick="plGpxArq('${sid(id)}','salvar')">Salvar no aparelho</button>
+  <p class="meta" style="margin:0 0 12px">No Android, <b>Salvar</b> guarda em Downloads (o aparelho não pergunta a pasta). Para escolher o destino, use <b>Compartilhar</b>.</p>
   ${bloco(m)}
   <button class="sgb" style="width:100%;margin-top:12px" onclick="plAjuda()">Como funciona (vale para qualquer relógio)</button>
   <details style="margin-top:12px"><summary class="meta" style="cursor:pointer;padding:8px 0">Outras marcas de relógio</summary>${outras.map(k=>bloco(k)).join('')}</details>`,1);
@@ -7129,7 +7139,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-07l'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-08a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
