@@ -1265,7 +1265,7 @@ let MAN=LS.get('man',[]);
 const isMan=a=>String(a.id).startsWith('man-');
 // corridas em que um amigo marcou você: entram como se você tivesse corrido (contam para mapa, ranking, nível e desafios)
 let FB=LS.get('fb',{}); // percepção de esforço e sinais do corpo por corrida
-const TVN=5; // versão do cálculo das áreas de cada corrida (subiu: passou a fechar o circuito quando o fim encontra o começo)
+const TVN=6; // versão do cálculo das áreas de cada corrida (subiu: passou a fechar o circuito quando o fim encontra o começo)
 let AX=LS.get('ax5',{}); // análise por atividade: splits, best efforts, deriva, trajeto
 let MARC=LS.get('marc',[]);
 const isMk=a=>String(a.id).startsWith('mk-');
@@ -1375,12 +1375,22 @@ function trajetoVal(ll){
     W.push(b)}
   const tr=[];for(const q of W){const u=tr[tr.length-1];if(!u||dM(u,q)>=8)tr.push(q)}return tr;
 }
-// contestação automática: percurso a pé de 1 km ou mais que não fechou com a tolerância normal (GPS do relógio andou) mas começou e terminou a até 170 m
-// um do outro ganha a mesma conferência do botão "Contestar circuito", sem a pessoa precisar pedir (caso do teste de 1 km do Cleider, 08/12/2026)
+// laços do trajeto INTEIRO (o corte de 200 m do começo e do fim tirava o cruzamento quando a volta fecha perto de onde a pessoa começou/terminou,
+// caso do teste de 1 km do Cleider em 08/12/2026: o desenho fecha, o começo e o fim ficam a 209 m). Privacidade: o que fica a menos de 150 m do começo ou do fim é recortado da área.
+function lacosRaw(tr){
+  const L=laços(tr,extremos(tr));if(!L.length)return [];
+  const R=150,circ=c=>{const ky=111320,kx=111320*Math.cos(c[0]*Math.PI/180),r=[];for(let i=0;i<24;i++){const t=i*Math.PI/12;r.push([c[1]+R*Math.cos(t)/kx,c[0]+R*Math.sin(t)/ky])}r.push(r[0]);return [r]};
+  const C=[circ(tr[0]),circ(tr[tr.length-1])],out=[];
+  for(const p of L){const ring=p.map(q=>[q[1],q[0]]);ring.push(ring[0]);
+    const U=pcSeguro('difference',[[ring]],C);if(!U)return []; // sem o recorte de privacidade, não conta
+    for(const poly of U){const o=poly[0].slice(0,-1);if(o.length>=3&&haDe(o.map(q=>[q[1],q[0]]))>=0.8)out.push(simp(o.map(q=>[q[1],q[0]]),140))}}
+  return out}
+// contestação automática: percurso a pé de 1 km ou mais que não fechou com a tolerância normal ganha a mesma conferência do botão "Contestar circuito", sem a pessoa pedir
 function contAuto(ll,tm,tr,dist){
   if(!ll||!ll.data||!ll.data2||dist<1000||tr.length<30)return null;
-  const gap=gapFim(tr);if(gap==null||gap<=CONT_NIV[0].fecha||gap>CONT_MAXF)return null;
   if(velMax(ll.data,ll.data2,tm)>8.5)return null;
+  try{const X=lacosRaw(tr);if(X.length&&uniHa(X)>0.2)return X}catch(e){lgErro(e)}
+  const gap=gapFim(tr);if(gap==null||gap<=CONT_NIV[0].fecha||gap>CONT_MAXF)return null;
   const t2=trimTrack(tr,1),ext=extremos(tr);if(!t2||!ext)return null;
   for(const o of CONT_NIV.slice(1)){const X=laços(t2,ext,o);if(X.length&&uniHa(X)>0.2)return X}
   return null}
@@ -3679,12 +3689,13 @@ window.contestar=async id=>{
     const t2=trimTrack(tr,1),ext=extremos(tr);if(!t2||!ext)return fim(0,'Trajeto curto demais','Não deu para montar o contorno deste treino.');
     const gap=gapFim(tr),base=laços(t2,ext),ha0=Math.max(uniHa(base),(AX[id]&&AX[id].tg&&AX[id].tg.ha)||0);
     let melhor=null;
-    for(const o of CONT_NIV.slice(1)){const T=laços(t2,ext,o),ha=uniHa(T);if(T.length&&ha>ha0+0.2){melhor={T,ha,o};break}}
+    try{const rw=lacosRaw(tr);if(rw.length){const ha=uniHa(rw);if(ha>ha0+0.2)melhor={T:rw,ha,o:{fecha:0,raw:1}}}}catch(e){lgErro(e)}
+    if(!melhor)for(const o of CONT_NIV.slice(1)){const T=laços(t2,ext,o),ha=uniHa(T);if(T.length&&ha>ha0+0.2){melhor={T,ha,o};break}}
     if(melhor){
       CONT[id]={terr:melhor.T,ha:melhor.ha,em:Date.now(),fecha:melhor.o.fecha};LS.set('cont',CONT);
       AX[id]=Object.assign(AX[id]||{},{terr:melhor.T,tv:TVN,tg:{g:gap,a:melhor.T.length,ha:melhor.ha}});LS.set('ax5',AX);LS.set('terrc',null);
       render();if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha);
-      return fim(1,'Contestação aprovada','O percurso é real e fecha '+melhor.T.length+(melhor.T.length===1?' circuito':' circuitos')+' ('+String(melhor.ha).replace('.',',')+' ha). O começo e o fim ficaram a '+gap+' m um do outro, dentro da tolerância de '+melhor.o.fecha+' m. A área já entrou no seu mapa'+(LS.get('comp',null)==='sim'?' e no ranking.':'.'))}
+      return fim(1,'Contestação aprovada','O percurso é real e fecha '+melhor.T.length+(melhor.T.length===1?' circuito':' circuitos')+' ('+String(melhor.ha).replace('.',',')+' ha). '+(melhor.o.raw?'O trajeto se cruza e fecha a volta (os 150 m do começo e do fim ficam de fora, por privacidade).':'O começo e o fim ficaram a '+gap+' m um do outro, dentro da tolerância de '+melhor.o.fecha+' m.')+' A área já entrou no seu mapa'+(LS.get('comp',null)==='sim'?' e no ranking.':'.'))}
     if(gap!=null&&gap>CONT_MAXF)return fim(0,'Não aprovado','O começo e o fim do treino ficaram a '+gap+' m um do outro. O app aceita até '+CONT_MAXF+' m de folga do GPS. Se o percurso realmente fechou, o GPS pode ter falhado no começo ou no fim.');
     if(base.length)return fim(0,'Nada a mudar','O app já conta '+base.length+(base.length===1?' circuito':' circuitos')+' neste treino ('+String(ha0).replace('.',',')+' ha) e, mesmo com mais tolerância, não achou área nova.');
     return fim(0,'Não aprovado','O trajeto não forma uma área fechada grande o bastante (mínimo 0,8 ha). Ida e volta pela mesma rua não vira circuito.')
@@ -7148,7 +7159,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-09a'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-09b'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
