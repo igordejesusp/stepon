@@ -1265,7 +1265,7 @@ let MAN=LS.get('man',[]);
 const isMan=a=>String(a.id).startsWith('man-');
 // corridas em que um amigo marcou você: entram como se você tivesse corrido (contam para mapa, ranking, nível e desafios)
 let FB=LS.get('fb',{}); // percepção de esforço e sinais do corpo por corrida
-const TVN=6; // versão do cálculo das áreas de cada corrida (subiu: passou a fechar o circuito quando o fim encontra o começo)
+const TVN=7; // versão do cálculo das áreas de cada corrida (subiu: passou a fechar o circuito quando o fim encontra o começo)
 let AX=LS.get('ax5',{}); // análise por atividade: splits, best efforts, deriva, trajeto
 let MARC=LS.get('marc',[]);
 const isMk=a=>String(a.id).startsWith('mk-');
@@ -1377,8 +1377,8 @@ function trajetoVal(ll){
 }
 // laços do trajeto INTEIRO (o corte de 200 m do começo e do fim tirava o cruzamento quando a volta fecha perto de onde a pessoa começou/terminou,
 // caso do teste de 1 km do Cleider em 08/12/2026: o desenho fecha, o começo e o fim ficam a 209 m). Privacidade: o que fica a menos de 150 m do começo ou do fim é recortado da área.
-function lacosRaw(tr){
-  const L=laços(tr,extremos(tr));if(!L.length)return [];
+function lacosRaw(tr,o){
+  const L=laços(tr,extremos(tr),o);if(!L.length)return [];
   const R=150,circ=c=>{const ky=111320,kx=111320*Math.cos(c[0]*Math.PI/180),r=[];for(let i=0;i<24;i++){const t=i*Math.PI/12;r.push([c[1]+R*Math.cos(t)/kx,c[0]+R*Math.sin(t)/ky])}r.push(r[0]);return [r]};
   const C=[circ(tr[0]),circ(tr[tr.length-1])],out=[];
   for(const p of L){const ring=p.map(q=>[q[1],q[0]]);ring.push(ring[0]);
@@ -1389,7 +1389,7 @@ function lacosRaw(tr){
 function contAuto(ll,tm,tr,dist){
   if(!ll||!ll.data||!ll.data2||dist<1000||tr.length<30)return null;
   if(velMax(ll.data,ll.data2,tm)>8.5)return null;
-  try{const X=lacosRaw(tr);if(X.length&&uniHa(X)>0.2)return X}catch(e){lgErro(e)}
+  try{for(const o of CONT_NIV){const X=lacosRaw(tr,o);if(X.length&&uniHa(X)>0.2)return X}}catch(e){lgErro(e)} // o GPS dos primeiros metros costuma andar: tolerâncias de 30 a 60 m
   const gap=gapFim(tr);if(gap==null||gap<=CONT_NIV[0].fecha||gap>CONT_MAXF)return null;
   const t2=trimTrack(tr,1),ext=extremos(tr);if(!t2||!ext)return null;
   for(const o of CONT_NIV.slice(1)){const X=laços(t2,ext,o);if(X.length&&uniHa(X)>0.2)return X}
@@ -3676,8 +3676,9 @@ function velMax(la,lo,t){ // maior velocidade média em janelas de ~30 s (carro/
 window.contestar=async id=>{
   const a=D.acts.find(x=>x.id===id);if(!a)return;
   openSheet(`<div class="hd"><b>Contestar circuito</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="empty" style="color:var(--txt)">Conferindo o trajeto completo…</p>`);
+  let DG='';
   const fim=(ok,tit,msg)=>openSheet(`<div class="hd"><b>Contestar circuito</b><button class="b sm" onclick="closeSheet()">✕</button></div>
-    <div class="card blc"><div class="blh"><b style="color:${ok?'var(--blue)':'var(--red)'}">${ok?'✓ ':''}${tit}</b></div><p class="meta" style="margin:6px 0 0;line-height:1.5">${msg}</p></div>
+    <div class="card blc"><div class="blh"><b style="color:${ok?'var(--blue)':'var(--red)'}">${ok?'✓ ':''}${tit}</b></div><p class="meta" style="margin:6px 0 0;line-height:1.5">${msg}${ok?'':DG}</p></div>
     <button class="b full" style="margin-top:12px" onclick="menuAtiv('${id}')">Voltar</button>`);
   try{
     const s=await api(`/activity/${id}/streams?types=time,distance,latlng`),f=k=>s.find(x=>x.type===k)||{},ll=f('latlng'),tm=(f('time').data)||[];
@@ -3689,7 +3690,8 @@ window.contestar=async id=>{
     const t2=trimTrack(tr,1),ext=extremos(tr);if(!t2||!ext)return fim(0,'Trajeto curto demais','Não deu para montar o contorno deste treino.');
     const gap=gapFim(tr),base=laços(t2,ext),ha0=Math.max(uniHa(base),(AX[id]&&AX[id].tg&&AX[id].tg.ha)||0);
     let melhor=null;
-    try{const rw=lacosRaw(tr);if(rw.length){const ha=uniHa(rw);if(ha>ha0+0.2)melhor={T:rw,ha,o:{fecha:0,raw:1}}}}catch(e){lgErro(e)}
+    const dg=[];try{for(const o of CONT_NIV){const rw=lacosRaw(tr,o);dg.push(rw.length+'/'+(rw.length?uniHa(rw):0));if(rw.length){const ha=uniHa(rw);if(ha>ha0+0.2){melhor={T:rw,ha,o:{fecha:0,raw:1}};break}}}}catch(e){lgErro(e);dg.push('erro')}
+    DG=' [diag '+dg.join(' ')+' pts '+tr.length+']';
     if(!melhor)for(const o of CONT_NIV.slice(1)){const T=laços(t2,ext,o),ha=uniHa(T);if(T.length&&ha>ha0+0.2){melhor={T,ha,o};break}}
     if(melhor){
       CONT[id]={terr:melhor.T,ha:melhor.ha,em:Date.now(),fecha:melhor.o.fecha};LS.set('cont',CONT);
@@ -7159,7 +7161,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-09b'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-09c'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
