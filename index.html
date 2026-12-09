@@ -1266,7 +1266,7 @@ let MAN=LS.get('man',[]);
 const isMan=a=>String(a.id).startsWith('man-');
 // corridas em que um amigo marcou você: entram como se você tivesse corrido (contam para mapa, ranking, nível e desafios)
 let FB=LS.get('fb',{}); // percepção de esforço e sinais do corpo por corrida
-const TVN=7; // versão do cálculo das áreas de cada corrida (subiu: passou a fechar o circuito quando o fim encontra o começo)
+const TVN=8; // versão do cálculo das áreas de cada corrida (subiu: passou a fechar o circuito quando o fim encontra o começo)
 let AX=LS.get('ax5',{}); // análise por atividade: splits, best efforts, deriva, trajeto
 let MARC=LS.get('marc',[]);
 const isMk=a=>String(a.id).startsWith('mk-');
@@ -1377,15 +1377,10 @@ function trajetoVal(ll){
   const tr=[];for(const q of W){const u=tr[tr.length-1];if(!u||dM(u,q)>=8)tr.push(q)}return tr;
 }
 // laços do trajeto INTEIRO (o corte de 200 m do começo e do fim tirava o cruzamento quando a volta fecha perto de onde a pessoa começou/terminou,
-// caso do teste de 1 km do Cleider em 08/12/2026: o desenho fecha, o começo e o fim ficam a 209 m). Privacidade: o que fica a menos de 150 m do começo ou do fim é recortado da área.
-function lacosRaw(tr,o){
-  const L=laços(tr,extremos(tr),o);if(!L.length)return [];
-  const R=150,circ=c=>{const ky=111320,kx=111320*Math.cos(c[0]*Math.PI/180),r=[];for(let i=0;i<24;i++){const t=i*Math.PI/12;r.push([c[1]+R*Math.cos(t)/kx,c[0]+R*Math.sin(t)/ky])}r.push(r[0]);return [r]};
-  const C=[circ(tr[0]),circ(tr[tr.length-1])],out=[];
-  for(const p of L){const ring=p.map(q=>[q[1],q[0]]);ring.push(ring[0]);
-    const U=pcSeguro('difference',[[ring]],C);if(!U)return []; // sem o recorte de privacidade, não conta
-    for(const poly of U){const o=poly[0].slice(0,-1);if(o.length>=3&&haDe(o.map(q=>[q[1],q[0]]))>=0.8)out.push(simp(o.map(q=>[q[1],q[0]]),140))}}
-  return out}
+// caso do teste de 1 km do Cleider em 08/12/2026: o desenho fecha, o começo e o fim ficam a 209 m).
+// Só os cruzamentos do próprio trajeto (sem fechar "começo com fim"): o polígono é a volta, sem a haste da saída. Não recorta círculo em volta do começo:
+// na 09c o círculo de 150 m deixou uma mordida preta no mapa (e entregava onde fica a casa).
+function lacosRaw(tr,o){return laços(tr,null,o)}
 // contestação automática: percurso a pé de 1 km ou mais que não fechou com a tolerância normal ganha a mesma conferência do botão "Contestar circuito", sem a pessoa pedir
 function contAuto(ll,tm,tr,dist){
   if(!ll||!ll.data||!ll.data2||dist<1000||tr.length<30)return null;
@@ -3698,7 +3693,7 @@ window.contestar=async id=>{
       CONT[id]={terr:melhor.T,ha:melhor.ha,em:Date.now(),fecha:melhor.o.fecha};LS.set('cont',CONT);
       AX[id]=Object.assign(AX[id]||{},{terr:melhor.T,tv:TVN,tg:{g:gap,a:melhor.T.length,ha:melhor.ha}});LS.set('ax5',AX);LS.set('terrc',null);
       render();if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha);
-      return fim(1,'Contestação aprovada','O percurso é real e fecha '+melhor.T.length+(melhor.T.length===1?' circuito':' circuitos')+' ('+String(melhor.ha).replace('.',',')+' ha). '+(melhor.o.raw?'O trajeto se cruza e fecha a volta (os 150 m do começo e do fim ficam de fora, por privacidade).':'O começo e o fim ficaram a '+gap+' m um do outro, dentro da tolerância de '+melhor.o.fecha+' m.')+' A área já entrou no seu mapa'+(LS.get('comp',null)==='sim'?' e no ranking.':'.'))}
+      return fim(1,'Contestação aprovada','O percurso é real e fecha '+melhor.T.length+(melhor.T.length===1?' circuito':' circuitos')+' ('+String(melhor.ha).replace('.',',')+' ha). '+(melhor.o.raw?'O trajeto se cruza e fecha a volta (a haste da saída fica de fora).':'O começo e o fim ficaram a '+gap+' m um do outro, dentro da tolerância de '+melhor.o.fecha+' m.')+' A área já entrou no seu mapa'+(LS.get('comp',null)==='sim'?' e no ranking.':'.'))}
     if(gap!=null&&gap>CONT_MAXF)return fim(0,'Não aprovado','O começo e o fim do treino ficaram a '+gap+' m um do outro. O app aceita até '+CONT_MAXF+' m de folga do GPS. Se o percurso realmente fechou, o GPS pode ter falhado no começo ou no fim.');
     if(base.length)return fim(0,'Nada a mudar','O app já conta '+base.length+(base.length===1?' circuito':' circuitos')+' neste treino ('+String(ha0).replace('.',',')+' ha) e, mesmo com mais tolerância, não achou área nova.');
     return fim(0,'Não aprovado','O trajeto não forma uma área fechada grande o bastante (mínimo 0,8 ha). Ida e volta pela mesma rua não vira circuito.')
@@ -5389,6 +5384,16 @@ function terrData(){
         if(!R.length)continue;for(const k in G)if(!ids.includes(k))G[k]=dif(G[k],R);G[id]=uni(G[id],R)}
     }catch(e){for(const z of g){(G[z.u.id]=G[z.u.id]||[]).push(anel(z)[0])}}
   }
+  // buracos: o que está cercado pela área da própria pessoa é dela (praça, rotatória, quadra que ficou de fora das voltas). O buraco só continua se outra pessoa tomou aquele pedaço.
+  try{window.__pcBud=0;
+    const ring0=r=>{let a=[1e9,-1e9,1e9,-1e9];for(const q of r){if(q[0]<a[0])a[0]=q[0];if(q[0]>a[1])a[1]=q[0];if(q[1]<a[2])a[2]=q[1];if(q[1]>a[3])a[3]=q[1]}return a};
+    for(const k in G){const outros=Object.keys(G).filter(j=>j!==k).flatMap(j=>G[j]||[]);
+      G[k]=(G[k]||[]).map(poly=>{if(poly.length<2)return poly;const R=[poly[0]];
+        for(let i=1;i<poly.length;i++){const b=ring0(poly[i]);let toca=false;
+          for(const op of outros){if(!cruza(ring0(op[0]),b))continue;const I=pcSeguro('intersection',[[poly[i]]],[op]);if(!I||(I.length&&geoKm2(I)>1e-6)){toca=true;break}}
+          if(toca)R.push(poly[i])} // só mantém o buraco se outra pessoa ocupa parte dele (ou se o cálculo falhou)
+        return R})}
+  }catch(e){lgErro(e)}
   // tira lascas muito pequenas que sobram da junção das áreas (menos de 0,3 ha)
   for(const k in G)G[k]=(G[k]||[]).filter(poly=>ringKm2(poly[0])>=0.003);
   TD=P.map(u=>{const g=G[u.id]||[],pr=(PUBL.find(x=>x.id===u.id)||{});return {u,geom:g,km2:geoKm2(g),n:n[u.id]||0,last:last[u.id]||null,rit:RIT&&RITU?RITU[u.id]||null:null,cor:u.me?minhaCor():corDe(u.id,pr.cor)}}).filter(o=>o.geom.length);
@@ -7189,7 +7194,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-09d'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-09e'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
