@@ -375,10 +375,12 @@ body.ob .view{padding-bottom:30px}
 .pgc{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}.pgl{stroke:var(--line);stroke-width:1}.pgy{fill:var(--dim);font-size:22px}.pgm{fill:var(--dim);font-size:22px;font-weight:600}
 .pgd{fill:var(--bg);stroke:#4a9eff;stroke-width:3}.pgd.on{fill:#4a9eff;stroke:#fff}
 .fcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}.fh{display:flex;gap:10px;align-items:center}.pfl{cursor:pointer}.fh b{display:block;font-size:14px;color:var(--hi)}.fh .meta{display:block}
-.ft{font-size:20px;margin:12px 0 10px;color:var(--hi)}.fst{display:flex;gap:20px;margin-bottom:12px}.fst span{display:block;font-size:12px;color:var(--dim)}.fst b{font-size:19px;color:var(--hi);font-family:var(--m)}
+.ft{font-size:16px;font-weight:700;margin:10px 0 8px;color:var(--hi)}.fst{display:flex;gap:20px;margin-bottom:12px}.fst span{display:block;font-size:11px;color:var(--dim)}.fst b{font-size:15px;color:var(--hi);font-family:var(--m)}
 .froute{height:190px;border-radius:12px;background:var(--cell);border:1px solid var(--line);overflow:hidden}.froute svg{width:100%;height:100%}
-.fa{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.fa button{flex:1;background:none;border:0;color:var(--txt);font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 0;border-radius:10px}
-.fa svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.fa .fcur.on{color:#ff5a6e}.fa .fcur.on svg{fill:#ff5a6e;stroke:#ff5a6e}
+.fa{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.fa button{flex:1;background:none;border:0;color:var(--txt);font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 0;border-radius:10px}.fa span:empty{display:none}
+.floc{display:flex!important;align-items:center;gap:5px}.floc svg{width:13px;height:13px;fill:currentColor;flex:none}
+.ftr{margin-left:auto;display:flex;gap:5px;align-self:flex-start}.ftr+.fdots{margin-left:4px}.ftr i{width:22px;height:22px;border-radius:50%;background:#f0c24b;display:flex;align-items:center;justify-content:center}.ftr svg{width:13px;height:13px;fill:none;stroke:#3a2a00;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fa svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}.fa .fcur.on{color:#ff5a6e}.fa .fcur.on svg{fill:#ff5a6e;stroke:#ff5a6e}
 .gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.gi{background:var(--cell);border:1px solid var(--line);border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--dim);font-size:10px}.gi svg{width:100%;aspect-ratio:1/1}
 .coms .cm{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line2)}.cm p{margin:3px 0 0;color:var(--txt);font-size:14px;line-height:1.4;word-break:break-word}
 
@@ -680,8 +682,8 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .fflat{margin:0 -12px}
 .fflat .fcard{background:none;border:0;border-radius:0;margin:0;padding:18px 12px 0;border-bottom:8px solid var(--panel)}
 .fflat .fcard:hover{border-color:var(--panel)}
-.fflat .ft{font-size:23px;font-weight:800;letter-spacing:-.02em;margin:12px 0 12px}
-.fflat .fst{gap:26px;margin-bottom:14px}.fflat .fst b{font-family:var(--f);font-size:22px;font-weight:700}
+.fflat .ft{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:10px 0 10px}
+.fflat .fst{gap:26px;margin-bottom:14px}.fflat .fst b{font-family:var(--f);font-size:17px;font-weight:700}
 .fflat .map,.fflat .froute{margin:12px -12px 0;border:0;border-radius:0;width:auto}
 .fflat .fph{margin:12px -12px 0;gap:3px}.fflat .fph img{border-radius:0;height:300px;max-width:78%}
 .fflat .fa{border-top:0;margin-top:6px;padding:4px 0 10px;justify-content:space-between}.fflat .fa button{flex:none;padding:8px 6px}
@@ -1326,7 +1328,7 @@ async function sync(full){
     if(await bkRestaura())toast('Seu plano e os treinos editados foram recuperados',3500);
     const t=TODAY(),old=ymd(addD(t,-400)),nw=ymd(addD(t,1));
     const [ath,acts,well,evs]=await Promise.all([api('/athlete/'+CFG.athlete),api(`/athlete/${CFG.athlete}/activities?oldest=${old}&newest=${nw}`),api(`/athlete/${CFG.athlete}/wellness?oldest=${old}&newest=${nw}`),api(`/athlete/${CFG.athlete}/events?oldest=${ymd(addD(t,-60))}&newest=${ymd(addD(t,120))}&category=WORKOUT`)]);
-    D={athlete:{name:ath.name,pic:ath.profile_medium,rhr:ath.icu_resting_hr,weight:ath.icu_weight,city:ath.city,
+    D={athlete:{name:ath.name,pic:ath.profile_medium,rhr:ath.icu_resting_hr,weight:ath.icu_weight,city:ath.city,state:ath.state,
         sex:ath.sex,gAct:ath.icu_garmin_sync_activities,gWell:ath.icu_garmin_download_wellness,gUp:ath.icu_garmin_upload_workouts,
         run:(ath.sportSettings||[]).find(s=>(s.types||[]).includes('Run'))||null},
       acts:withMan((acts||[]).filter(a=>a.type).map(slim)),
@@ -2562,7 +2564,7 @@ function painelDesk(avisos,ultimo,disp,vit,prox,rodape){
     <button class="b full" style="margin-top:10px" onclick="go('perf')">Ver meu perfil</button></div>`;
   const terr=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Meu território</b><span>›</span></div>${tm?linhaI(`<span class="li-ic" style="background:${tm.cor}33"><span class="li-dot" style="background:${tm.cor}"></span></span>`,fmtKm2(tm.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(tm.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo','')}</div>`;
   const L=D.acts.slice(0,4),DPA=desPorAtiv(runs);
-  const feed=L.length?`<div class="sec">Atividades recentes<small><a onclick="PT='ativ';go('perf')" style="cursor:pointer;color:var(--blue)">Ver todas</a></small></div>`+L.map(x=>feedCard({id:x.id,dono:CFG.athlete,nome:a.name||'Atleta',pic:myPic(),date:x.date,titulo:x.name,src:devNome(x),cidade:a.city,dist:x.dist,mov:x.mov,hr:x.hr,run:isRun(x),map:(AX[x.id]||{}).map?'own':null,meu:1,mk:isMk(x),priv:PRIV[x.id],des:DPA[x.id],com:isMk(x)?[x.de]:null})).join(''):'';
+  const feed=L.length?`<div class="sec">Atividades recentes<small><a onclick="PT='ativ';go('perf')" style="cursor:pointer;color:var(--blue)">Ver todas</a></small></div>`+L.map(x=>feedCard({id:x.id,dono:CFG.athlete,nome:a.name||'Atleta',pic:myPic(),date:x.date,titulo:x.name,src:devNome(x),cidade:locTxt(a),dist:x.dist,mov:x.mov,hr:x.hr,run:isRun(x),map:(AX[x.id]||{}).map?'own':null,meu:1,mk:isMk(x),priv:PRIV[x.id],des:DPA[x.id],com:isMk(x)?[x.de]:null})).join(''):'';
   if(L.length)setTimeout(()=>{const K=L.map(x=>CFG.athlete+':'+x.id);socLoad(K);juntosLoad(K);fotosPede(CFG.athlete,render)},0);
   return `<div class="dgrid"><aside class="dl">${perfil}${terr}${blocoDes(runs,TODAY(),"openDesafios()")}</aside>
     <section class="dc">${avisos}${prox}${ultimo}${feed}${rodape}</section>
@@ -2895,7 +2897,7 @@ function feedDesSlots(){const t=TODAY(),pre=ymd(t).slice(0,7);if(pre<DES_PART_IN
     return `<div class="card fdd"><span class="evt">DESAFIO</span><button class="fdd-x" onclick="desDisp('${k}')" aria-label="Dispensar este desafio">✕</button><div class="fdd-b"><div class="evk">Desafio de ${mes} · vale só para quem participa</div><h3>${esc(c.n)}</h3><p>${esc(c.d)}</p><button class="b pri fdd-bt" onclick="desPart('${k}')">Participar</button></div><div class="fdd-e">${desEmb(c,84)}</div></div>`})}
 function feedItens(){
   const a0=D.athlete||{},fol=FR.fol||[],mine=[],main=[],disc=[];
-  D.acts.filter(a=>isRun(a)&&PRIV[a.id]!=='e').forEach(a=>mine.push({meu:1,mk:isMk(a),dono:CFG.athlete,id:a.id,date:a.date,nome:a0.name||'Você',pic:myPic(),titulo:a.name,dist:a.dist,mov:a.mov,hr:a.hr,src:devNome(a),cidade:a0.city,map:(AX[a.id]||{}).map?'own':null,priv:PRIV[a.id],run:1}));
+  D.acts.filter(a=>isRun(a)&&PRIV[a.id]!=='e').forEach(a=>mine.push({meu:1,mk:isMk(a),dono:CFG.athlete,id:a.id,date:a.date,nome:a0.name||'Você',pic:myPic(),titulo:a.name,dist:a.dist,mov:a.mov,hr:a.hr,src:devNome(a),cidade:locTxt(a0),map:(AX[a.id]||{}).map?'own':null,priv:PRIV[a.id],run:1}));
   PUBL.filter(u=>u.id!==CFG.athlete).forEach(u=>{const rs=(u.runs||[]).slice(0,15).map(r=>({dono:u.id,id:r.id,date:r.date,nome:frNome(u.id),pic:frPic(u.id),titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',map:r.map,run:1,abre:1}));
     if(fol.includes(u.id))main.push(...rs);else if(rs.length&&!(u.perfil&&u.perfil.fd===0))disc.push(rs.sort((x,y)=>String(y.date)<String(x.date)?-1:1)[0])}); // de quem não sigo, só a corrida mais recente de cada pessoa
   const ord=a=>a.sort((x,y)=>String(y.date)<String(x.date)?-1:1),base=ord(mine.concat(main));ord(disc);
@@ -3287,7 +3289,7 @@ function rPerf(){
     h+=blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
   }else if(PT==='ativ'){
     SOCV=null;fotosPede(CFG.athlete,render);const L=D.acts.slice(0,FLIM),DPA=desPorAtiv(D.acts.filter(isRun));
-    h+='<div class="fflat">'+L.map(x=>feedCard({id:x.id,dono:CFG.athlete,nome:a.name||'Atleta',pic:myPic(),date:x.date,titulo:x.name,src:devNome(x),cidade:a.city,dist:x.dist,mov:x.mov,hr:x.hr,run:isRun(x),map:(AX[x.id]||{}).map?'own':null,meu:1,mk:isMk(x),priv:PRIV[x.id],des:DPA[x.id],com:isMk(x)?[x.de]:null})).join('')+'</div>';if(!L.length)h+='<p class="empty">Sem atividades.</p>';
+    h+='<div class="fflat">'+L.map(x=>feedCard({id:x.id,dono:CFG.athlete,nome:a.name||'Atleta',pic:myPic(),date:x.date,titulo:x.name,src:devNome(x),cidade:locTxt(a),dist:x.dist,mov:x.mov,hr:x.hr,run:isRun(x),map:(AX[x.id]||{}).map?'own':null,meu:1,mk:isMk(x),priv:PRIV[x.id],des:DPA[x.id],com:isMk(x)?[x.de]:null})).join('')+'</div>';if(!L.length)h+='<p class="empty">Sem atividades.</p>';
     if(D.acts.length>FLIM)h+=`<button class="b more" onclick="FLIM+=6;render()">Ver mais (${D.acts.length-FLIM} restantes)</button>`;
     setTimeout(()=>{const K=L.map(x=>CFG.athlete+':'+x.id);socLoad(K);juntosLoad(K)},0);
   }else{
@@ -3709,16 +3711,25 @@ window.apagarAtiv=async id=>{const a=D.acts.find(x=>x.id===id);if(!a)return;
     closeSheet();toast('Treino apagado');render();if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha)
   }catch(e){toast('Não deu para apagar: '+e.message,4000)}
 };
+const locTxt=a=>{const c=String((a&&a.city)||'').trim(),s=String((a&&a.state)||'').trim();return c&&s&&!c.toLowerCase().includes(s.toLowerCase())?c+', '+s:(c||s)};
+// marcas pessoais: só aparece o cartão quando a corrida é um RP batido, o 2º ou o 3º melhor tempo de alguma distância
+let _MTc=null,_MTk='';
+function marcasCache(){const k=D.acts.length+'|'+(D.acts[0]&&D.acts[0].id)+'|'+Object.keys(AX).length;if(_MTk!==k||!_MTc){_MTc=marcasTodas();_MTk=k}return _MTc}
+function marcaChip(id){let M;try{M=marcasCache()}catch(e){lgErro(e);return ''}let melhor=null;
+  for(const [d] of BE){const L=M[d]||[],i=L.findIndex(x=>x.id===id);if(i<0||i>2||(i===0&&L.length<2))continue;if(!melhor||i<melhor.i||(i===melhor.i&&d>melhor.d))melhor={i,d}}
+  if(!melhor)return '';const t=melhor.i===0?'RP de '+dK(melhor.d):(melhor.i+1)+'º melhor tempo de '+dK(melhor.d);
+  return `<div class="fdesw"><span class="fdes"><i>${TROFEU}</i><b>${esc(t)}</b></span></div>`}
+window.fdesTip=el=>toast('Desafio concluído: '+(el.dataset.n||''),3000);
 function feedCard(o){
   o={...o,id:sid(o.id),dono:sid(o.dono)}; // ids de outras pessoas nunca entram crus no HTML
   const k=o.dono+':'+o.id,pace=o.run&&o.dist?fmtP(o.mov/o.dist*1000)+' /km':null;
   const st=[['Distância',o.dist?km(o.dist).replace('.',',')+' km':'--'],pace?['Ritmo',pace]:['FC média',o.hr?o.hr+' bpm':'--'],['Tempo',tempoCart(o.mov)]];
   const mapa=o.map==='own'?mapBox(o.id,190):Array.isArray(o.map)&&o.map.length>2?(MAPTR['f'+o.dono+o.id]=o.map,mapBox('f'+o.dono+o.id,190)):'';
   return `<div class="fcard"${o.meu?` onclick="openAct('${sid(o.id)}')"`:o.abre?` onclick="openActAmigo('${sid(o.dono)}','${sid(o.id)}')"`:''}>
-  <div class="fh"><span class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${avatar({pic:o.pic},42)}</span><div><b class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${esc(o.nome)}</b><span class="meta">${diaTxt(o.date)}${o.src?' · '+esc(o.src):''}${o.priv?` · <span class="fpriv">${PRIV_ROT[o.priv]}</span>`:''}</span>${o.cidade?`<span class="meta">${esc(o.cidade)}</span>`:''}</div>${o.meu&&!o.mk?`<button class="fdots" aria-label="Mais opções do treino" onclick="event.stopPropagation();menuAtiv('${o.id}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:(!o.meu&&o.dono&&o.dono!==CFG.athlete?`<button class="fdots" aria-label="Denunciar ou bloquear" onclick="event.stopPropagation();pessoaMenu('${sid(o.dono)}','corrida','${sid(o.id)}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:'')}</div>
-  <h2 class="ft">${esc(o.titulo||nomeHora(o.date))}</h2><div class="fjunto" data-jk="${k}">${o.com?comTxt(o.com):''}</div>${seloDes(o.des,1,o.meu?o.id:null)}
+  <div class="fh"><span class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${avatar({pic:o.pic},42)}</span><div><b class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${esc(o.nome)}</b><span class="meta">${diaTxt(o.date)}${o.src?' · '+esc(o.src):''}${o.priv?` · <span class="fpriv">${PRIV_ROT[o.priv]}</span>`:''}</span>${o.cidade?`<span class="meta floc">${PTI.ativ}${esc(o.cidade)}</span>`:''}</div>${(o.des&&o.des.length)?`<span class="ftr">${o.des.map(c=>`<i data-n="${esc(c.n)}" aria-label="Desafio concluído: ${esc(c.n)}" onclick="event.stopPropagation();fdesTip(this)">${TROFEU}</i>`).join('')}</span>`:''}${o.meu&&!o.mk?`<button class="fdots" aria-label="Mais opções do treino" onclick="event.stopPropagation();menuAtiv('${o.id}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:(!o.meu&&o.dono&&o.dono!==CFG.athlete?`<button class="fdots" aria-label="Denunciar ou bloquear" onclick="event.stopPropagation();pessoaMenu('${sid(o.dono)}','corrida','${sid(o.id)}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:'')}</div>
+  <h2 class="ft">${esc(o.titulo||nomeHora(o.date))}</h2><div class="fjunto" data-jk="${k}">${o.com?comTxt(o.com):''}</div>${o.meu&&!o.mk&&o.run?marcaChip(o.id):''}
   <div class="fst">${st.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>${(()=>{const F=fotosDe(o.dono,o.id);if(!F.length)return mapa;if(!mapa)return fotosTira(o.dono,o.id);return `<div class="fcar${F.length?' mais':''}">${'<div class="fcs fcm">'+mapa+'</div>'}${F.map(f=>`<div class="fcs fcf" onclick="event.stopPropagation();verFoto('${o.dono}','${o.id}','${f.p}')"><img src="${fotoUrl(o.dono,f)}" alt="" loading="lazy"></div>`).join('')}</div>`})()}
-  <div class="fa" data-k="${k}" onclick="event.stopPropagation()"><button class="fcur" onclick="socCurtir('${sid(o.dono)}','${sid(o.id)}')">${ICO.cur}<span>Curtir</span></button><button onclick="socAbrir('${sid(o.dono)}','${sid(o.id)}')">${ICO.com}<span>Comentar</span></button>${o.meu?`<button onclick="addFoto('${sid(o.id)}')">${ICO.fot}<span>Foto</span></button><button onclick="openCartao('${sid(o.id)}')">${ICO.sha}<span>Compartilhar</span></button>`:''}</div></div>`;
+  <div class="fa" data-k="${k}" onclick="event.stopPropagation()"><button class="fcur" aria-label="Curtir" onclick="socCurtir('${sid(o.dono)}','${sid(o.id)}')">${ICO.cur}<span></span></button><button aria-label="Comentar" onclick="socAbrir('${sid(o.dono)}','${sid(o.id)}')">${ICO.com}<span></span></button>${o.meu?`<button aria-label="Adicionar foto" onclick="addFoto('${sid(o.id)}')">${ICO.fot}</button><button aria-label="Compartilhar" onclick="openCartao('${sid(o.id)}')">${ICO.sha}</button>`:''}</div></div>`;
 }
 // traçado da corrida desenhado à mão (para os amigos e a galeria): pontos [lat, lng]
 function rotaSvg(pts,W,H){
@@ -3743,8 +3754,8 @@ async function socLoad(keys){
 function socPaint(k){
   const s=SOC[k]||{l:[],m:[]};document.querySelectorAll(`.fa[data-k="${k}"]`).forEach(el=>{
     const eu=s.l.includes(CFG.athlete),b=el.children[0],c=el.children[1];
-    b.classList.toggle('on',eu);b.querySelector('span').textContent=s.l.length?String(s.l.length):'Curtir';
-    c.querySelector('span').textContent=s.m.length?String(s.m.length):'Comentar'});
+    b.classList.toggle('on',eu);b.querySelector('span').textContent=s.l.length?String(s.l.length):'';
+    c.querySelector('span').textContent=s.m.length?String(s.m.length):''});
 }
 async function socPost(dono,act,corpo){
   if(!temConta())return toast('Entre com o Intervals para curtir e comentar'),null;
@@ -4005,7 +4016,7 @@ window.openActAmigo=async(dono,id)=>{
   let h=`<div class="hd"><b>${typeIc(a)} // ${dt.slice(8,10)}/${dt.slice(5,7)}/${dt.slice(0,4)}</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <div class="row" style="flex-wrap:nowrap;gap:10px;margin:2px 0 8px"><span class="pfl" onclick="pfAbre('${dono}')" style="display:flex">${avatar({pic:frPic(dono)},40)}</span><div style="min-width:0"><b class="pfl" style="display:block" onclick="pfAbre('${dono}')">${esc(frNome(dono))}</b><span class="meta">${dt.slice(11,16)}${r.dev?' · '+esc(r.dev):''}</span></div></div>
   <h2 style="font-size:17px">${esc(a.name)}</h2>${fotosTira(dono,id)}${r.map&&r.map.length>2?mapBox(a.id,220):''}
-  <div class="fa" data-k="${k}" style="margin-top:8px"><button class="fcur" onclick="socCurtir('${dono}','${id}')">${ICO.cur}<span>Curtir</span></button><button onclick="socAbrir('${dono}','${id}')">${ICO.com}<span>Comentar</span></button></div>`;
+  <div class="fa" data-k="${k}" style="margin-top:8px"><button class="fcur" aria-label="Curtir" onclick="socCurtir('${dono}','${id}')">${ICO.cur}<span></span></button><button aria-label="Comentar" onclick="socAbrir('${dono}','${id}')">${ICO.com}<span></span></button></div>`;
   h+=actCorpo(a,x,pace,{mx:X&&X.mx});
   if(!X)h+=`<p class="meta" style="margin-top:10px">${erro==='só amigos'?'Os detalhes desta corrida são só para amigos (quem se segue).':'Os detalhes de ritmo, frequência e parciais aparecem quando essa pessoa abrir o app atualizado.'}</p>`;
   openSheet(h,1,'aa:'+dono+':'+id);$('#sbox').dataset.actf=dono+id;
@@ -7194,7 +7205,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-09e'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-10a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
