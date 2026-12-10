@@ -371,7 +371,7 @@ body.ob .view{padding-bottom:30px}
 .escudo{flex:none;background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--dim)}.escudo svg{width:44px;height:50px;filter:drop-shadow(0 3px 8px rgba(74,158,255,.35))}.escudo small{font-size:10px}
 .ptabs{display:flex;border-bottom:1px solid var(--line);margin:14px 0 12px}.ptabs button{flex:1;background:none;border:0;border-bottom:2px solid transparent;padding:8px 0 10px;color:var(--dim);font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:5px}
 .ptabs button.on{color:var(--hi);border-bottom-color:var(--blue)}.ptabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.pgp{font-size:18px;font-weight:800;color:var(--hi);margin-bottom:10px}.pgst{display:flex;gap:18px}.pgs{background:none;border:0;padding:0 0 4px;text-align:left;border-bottom:2px solid transparent;color:var(--dim)}.pgs span{display:block;font-size:12px}.pgs b{font-size:20px;color:var(--hi);font-family:var(--m)}.pgs.on{border-bottom-color:var(--blue)}.pgs.on span{color:var(--blue)}
+.pgp{font-size:18px;font-weight:800;color:var(--hi);margin-bottom:10px;text-align:center}.pgst{display:flex;gap:18px;justify-content:center}.pgs{background:none;border:0;padding:0 0 4px;text-align:center;border-bottom:2px solid transparent;color:var(--dim)}.pgs span{display:block;font-size:12px}.pgs b{font-size:20px;color:var(--hi);font-family:var(--m)}.pgs.on{border-bottom-color:var(--blue)}.pgs.on span{color:var(--blue)}
 .pgc{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}.pgl{stroke:var(--line);stroke-width:1}.pgy{fill:var(--dim);font-size:22px}.pgm{fill:var(--dim);font-size:22px;font-weight:600}
 .pgd{fill:var(--bg);stroke:#4a9eff;stroke-width:3}.pgd.on{fill:#4a9eff;stroke:#fff}
 .fcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}.fh{display:flex;gap:10px;align-items:center}.pfl{cursor:pointer}.fh b{display:block;font-size:14px;color:var(--hi)}.fh .meta{display:block}
@@ -3468,20 +3468,20 @@ function progIn(id){
   const per=s.ini.getMonth()===fim.getMonth()?`${s.ini.getDate()} – ${fim.getDate()} de ${MES3[fim.getMonth()]}. de ${fim.getFullYear()}`:`${s.ini.getDate()} de ${MES3[s.ini.getMonth()]}. – ${fim.getDate()} de ${MES3[fim.getMonth()]}. de ${fim.getFullYear()}`;
   const val=w=>m==='dist'?w.dist/1000:m==='mov'?w.mov/3600:w.elev;
   const vs=W.map(val),mx0=Math.max(...vs,0),st=m==='dist'?(mx0>40?20:mx0>20?10:5):m==='mov'?(mx0>4?2:1):(mx0>400?200:mx0>100?100:50),mx=Math.max(st,Math.ceil(mx0/st)*st);
-  const X=i=>16+i*(462/11),Y=v=>160-v/mx*140,pts=vs.map((v,i)=>[X(i),Y(v)]);
+  const X=i=>34+i*(532/11),Y=v=>160-v/mx*140,pts=vs.map((v,i)=>[X(i),Y(v)]);
   const lin=pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),un=m==='dist'?' km':m==='mov'?' h':' m';
   let meses='';W.forEach((w,i)=>{if(i===0||w.ini.getMonth()!==W[i-1].ini.getMonth()){const ix=i===0&&w.ini.getDate()>20?-1:i;if(ix>=0)meses+=`<text x="${X(ix)}" y="198" text-anchor="middle" class="pgm">${MES3[w.ini.getMonth()].replace(/^./,c=>c.toUpperCase())}</text>`}});
   const stat=(k,l,v)=>`<button class="pgs${m===k?' on':''}" onclick="pgMet('${id}','${k}')"><span>${l}</span><b>${v}</b></button>`;
   return `<div class="pgp">${per}</div><div class="pgst">${stat('dist','Distância',km(s.dist).replace('.',',')+' km')}${stat('mov','Tempo',tempoCart(s.mov))}${stat('elev','Elevação',s.temElev?Math.round(s.elev)+' m':'--')}</div>
-  <div class="meta" style="margin:10px 0 2px">Últimas 12 semanas · toque nos números para trocar o gráfico</div>
+  <div class="meta" style="margin:10px 0 2px;text-align:center">Últimas 12 semanas · toque nos números para trocar o gráfico</div>
   <svg class="pgc" viewBox="0 0 600 210" onpointerdown="pgMove(event,'${id}')" onpointermove="if(event.buttons||event.pointerType==='mouse')pgMove(event,'${id}')"><defs><linearGradient id="pgg-${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a9eff" stop-opacity=".55"/><stop offset="1" stop-color="#4a9eff" stop-opacity="0"/></linearGradient></defs>
-  ${[0,.5,1].map(f=>`<line x1="8" x2="490" y1="${Y(mx*f)}" y2="${Y(mx*f)}" class="pgl"/><text x="500" y="${Y(mx*f)+7}" class="pgy">${vg(+(mx*f).toFixed(1))}${un}</text>`).join('')}
+  ${[0,.5,1].map(f=>`<line x1="8" x2="592" y1="${Y(mx*f)}" y2="${Y(mx*f)}" class="pgl"/><text x="10" y="${Y(mx*f)-6}" class="pgy">${vg(+(mx*f).toFixed(1))}${un}</text>`).join('')}
   <polygon points="${X(0)},160 ${lin} ${X(11)},160" fill="url(#pgg-${id})"/><polyline points="${lin}" fill="none" stroke="#4a9eff" stroke-width="3" stroke-linejoin="round"/>
   <line x1="${X(g.sel)}" x2="${X(g.sel)}" y1="14" y2="160" stroke="#fff" stroke-width="1.5"/>
   ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i===g.sel?10:7}" class="${i===g.sel?'pgd on':'pgd'}"/>`).join('')}${meses}</svg>`;
 }
 window.pgMet=(id,k)=>{PG[id].met=k;$('#pg-'+id).innerHTML=progIn(id)};
-window.pgMove=(e,id)=>{const sv=e.currentTarget,r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*600,i=clamp(Math.round((x-16)/(462/11)),0,11);if(i!==PG[id].sel){PG[id].sel=i;$('#pg-'+id).innerHTML=progIn(id)}};
+window.pgMove=(e,id)=>{const sv=e.currentTarget,r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*600,i=clamp(Math.round((x-34)/(532/11)),0,11);if(i!==PG[id].sel){PG[id].sel=i;$('#pg-'+id).innerHTML=progIn(id)}};
 
 
 /* ---------- fotos dos treinos: tiradas na hora e adicionadas à atividade; aparecem no cartão e na galeria ---------- */
@@ -7219,7 +7219,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-10f'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-10g'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
