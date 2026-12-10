@@ -374,7 +374,7 @@ body.ob .view{padding-bottom:30px}
 .pgp{font-size:18px;font-weight:800;color:var(--hi);margin-bottom:10px;text-align:center}.pgst{display:flex;gap:18px;justify-content:center}.pgs{background:none;border:0;padding:0 0 4px;text-align:center;border-bottom:2px solid transparent;color:var(--dim)}.pgs span{display:block;font-size:12px}.pgs b{font-size:20px;color:var(--hi);font-family:var(--m)}.pgs.on{border-bottom-color:var(--blue)}.pgs.on span{color:var(--blue)}
 .pgc{width:100%;height:auto;display:block;touch-action:pan-y;cursor:crosshair;user-select:none;-webkit-user-select:none}.pgl{stroke:var(--line);stroke-width:1}.pgy{fill:var(--dim);font-size:22px}.pgm{fill:var(--dim);font-size:22px;font-weight:600}
 .pgd{fill:var(--bg);stroke:#4a9eff;stroke-width:3}.pgd.on{fill:#4a9eff;stroke:#fff}
-.fcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}.fh{display:flex;gap:10px;align-items:center}.pfl{cursor:pointer}.fh b{display:block;font-size:14px;color:var(--hi)}.fh .meta{display:block}.fh>div:nth-child(2){flex:1;min-width:0}.fdl{display:flex;align-items:flex-end;gap:8px}.fdl>.meta{flex:1;min-width:0}.fdl .ftr{margin-left:auto;align-self:flex-end}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}.fh{display:flex;gap:10px;align-items:center}.pfl{cursor:pointer}.fh b{display:block;font-size:14px;color:var(--hi)}.fh .meta{display:block}.fh>div:nth-child(2){flex:1;min-width:0}.fdl{display:flex;align-items:flex-end;gap:8px}.fdl>.meta{flex:1;min-width:0;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:22px}.fdl .ftr{margin-left:auto;align-self:flex-end}
 .ft{font-size:16px;font-weight:700;margin:10px 0 8px;color:var(--hi)}.fst{display:flex;gap:20px;margin-bottom:12px}.fst span{display:block;font-size:11px;color:var(--dim)}.fst b{font-size:15px;color:var(--hi);font-family:var(--m)}
 .froute{height:190px;border-radius:12px;background:var(--cell);border:1px solid var(--line);overflow:hidden}.froute svg{width:100%;height:100%}
 .fa{display:flex;gap:6px;margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.fa button{flex:1;background:none;border:0;color:var(--txt);font-size:15px;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 0;border-radius:10px}.fa span:empty{display:none}
@@ -3643,7 +3643,7 @@ window.tiraMarcada=async id=>{
   catch(e){toast('Não deu para tirar: '+e.message,4000)}
 };
 /* ---------- atividades no estilo de feed: curtir, comentar e compartilhar ---------- */
-const diaTxt=ds=>{const d=ds.slice(0,10),h=ds.slice(11,16),hoje=ymd(TODAY()),ont=ymd(addD(TODAY(),-1));return (d===hoje?'Hoje':d===ont?'Ontem':DOW[parseD(d).getDay()].replace(/^(.)(.*)$/,(m,a,b)=>a+b.toLowerCase())+', '+fmtD(d)+(d.slice(0,4)!==String(TODAY().getFullYear())?'/'+d.slice(2,4):''))+(h?' às '+h:'')};
+const diaTxt=ds=>{const d=ds.slice(0,10),h=ds.slice(11,16),hoje=ymd(TODAY()),ont=ymd(addD(TODAY(),-1)),p=parseD(d);return (d===hoje?'Hoje':d===ont?'Ontem':p.getDate()+' de '+MES3[p.getMonth()].replace('.','')+(d.slice(0,4)!==String(TODAY().getFullYear())?' de '+d.slice(0,4):''))+(h?' às '+h:'')};
 /* ---------- nome das atividades: o do treino programado; senão, no idioma do aparelho ---------- */
 const NOME_GEN=/^\s*((morning|afternoon|evening|night|lunch)\s+)?(run|running|walk|walking|hike|hiking|ride|cycling|treadmill run|trail run|virtual run|workout)\s*$|^\s*(corrida|caminhada)(\s+(matinal|vespertina|noturna|da manh[ãa]|da tarde|da noite))?\s*$/i;
 const idiomaPt=()=>/^pt/i.test(navigator.language||'pt');
@@ -7237,7 +7237,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-10j'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-10k'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
