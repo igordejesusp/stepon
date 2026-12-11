@@ -7251,12 +7251,17 @@ function alCheck(){
   REC.al.forEach(a=>{if(a.fim)return;const at=a.t==='t'?t:d,alvo=a.t==='t'?a.n*60:a.n*1000;
     if(at>=alvo){if(a.um)a.fim=1;else{const p=a.t==='t'?a.v*60:a.v*1000;while(a.n*(a.t==='t'?60:1000)<=at)a.n+=a.v;void p}
       alDisp(a.m);recKeep()}})}
-let TAV={k:'',t:0};
-// durante a gravação: ao entrar numa área de outra pessoa (modo Geral), avisa o ritmo que precisa ser batido
+let TAV={t:0};
+// durante a gravação: avisa por voz ao entrar na área de outra pessoa (modo Geral), mas sem cansar:
+// só depois de 8 s seguidos dentro, uma vez por dono em cada corrida, no máximo 3 avisos por corrida e 3 min entre um e outro
 function terrAviso(){
-  if(!REC||REC.st!=='run'||!FIX||MODO()!=='g'||Date.now()-TAV.t<4000)return;TAV.t=Date.now();
-  const d=donoNoPonto(FIX.ll[1],FIX.ll[0],true),k=d?d.o.u.id+'|'+Math.round(d.r):'';
-  if(k===TAV.k)return;TAV.k=k;if(!d)return;
+  if(!REC||REC.st!=='run'||!FIX||MODO()!=='g'||Date.now()-TAV.t<4000)return;const now=Date.now();TAV.t=now;
+  const S=REC.tav=REC.tav||{vis:{},n:0,last:0,c:'',cs:0};
+  const d=donoNoPonto(FIX.ll[1],FIX.ll[0],true),k=d?d.o.u.id:'';
+  if(!k){S.c='';return}
+  if(S.c!==k){S.c=k;S.cs=now;return}           // acabou de entrar: espera confirmar
+  if(now-S.cs<8000||S.vis[k]||S.n>=3||now-S.last<180000)return;
+  S.vis[k]=now;S.n++;S.last=now;
   const n=d.o.u.name.split(' ')[0];alDisp(`Área de ${n}. Para tomar, ritmo médio da corrida abaixo de ${fmtP(d.r).replace(':',' e ')} por quilômetro.`)}
 function alDisp(m){const el=$('#r-al2');if(el){el.textContent=m;el.style.display='block';clearTimeout(window._alTm);window._alTm=setTimeout(()=>{el.style.display='none'},10000)}
   try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){lgErro(e)}say(m)}
@@ -7592,7 +7597,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11v'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11w'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
