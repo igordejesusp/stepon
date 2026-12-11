@@ -874,6 +874,12 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 #feed .card.cur .b.pri{background:#e9ecef;border:0;color:#111418;box-shadow:none}
 #feed .fflat .fcard{border-bottom:1px solid #1c1f24}
 #feed .card.fdd{border-color:#2a2d33;background:radial-gradient(120% 140% at 100% 0%,rgba(190,196,206,.18),transparent 55%),radial-gradient(90% 100% at 0% 100%,rgba(240,194,75,.14),transparent 60%),#0d0e10}#feed .fdd .fdd-bt{background:#e9ecef;border:0;color:#111418}
+
+/* perfil limpo: grade de métricas, cartão único Constância+Plano, blocos recolhidos, lista de atalhos */
+.mtg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.mtl{background:#16181c;border:1px solid #23262c;border-radius:16px;padding:12px 14px;min-width:0;cursor:pointer}.mtl small .q{width:18px;height:18px;min-height:0;min-width:0;padding:0;font-size:11px}.mtl small{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--dim)}.mtl strong{display:block;font-size:24px;line-height:1.15;color:var(--hi);font-family:var(--m);margin:4px 0 2px}.mtl>span{font-size:11.5px;color:var(--dim);display:flex;align-items:center;gap:4px}
+.dkg2.uno{gap:0;background:#16181c;border:1px solid #23262c;border-radius:18px;overflow:hidden}.dkg2.uno .card.dk{background:transparent;border:0;border-radius:0}.dkg2.uno .card.dk+.card.dk{border-left:1px solid #23262c}
+.dkdet{padding:0}.dkdet summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}.dkdet summary .dkh{margin:0;flex:1;min-width:0}.dkdet summary::-webkit-details-marker{display:none}.dkdet summary .dkh{display:flex;align-items:center}.dkdet summary::after{content:'';flex:none;width:8px;height:8px;border-right:2px solid var(--dim);border-bottom:2px solid var(--dim);transform:rotate(45deg);margin:-3px 4px 0 8px;transition:transform .15s}.dkdet[open] summary::after{transform:rotate(-135deg);margin-top:3px}.dkdet summary::marker{content:''}.dkdet>div{padding:0 16px 14px}
+.mlist{padding:4px 16px}.mlr{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid #23262c;cursor:pointer}.mlr:first-child{border-top:0}.mlr .mt{flex:1;min-width:0}.mlr .mt b{display:block;font-size:15px;color:var(--hi)}.mlr .mt span{font-size:12.5px;color:var(--dim)}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -2436,13 +2442,28 @@ function desempPainel(antigo){
   const Vv=vAtual(),Zd=Vv&&paceZones(Vv.v),ramp=Math.round((cur.ctl-S[Math.max(0,S.length-8)].ctl)*10)/10||0;
   const cVdot=`<div class="card dk dkmini" style="cursor:default"><div class="dkh">${dkIc('ritmo')}<b>VDOT</b>${qb('vdot')}</div>${dkCorpo('Nível atual',Vv?vg(Vv.v.toFixed(1)):'--','',Vv?(Vv.teste?'Teste de '+(Vv.dist/1000)+' km em '+fmtD(Vv.teste):Vv.est?'Estimado pelo questionário':'Pelas suas corridas'):'Sem esforço de 1,5 km ou mais')}</div>`;
   const cRampa=`<div class="card dk dkmini" style="cursor:default"><div class="dkh">${dkIc('esf')}<b>Rampa</b>${qb('rampa')}</div>${dkCorpo('Forma em 7 dias',(ramp>0?'+':'')+vg(ramp.toFixed(1)),`<em class="dkd ${ramp>8?'mn':ramp>5?'neu':'ok'}">${ramp>8?'Alta':ramp>5?'Atenção':'Segura'}</em>`,'Seguro: até +5 por semana')}</div>`;
-  const cRitmos=Vv?`<div class="card dk" style="cursor:default"><div class="dkh">${dkIc('ritmo')}<b>Ritmos de treino</b><span class="dkp">Método Daniels</span></div><div style="margin-top:4px">${[['E','Leve / rodagem','#4a9eff'],['M','Maratona','#7cc4ff'],['T','Limiar','#f0c24b'],['I','Intervalado','#ff8a3d'],['R','Repetição','#e0442f']].map(([k,n,c])=>linhaI(icoPace(k,c),n,'',fmtP(Zd[k][0])+'–'+fmtP(Zd[k][1]))).join('')}</div></div>`:'';
-  const cFF=S.length>10?`<div class="card dk" style="cursor:default"><div class="dkh">${dkIc('forma')}<b>Forma e fadiga</b><span class="dkp">180 dias</span></div><div style="margin-top:8px">${pmcSvg(S,180)}</div></div>`:'';
+  const cRitmos=Vv?`<details class="card dk dkdet"><summary><span class="dkh">${dkIc('ritmo')}<b>Ritmos de treino</b><span class="dkp">Método Daniels</span></span></summary><div style="margin-top:8px">${[['E','Leve / rodagem','#4a9eff'],['M','Maratona','#7cc4ff'],['T','Limiar','#f0c24b'],['I','Intervalado','#ff8a3d'],['R','Repetição','#e0442f']].map(([k,n,c])=>linhaI(icoPace(k,c),n,'',fmtP(Zd[k][0])+'–'+fmtP(Zd[k][1]))).join('')}</div></details>`:'';
+  const cFF=S.length>10?`<details class="card dk dkdet"><summary><span class="dkh">${dkIc('forma')}<b>Forma e fadiga</b><span class="dkp">180 dias</span></span></summary><div style="margin-top:8px">${pmcSvg(S,180)}</div></details>`:'';
+  // grade de métricas: só o número e o nome; tocar abre o detalhe
+  const tl=(lbl,val,sub,on)=>`<div class="mtl"${on?` onclick="${on}"`:''}><small>${lbl}</small><strong>${val}</strong>${sub?`<span>${sub}</span>`:''}</div>`;
+  const m5=dm.find(x=>x[0]===5000)||dm[0],tiles=[
+    m5?tl('Melhor '+m5[1],fmtT(MT[m5[0]][0].t),fmtD(String(MT[m5[0]][0].date).slice(0,10)),"closeSheet();openMarcas()"):'',
+    ra?tl('Ritmo médio',fmtP(ra),rb?dkPill(ra-rb,Math.abs(Math.round(ra-rb))+' s',false):'4 semanas',"dkAbre('ritmo','12')"):'',
+    pc?tl('Prev. 10 km',fmtT(pc),pi&&pc!==pi?dkPill(pc-pi,fmtT(Math.abs(pc-pi)),false):'Último mês',"dkAbre('prev','10000|30')"):'',
+    tl('Forma',Math.round(cur.ctl),dkPill(dF,Math.abs(dF).toFixed(0)),"dkAbre('forma','30')"),
+    tl('VDOT '+qb('vdot'),Vv?vg(Vv.v.toFixed(1)):'--',Vv?(Vv.teste?'Pelo teste':Vv.est?'Estimado':'Pelas corridas'):'Sem dados'),
+    tl('Rampa '+qb('rampa'),(ramp>0?'+':'')+vg(ramp.toFixed(1)),`<em class="dkd ${ramp>8?'mn':ramp>5?'neu':'ok'}">${ramp>8?'Alta':ramp>5?'Atenção':'Segura'}</em>`),
+    tl('Esforço semanal',Math.round(sem.load),'Esta semana',"dkAbre('esf','12')"),
+    tl('Tempo no mês',dkHm(tA),'Mês passado: '+dkHm(tP),"dkAbre('mes','tempo')"),
+    Z.tot?tl('Zonas de FC','Z'+(zt+1),Math.round(zp[zt]*100)+'% do tempo',"dkAbre('zona','30')"):''
+  ].filter(Boolean),grade=`<div class="mtg">${tiles.join('')}</div>`;
+  window.DEST_H=dest;
   const topo=antigo?progBox('me',semanas(D.acts.filter(isRun).map(x=>({date:x.date,dist:x.dist,mov:x.mov,elev:x.elev})))):hero; // no perfil volta o gráfico antigo (mais compacto, troca distância/tempo/elevação)
   return `<div class="dkpg"${antigo?' style="padding-bottom:0"':''}>
-    ${topo}<div class="dkg2">${cCons}${cPlano}</div>${cPrev}<div class="dkg2">${cVdot}${cRampa}</div>${cForma}${cEsf}${cZona}${cMarca}${cRitmo}${cMes}${antigo?ciclosCard():''}${cRitmos}${cFF}
-    ${dest?`<div class="card dk" style="cursor:default"><div class="dkh">${dkIc('dest')}<b>Destaques</b></div><div style="margin-top:4px">${dest}</div></div>`:''}
+    ${topo}<div class="dkg2 uno">${cCons}${cPlano}</div>${grade}${antigo?ciclosCard():''}${cRitmos}${cFF}
+    ${dest&&!antigo?`<div class="card dk" style="cursor:default"><div class="dkh">${dkIc('dest')}<b>Destaques</b></div><div style="margin-top:4px">${dest}</div></div>`:''}
     ${antigo?'':'<div style="height:24px"></div>'}</div>`}
+window.openDest=()=>openSheet('<div class="hd"><b>Destaques</b><button class="b sm" onclick="closeSheet()">✕</button></div>'+(window.DEST_H||''),1);
 window.openDesempenho=()=>{DKS._detalhe=0;openSheet('<div class="hd"><b>Desempenho</b><button class="b sm" onclick="closeSheet()">✕</button></div>'+desempPainel(),1)};
 
 // bloquinho pequeno da página inicial (como no Garmin Connect); os detalhes abrem em tela cheia
@@ -3318,9 +3339,10 @@ function rPerf(){
   h+=pTabs('PT',PT,'pTab');
   if(PT==='prog'){
     try{h+=desempPainel(1)}catch(e){lgErro(e);h+=progBox('me',semanas(D.acts.filter(isRun).map(x=>({date:x.date,dist:x.dist,mov:x.mov,elev:x.elev}))))} // o painel de Desempenho (igual ao da página inicial, estilo Strava) vive aqui
-    h+=blocoConq(badgeList(),'openBadges()');
-    {const me=(TD||[]).find(x=>x.u.me);h+=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Meu território</b><span>›</span></div>${me?linhaI(`<span class="li-ic" style="background:${me.cor}33"><span class="li-dot" style="background:${me.cor}"></span></span>`,fmtKm2(me.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(me.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo para dominar uma área','')}</div>`}
-    if(!SIMPLES()){const tr=rMais(1),k=tr.lastIndexOf('<div class="card blc"');if(k>=0)h+=glw('e')+tr.slice(k)} // só os Parâmetros fisiológicos ficam aqui; Condição atual e Métricas avançadas foram para o painel acima
+    {const BL=badgeList(),okB=BL.filter(b=>b.on).length,me=(TD||[]).find(x=>x.u.me),nA=me?terrRegioes(me.geom).length:0;
+      if(!SIMPLES())rMais(1); // só para registrar os Parâmetros fisiológicos (abrem pela linha abaixo)
+      const rw=(ic,t,s,on)=>`<div class="mlr" onclick="${on}">${ic}<div class="mt"><b>${t}</b><span>${s}</span></div><span class="li-ch">›</span></div>`;
+      h+=`<div class="card dk mlist">${window.DEST_H?rw(icoC('prova'),'Destaques','Recordes e melhores momentos','openDest()'):''}${rw(icoC('forma'),'Conquistas',okB+' de '+BL.length,'openBadges()')}${rw(icoC('cal'),'Meu território',me?fmtKm2(me.km2)+' · '+nA+' '+(nA===1?'área':'áreas'):'Nenhuma área ainda','openMeusTerr()')}${!SIMPLES()?rw(icoC('fc','red'),'Parâmetros fisiológicos','FC máxima, limiar e zonas',"openBlk('fis')"):''}</div>`}
   }else if(PT==='des'){
     h+=blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
   }else if(PT==='ativ'){
@@ -7293,7 +7315,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11e'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11f'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
