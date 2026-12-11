@@ -5631,7 +5631,11 @@ async function plLeg(i){
   const a=PL.w[i].ll,b=PL.w[i+1].ll,tk=PL.w[i].tk=(PL.w[i].tk||0)+1,chave=a.join()+'>'+b.join()+PL.modo;
   const reta=()=>({km:plD(a,b)/1000,coords:[a,b],reta:1,chave});
   if(PL.modo==='reta'){PL.legs[i]=reta();return}
-  try{const j=await plApi('/rota',{pts:[a,b]});if(!PL||PL.w[i]&&PL.w[i].tk!==tk)return;PL.legs[i]={km:j.km,coords:j.coords,chave}}
+  try{const j=await plApi('/rota',{pts:[a,b]});if(!PL||PL.w[i]&&PL.w[i].tk!==tk)return;
+    // trava de desvio: o serviço às vezes gruda o ponto numa rua desconectada e manda dar uma volta enorme (bug de 11/12)
+    const dr=plD(a,b),dm=j.km*1000;
+    if(dr<700&&dm>dr*3&&dm-dr>250){PL.legs[i]=reta();if(Date.now()-_plAvisou>8000){_plAvisou=Date.now();toast('O CAMINHO DAVA UMA VOLTA GRANDE: USEI LINHA RETA. MARQUE MAIS PONTOS NA RUA',4200)}return}
+    PL.legs[i]={km:j.km,coords:j.coords,chave}}
   catch(e){if(!PL)return;PL.legs[i]=reta();if(Date.now()-_plAvisou>8000){_plAvisou=Date.now();toast('SEM CAMINHO A PÉ AQUI: USEI LINHA RETA ('+(e.message||'erro').slice(0,40).toUpperCase()+')',3500)}}
 }
 const plLegsDe=async is=>{await Promise.all(is.map(plLeg));plDraw()};
@@ -7376,7 +7380,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11m'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11n'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
