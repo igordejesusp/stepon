@@ -1001,6 +1001,16 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 #sheet .box select.inp{border:1px solid rgba(255,255,255,.3)!important;border-radius:14px;background:#16181c}
 /* planejar rota: degradê azul */
 #rpl .sgb.pri,#sheet .box .sgb.pri,#rpl .sgb.big.pri{background:linear-gradient(135deg,#8fd0ff 0%,#3d8bff 45%,#1747b8 100%)!important;border:0!important;color:#fff!important;border-radius:16px;box-shadow:0 8px 20px rgba(40,100,220,.35)}
+
+/* conquistas no estilo medalha */
+.esc.cqn{width:78px;height:87px}.esc.cqn.on{filter:drop-shadow(0 6px 12px rgba(0,0,0,.55))}
+.esc .cql{fill:#121418;stroke:#353b45}.esc .cqlt{fill:#4a525e}.esc .cqlz{fill:#353b45;opacity:.35}
+:root[data-theme="light"] .esc .cql{fill:#f1f4f8;stroke:#cdd5df}:root[data-theme="light"] .esc .cqlt{fill:#a3adba}:root[data-theme="light"] .esc .cqlz{fill:#cdd5df}
+:root[data-theme="light"] .esc.cqn.on{filter:drop-shadow(0 5px 10px rgba(20,40,70,.28))}
+.cqpb{display:block;width:56px;height:4px;border-radius:4px;background:#2a2f37;overflow:hidden;margin:2px 0 2px}.cqpb>i{display:block;height:100%;border-radius:4px;background:#5fd36b}
+:root[data-theme="light"] .cqpb{background:#dfe5ec}
+.badge.cq.lock b{color:#6d7684}
+.bgrid .esc.cqn{width:62px;height:70px}.desi .esc.cqn{width:44px;height:50px}.nta.em .esc.cqn{width:54px;height:60px}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -3417,51 +3427,66 @@ function escAsa(b){
   const cad=on?'':`<g transform="translate(150 20)"><circle r="9" class="ecad"/><path d="M-3 -.5v-2a3 3 0 0 1 6 0v2M-4 -.5h8v5h-8z" fill="none" stroke-width="1.4" class="ecadl"/></g>`;
   return `<svg class="esc asa ${on?'on':'off'}" viewBox="0 0 160 112"><path d="${ASA_SIL}" class="wd"/><path d="${ASA_OURO}" class="wb" fill-rule="evenodd"/>${tx}${cad}</svg>`;
 }
-function escConq(b){
-  if(b.f==='asa')return escAsa(b);
-  if(b.f==='raio'){ // contorno azul, miolo escuro (claro no modo claro), raio translúcido atrás do texto
-    const ff='font-family:var(--f);font-weight:800',cy=ESC_CY.raio,n=String(b.k).length,fs=Math.round(Math.min(34,ESC_W.raio/(n*0.6))*10)/10,capN=fs*0.72,capL=7.4,g=4.5,tot=capN+g+capL,t0=cy-tot/2;
-    const cad=b.on?'':`<g transform="translate(86 16)"><circle r="10" class="ecad"/><path d="M-3.2 -.5v-2a3.2 3.2 0 0 1 6.4 0v2M-4.2 -.5h8.4v5.5h-8.4z" fill="none" stroke-width="1.5" class="ecadl"/></g>`;
-    return `<svg class="esc raio ${b.on?'on':'off'}" viewBox="0 0 100 112"><path d="${RAIO_SIL}" class="rzb" stroke-width="9" stroke-linejoin="round"/><path d="${RAIO_SIL}" class="rzo" stroke-width="3.5" stroke-linejoin="round"/><path d="${RAIO_INN}" class="wd"/><path d="${RAIO_INN}" fill="none" class="eb2" stroke-width="1" transform="translate(50 56) scale(.93) translate(-50 -56)"/><path d="${RAIO_Z}" class="rz"/><text x="50" y="${(t0+capN).toFixed(1)}" text-anchor="middle" font-size="${fs}" style="${ff}" class="et1">${esc(b.k)}</text><text x="50" y="${(t0+tot).toFixed(1)}" text-anchor="middle" font-size="10.5" style="${ff};letter-spacing:.04em" class="et3">${esc(b.t)}</text>${cad}</svg>`}
-  const p=ESC[b.f],on=b.on,cx='translate(50 56) scale(.84) translate(-50 -56)',ff='font-family:var(--f);font-weight:800',cy=ESC_CY[b.f]||56;
-  const n=String(b.k).length,fs=Math.round(Math.min(34,(ESC_W[b.f]||56)/(n*0.6))*10)/10,capN=fs*0.72;
+// conquistas no estilo medalha (inspirado na Runna): aro metálico, miolo em degradê da cor do grupo até o preto,
+// curvas de nível bem leves e brilho no alto; bloqueada = só o contorno cinza. Corridas azul, distâncias vermelho,
+// ritmos dourado (hexágono), constância verde (semanas) ou prata (km)
+ESC.hex='M50 7L91 30.5L91 81.5L50 105L9 81.5L9 30.5Z';ESC_CY.hex=57;ESC_W.hex=62;
+let CQN=0;
+const CQCOR={az:['#5aa6ff','#173f86','#03060c','rS'],vm:['#ff4b52','#7a0d12','#0a0203','rR'],ou:['#d9b04a','#5b4512','#060503','rS'],vd:['#5fd36b','#17622a','#020803','rG'],pt:['#80868f','#2a2d33','#000','rS']};
+function cqDefs(){if($('#cqdefs'))return;const g=(id,a)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${a.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  let d=g('cq-rS',[[0,'#ffffff'],[.35,'#b9bec5'],[.62,'#eef0f3'],[1,'#80868e']])+g('cq-rR',[[0,'#ffb3b6'],[.4,'#e0262e'],[.7,'#ff7a80'],[1,'#a3141a']])+g('cq-rG',[[0,'#c9f7b8'],[.4,'#3fae45'],[.7,'#9be88a'],[1,'#257a2c']])
+   +g('cq-gl',[[0,'rgba(255,255,255,.28)'],[.42,'rgba(255,255,255,0)']]);
+  for(const k in CQCOR){const c=CQCOR[k];d+=g('cq-f'+k,[[0,c[0]],[.48,c[1]],[1,c[2]]])}
+  document.body.insertAdjacentHTML('beforeend',`<svg id="cqdefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>${d}</defs></svg>`)}
+const cqCor=b=>b.f==='cmd'?'az':b.f==='fe2'||b.f==='her'?'vm':b.f==='hex'||b.f==='fe'||b.f==='asa'?'ou':b.f==='raio'?(/semana/.test(b.t||'')?'vd':'pt'):'az';
+function escConq(b){cqDefs();
+  const f=b.f==='asa'?'hex':b.f,on=b.on,vb='0 0 100 112',P=f==='raio'?RAIO_SIL:ESC[f]||ESC.cmd,cor=CQCOR[cqCor({...b,f})],id='cqk'+(++CQN);
+  const ff='font-family:var(--f);font-weight:800',cy=ESC_CY[f]||56,n=String(b.k).length,fs=Math.round(Math.min(f==='hex'?27:30,(ESC_W[f]||56)/(n*0.62))*10)/10,capN=fs*0.72;
+  const t1=on?'fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1.6" paint-order="stroke"':'class="cqlt"',t3=on?'fill="rgba(255,255,255,.82)"':'class="cqlt"';
   let tx;
-  if(b.f==='fe'){ // ritmos: "sub" em cima, o tempo e a distância embaixo, tudo centralizado
-    const capS=7,capT=8.6,g=4,tot=capS+g+capN+g+capT,t0=cy-tot/2;
-    tx=`<text x="50" y="${(t0+capS).toFixed(1)}" text-anchor="middle" font-size="10" style="${ff};letter-spacing:.12em" class="et2">sub</text><text x="50" y="${(t0+capS+g+capN).toFixed(1)}" text-anchor="middle" font-size="${fs}" style="${ff}" class="et1">${esc(b.k)}</text><text x="50" y="${(t0+tot).toFixed(1)}" text-anchor="middle" font-size="12" style="${ff}" class="et3">${esc(b.t)}</text>`}
-  else{ // número e legenda juntos, centralizados no escudo
-    const capL=7.4,g=4.5,tot=capN+g+capL,t0=cy-tot/2;
-    tx=`<text x="50" y="${(t0+capN).toFixed(1)}" text-anchor="middle" font-size="${fs}" style="${ff}" class="et1">${esc(b.k)}</text><text x="50" y="${(t0+tot).toFixed(1)}" text-anchor="middle" font-size="10.5" style="${ff};letter-spacing:.04em" class="et3">${esc(b.t)}</text>`}
-  const cad=on?'':`<g transform="translate(86 ${b.f==='cmd'?26:b.f==='fe2'?18:14})"><circle r="10" class="ecad"/><path d="M-3.2 -.5v-2a3.2 3.2 0 0 1 6.4 0v2M-4.2 -.5h8.4v5.5h-8.4z" fill="none" stroke-width="1.5" class="ecadl"/></g>`;
-  return `<svg class="esc ${on?'on':'off'}" viewBox="0 0 100 112"><path d="${p}" class="eb0" stroke-width="10" stroke-linejoin="round"/><path d="${p}" class="eb1" stroke-width="5.5" stroke-linejoin="round"/><path d="${p}" transform="${cx}" fill="none" class="eb2" stroke-width="1" stroke-linejoin="round"/>${tx}${cad}</svg>`;
+  if(f==='hex'){const capS=7,capT=8.6,g=4,tot=capS+g+capN+g+capT,t0=cy-tot/2;
+    tx=`<text x="50" y="${(t0+capS).toFixed(1)}" text-anchor="middle" font-size="10" style="${ff};letter-spacing:.14em" ${t3}>SUB</text><text x="50" y="${(t0+capS+g+capN).toFixed(1)}" text-anchor="middle" font-size="${fs}" style="${ff};letter-spacing:-.02em" ${t1}>${esc(b.k)}</text><text x="50" y="${(t0+tot).toFixed(1)}" text-anchor="middle" font-size="11.5" style="${ff};letter-spacing:.04em" ${t3}>${esc(b.t)}</text>`}
+  else{const capL=7.4,g=6.5,tot=capN+g+capL,t0=cy-tot/2;
+    tx=`<text x="50" y="${(t0+capN).toFixed(1)}" text-anchor="middle" font-size="${fs}" style="${ff};letter-spacing:-.02em" ${t1}>${esc(b.k)}</text><text x="50" y="${(t0+tot).toFixed(1)}" text-anchor="middle" font-size="${String(b.t||'').length>8?7.6:9}" style="${ff};letter-spacing:${String(b.t||'').length>8?'.05em':'.12em'}" ${t3}>${esc(String(b.t||'').toUpperCase())}</text>`}
+  if(!on)return `<svg class="esc cqn off" viewBox="${vb}"><path d="${P}" class="cql" stroke-width="4.5" stroke-linejoin="round"/>${f==='raio'?`<path d="${RAIO_Z}" class="cqlz"/>`:''}${tx}</svg>`;
+  const ins='translate(50 56) scale(.9) translate(-50 -56)';
+  let topo='';for(let r=18;r<150;r+=11)topo+=`<circle cx="${(18+r*.08).toFixed(1)}" cy="118" r="${r}"/>`;
+  return `<svg class="esc cqn on" viewBox="${vb}"><clipPath id="${id}"><path d="${P}"/></clipPath>
+    <path d="${P}" fill="url(#cq-f${cqCor({...b,f})})"/>
+    <g clip-path="url(#${id})"><g fill="none" stroke="#fff" stroke-opacity=".07" stroke-width=".8">${topo}</g>${f==='raio'?`<path d="${RAIO_Z}" fill="#fff" fill-opacity=".14"/>`:''}<path d="${P}" fill="url(#cq-gl)"/></g>
+    <path d="${P}" fill="none" stroke="url(#cq-${cor[3]})" stroke-width="7" stroke-linejoin="round"/>
+    <path d="${P}" transform="${ins}" fill="none" stroke="rgba(0,0,0,.55)" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="${P}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width=".8" stroke-linejoin="round" transform="translate(50 56) scale(1.035) translate(-50 -56)"/>
+    ${tx}</svg>`;
 }
 const fmtSub=s=>s>=3600?Math.floor(s/3600)+'h'+(s%3600?String(Math.round(s%3600/60)).padStart(2,'0'):''):String(Math.round(s/60));
 function badgeList(){
   const R=D.acts.filter(isRun).sort((a,b)=>a.date<b.date?-1:1),n=R.length,M=marcasTodas(),out=[];
-  const add=(g,f,k,t,nome,on,date,dica)=>out.push({g,f,k,t,nome,on:!!on,date:on?date||null:null,dica});
+  const add=(g,f,k,t,nome,on,date,dica,p)=>out.push({g,f,k,t,nome,on:!!on,date:on?date||null:null,dica,p:on?1:Math.max(0,Math.min(1,+p||0))});
   // corridas
-  for(const c of [1,10,25,50,100,150,200,300,400,500,750,1000])add('CORRIDAS','cmd',c===1?'1ª':String(c),c===1?'corrida':'corridas',c+'ª corrida',n>=c,n>=c?R[c-1].date:null,n>=c?'':`Faltam ${c-n}`);
+  for(const c of [1,10,25,50,100,150,200,300,400,500,750,1000])add('CORRIDAS','cmd',c===1?'1ª':String(c),c===1?'corrida':'corridas',c+'ª corrida',n>=c,n>=c?R[c-1].date:null,n>=c?'':`Faltam ${c-n}`,n/c);
   // distâncias: a primeira corrida que passou da distância
   const maior=Math.max(0,...R.map(r=>r.dist||0))/1000;
   for(const [d,k,nome] of [[5,'5','5 km'],[10,'10','10 km'],[15,'15','15 km'],[21.1,'21','Meia maratona'],[30,'30',isIgor()?'Passar os 26 km de vida':'30 km'],[42.2,'42','Maratona']]){
-    const r=R.find(x=>(x.dist||0)/1000>=d);add('DISTÂNCIAS','fe2',k,'km',nome,r,r&&r.date,`Maior: ${km(maior*1000).replace('.',',')} km`)}
+    const r=R.find(x=>(x.dist||0)/1000>=d);add('DISTÂNCIAS','fe2',k,'km',nome,r,r&&r.date,`Maior: ${km(maior*1000).replace('.',',')} km`,maior/d)}
   // ritmos: o melhor trecho da distância dentro das corridas (como nas melhores marcas)
   const RIT=[[5000,'5K','5 km',[35,30,25,22,20].map(m=>m*60)],[10000,'10K','10 km',[70,60,55,50,45,40].map(m=>m*60)],[21097.5,'21K','Meia',[150,135,120,105,90].map(m=>m*60)],[42195,'42K','Maratona',[300,270,240,210,180].map(m=>m*60)]];
   for(const [d,t,nm,L] of RIT){const ms=(M[d]||[]),bt=ms.length?ms[0].t:null;
     for(const lim of L){const ok=ms.filter(x=>x.t<lim).sort((a,b)=>String(a.date).localeCompare(String(b.date)))[0];
-      add('RITMOS','asa',fmtSub(lim),t,nm+' sub '+fmtSub(lim),ok,ok&&ok.date,bt?'Seu melhor: '+fmtT(bt):'Ainda sem marca')}}
+      add('RITMOS','hex',fmtSub(lim),t,nm+' sub '+fmtSub(lim),ok,ok&&ok.date,bt?'Seu melhor: '+fmtT(bt):'Ainda sem marca',bt?lim/bt:0)}}
+  const bpace=Math.min(Infinity,...R.filter(x=>x.dist>=5000&&x.mov).map(x=>x.mov/x.dist*1000));
   for(const p of [390,360,330,300,270,240]){const r=R.find(x=>x.dist>=5000&&x.mov&&x.mov/x.dist*1000<p),pp=Math.floor(p/60)+':'+String(p%60).padStart(2,'0');
-    add('RITMOS','asa',pp,'/km','Ritmo sub '+pp+'/km',r,r&&r.date,'Em corrida de 5 km ou mais')}
+    add('RITMOS','hex',pp,'/km','Ritmo sub '+pp+'/km',r,r&&r.date,'Em corrida de 5 km ou mais',bpace?p/bpace:0)}
   // constância
-  const sem=semanasSeguidas();for(const w of [2,4,8,12,26,52])add('CONSTÂNCIA','raio',String(w),'semanas',w+' semanas seguidas',sem>=w,null,'2+ corridas por semana · melhor: '+sem);
+  const sem=semanasSeguidas();for(const w of [2,4,8,12,26,52])add('CONSTÂNCIA','raio',String(w),'semanas',w+' semanas seguidas',sem>=w,null,'2+ corridas por semana · melhor: '+sem,sem/w);
   const mes={};R.forEach(r=>{const k=r.date.slice(0,7);mes[k]=(mes[k]||0)+(r.dist||0)/1000});const mm=Math.max(0,...Object.values(mes));
-  for(const k of [50,100,150,200,300]){const m0=Object.keys(mes).sort().find(x=>mes[x]>=k);add('CONSTÂNCIA','raio',String(k),'km no mês',k+' km num mês',m0,m0?m0+'-28':null,'Melhor mês: '+Math.round(mm)+' km')}
-  const ka=kmAno();for(const k of [100,250,500,1000,1500,2000])add('CONSTÂNCIA','raio',String(k),'km no ano',k+' km no ano',ka>=k,null,Math.round(ka)+' de '+k+' km este ano');
+  for(const k of [50,100,150,200,300]){const m0=Object.keys(mes).sort().find(x=>mes[x]>=k);add('CONSTÂNCIA','raio',String(k),'km no mês',k+' km num mês',m0,m0?m0+'-28':null,'Melhor mês: '+Math.round(mm)+' km',mm/k)}
+  const ka=kmAno();for(const k of [100,250,500,1000,1500,2000])add('CONSTÂNCIA','raio',String(k),'km no ano',k+' km no ano',ka>=k,null,Math.round(ka)+' de '+k+' km este ano',ka/k);
   let ac=0,cr={};R.forEach(r=>{const a0=ac;ac+=(r.dist||0)/1000;for(const k of [250,500,1000,2500,5000])if(a0<k&&ac>=k)cr[k]=r.date});
-  for(const k of [250,500,1000,2500,5000])add('CONSTÂNCIA','raio',k>=1000?(k/1000)+' mil':String(k),'km total',(k>=1000?(k/1000).toLocaleString('pt-BR')+' mil':k)+' km no total',cr[k],cr[k],`Faltam ${Math.max(0,Math.ceil(k-ac))} km`);
+  for(const k of [250,500,1000,2500,5000])add('CONSTÂNCIA','raio',k>=1000?(k/1000)+' mil':String(k),'km total',(k>=1000?(k/1000).toLocaleString('pt-BR')+' mil':k)+' km no total',cr[k],cr[k],`Faltam ${Math.max(0,Math.ceil(k-ac))} km`,ac/k);
   return out;
 }
-const badgeHtml=b=>`<div class="badge cq ${b.on?'':'lock'}">${escConq(b)}<b>${esc(b.nome)}</b><small>${b.on?(b.date&&!/-28$/.test(b.date)?dataLonga(b.date):b.date?MESES[+b.date.slice(5,7)-1]+' de '+b.date.slice(0,4):'Conquistada'):esc(b.dica||'')}</small></div>`;
+const badgeHtml=b=>`<div class="badge cq ${b.on?'':'lock'}">${escConq(b)}<b>${esc(b.nome)}</b><small>${b.on?(b.date&&!/-28$/.test(b.date)?dataLonga(b.date):b.date?MESES[+b.date.slice(5,7)-1]+' de '+b.date.slice(0,4):'Conquistada'):esc(b.dica||'')}</small>${!b.on&&b.nx&&b.p>0?`<i class="cqpb"><i style="width:${Math.max(6,Math.round(b.p*100))}%"></i></i>`:''}</div>`;
 // fechado: duas linhas (6), perto de onde a pessoa está — as últimas conquistadas e as próximas
 function cqVisiveis(L){if(L.length<=6)return L;const ult=L.map((b,i)=>b.on?i:-1).filter(i=>i>=0),fal=L.map((b,i)=>b.on?-1:i).filter(i=>i>=0);
   const nf=Math.min(fal.length,Math.max(3,6-ult.length)),pega=new Set([...ult.slice(-(6-nf)),...fal.slice(0,nf)]);const V=L.filter((_,i)=>pega.has(i));return [...V.filter(b=>b.on),...V.filter(b=>!b.on)]}
@@ -3469,7 +3494,7 @@ let CQX={};
 window.cqTog=g=>{CQX[g]=!CQX[g];openBadges()};
 window.openBadges=()=>{const B=badgeList();
   let h=`<div class="hd"><b>Conquistas · ${B.filter(b=>b.on).length}/${B.length}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
-  for(const g of ['CORRIDAS','DISTÂNCIAS','RITMOS','CONSTÂNCIA']){const L=B.filter(b=>b.g===g),V=CQX[g]?L:cqVisiveis(L),ok=L.filter(b=>b.on).length;
+  for(const g of ['CORRIDAS','DISTÂNCIAS','RITMOS','CONSTÂNCIA']){const L=B.filter(b=>b.g===g),V=CQX[g]?L:cqVisiveis(L),ok=L.filter(b=>b.on).length;{const nx=L.filter(b=>!b.on).sort((a,b)=>b.p-a.p)[0];if(nx)nx.nx=1}
     h+=`<div class="cqcard"><div class="cqh"><span class="sec">${g.charAt(0)+g.slice(1).toLowerCase()}</span><small>${ok}/${L.length}</small></div><div class="grid g3 cqg">${V.map(badgeHtml).join('')}</div>${L.length>6?`<button class="cqmais" onclick="cqTog('${g}')">${CQX[g]?'Ver menos':'Ver todas ('+L.length+')'}<svg viewBox="0 0 24 24" style="transform:rotate(${CQX[g]?180:0}deg)"><path d="M6 9l6 6 6-6"/></svg></button>`:''}</div>`}
   openSheet(h,1)}; // a folha já aberta mantém a rolagem
 let LIM=8;
@@ -7467,7 +7492,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11r'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11s'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
