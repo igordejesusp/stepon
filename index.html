@@ -818,6 +818,8 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .rv-st{position:absolute;top:10px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.16em;color:var(--dim);font-weight:600}.rv-st.pz{color:var(--amber)}
 .rv-ti{font-size:15px;color:var(--txt);font-weight:600;margin-bottom:6px}
 #r-dots{position:absolute;right:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:4}.rdt{width:6px;height:6px;border-radius:50%;background:var(--line)}.rdt.on{background:var(--hi)}
+#r-al2{position:absolute;top:8px;left:14px;right:14px;z-index:6;padding:12px 14px;border-radius:14px;background:#f0c24b;color:#111;font-weight:800;font-size:18px;text-align:center;display:none}
+.ral-b{margin:10px 14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}.ral-i{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);margin-top:8px}.ral-i b{display:block;color:var(--hi);font-size:14px}.ral-i small{color:var(--dim);font-size:12px}
 #r-alrt{position:absolute;top:8px;left:14px;right:14px;z-index:5;padding:12px 14px;border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-size:18px;text-align:center;display:none;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .rgrab{align-self:center;margin:4px 0 8px;padding:7px 20px;border-radius:99px;background:var(--cell);border:1px solid var(--line);color:var(--dim);font-size:12px;font-weight:600;cursor:pointer}
 .rwk-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;text-align:left}.rwk-n{font-size:22px;font-weight:800;color:var(--hi);line-height:1.15}.rwk-r{font-family:var(--m);font-size:28px;font-weight:700;color:var(--hi);white-space:nowrap}
@@ -6927,9 +6929,42 @@ window.fazerTreino=ds=>{
   openRec(hoje);
 };
 window.rsel=m=>{RSEL.modo=m;prePaint();recUI()};
+
+// ===== Alertas do gravador (por tempo ou por km): lembrar de hidratar, tomar gel etc. =====
+const alLista=()=>LS.get('recAl',[]);
+const alTxt=a=>(a.t==='t'?'A cada '+a.v+' min':'A cada '+kmTxt(a.v)+' km')+(a.um?' (uma vez)':'');
+function alPre(){const L=alLista();
+  return `<div class="ral-b"><div class="row" style="justify-content:space-between"><b style="color:var(--hi);font-size:14px">Alertas</b><button class="b sm" onclick="alNovo()">+ Alerta</button></div>${L.length?L.map((a,i)=>`<div class="ral-i"><div><b>${esc(a.m)}</b><small>${alTxt(a)}</small></div><button class="b sm" onclick="alDel(${i})" aria-label="Remover alerta">✕</button></div>`).join(''):'<p class="meta" style="margin:6px 0 0">Avisos por tempo ou por km durante a corrida, como hidratar ou tomar gel.</p>'}</div>`}
+window.alNovo=()=>{
+  openSheet(`<div class="hd"><b>NOVO ALERTA</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  <label class="f">Avisar por</label><div class="seg" style="margin-bottom:6px"><button id="al-bt" class="on" onclick="alTipo('t')">Tempo</button><button id="al-bk" onclick="alTipo('k')">Distância</button></div>
+  <label class="f" id="al-lv">A cada quantos minutos</label><input id="al-v" type="text" inputmode="decimal" value="20">
+  <label class="f">O que avisar</label><input id="al-m" value="Hora de hidratar" maxlength="40">
+  <div class="row" style="margin-top:8px;gap:6px">${['Hidratar','Tomar gel','Comer','Alongar','Respirar'].map(x=>`<button class="b sm" onclick="$('#al-m').value='${x==='Hidratar'?'Hora de hidratar':x==='Tomar gel'?'Hora de tomar o gel':x==='Comer'?'Hora de comer':x==='Alongar'?'Hora de alongar':'Respire fundo'}'">${x}</button>`).join('')}</div>
+  <label class="f" style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="al-um" style="width:auto"> Avisar só uma vez</label>
+  <button class="b pri full" style="margin-top:14px" onclick="alSalva()">Salvar alerta</button>`);
+  window._alT='t';
+};
+window.alTipo=t=>{window._alT=t;$('#al-bt').classList.toggle('on',t==='t');$('#al-bk').classList.toggle('on',t==='k');$('#al-lv').textContent=t==='t'?'A cada quantos minutos':'A cada quantos km';$('#al-v').value=t==='t'?'20':'2'};
+window.alSalva=()=>{
+  const v=parseFloat(String($('#al-v').value).replace(',','.')),t=window._alT||'t',m=$('#al-m').value.trim();
+  if(!(v>0)||(t==='t'&&v>600)||(t==='k'&&v>100))return toast('CONFIRA O VALOR DO ALERTA');if(!m)return toast('ESCREVA O AVISO');
+  const L=alLista();if(L.length>=8)return toast('MÁXIMO DE 8 ALERTAS');
+  L.push({t,v,m,um:$('#al-um').checked?1:0});LS.set('recAl',L);closeSheet();prePaint();
+};
+window.alDel=i=>{const L=alLista();L.splice(i,1);LS.set('recAl',L);prePaint()};
+// dispara quando o tempo em movimento ou a distância passa do próximo marco
+function alCheck(){
+  if(!REC||REC.st!=='run'||!REC.al)return;const t=recMov(),d=REC.dist;
+  REC.al.forEach(a=>{if(a.fim)return;const at=a.t==='t'?t:d,alvo=a.t==='t'?a.n*60:a.n*1000;
+    if(at>=alvo){if(a.um)a.fim=1;else{const p=a.t==='t'?a.v*60:a.v*1000;while(a.n*(a.t==='t'?60:1000)<=at)a.n+=a.v;void p}
+      alDisp(a.m);recKeep()}})}
+function alDisp(m){const el=$('#r-al2');if(el){el.textContent=m;el.style.display='block';clearTimeout(window._alTm);window._alTm=setTimeout(()=>{el.style.display='none'},10000)}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){lgErro(e)}say(m)}
 function prePaint(){
   const el=$('#r-pre');if(!el)return;const p=RSEL.p,tr=RSEL.modo==='treino'&&p,m=p?treinoDurMin(p):null;
   el.innerHTML=(p&&status(p)!=='cumprido'?`<div class="rpt"><div class="rpt-i"><span>Treino de hoje</span><b>${esc(p.titulo)}</b><small>${[tempoEst(m),kmTxt(p.km)+' km'].filter(Boolean).join(' · ')}</small></div><div class="seg"><button class="${tr?'on':''}" onclick="rsel('treino')">Fazer</button><button class="${tr?'':'on'}" onclick="rsel('livre')">Livre</button></div></div>`:'')
+    +alPre()
     +`<div class="rpz"><div><b>0:00</b><span>Tempo</span></div><div><b>--</b><span>Ritmo médio</span></div><div><b>0,00</b><span>Distância (km)</span></div></div>`;
 }
 function onPos(p){
@@ -6966,7 +7001,7 @@ function recUI(){
   const fb=$('#recfab-t');if(fb)fb.textContent=REC?fmtT(recMov()):'';
   if(!$('#rec').classList.contains('on'))return;
   const st=REC?REC.st:'idle',idle=st==='idle',t=recMov(),d=REC?REC.dist:0,done=REC?REC.splits.reduce((s,x)=>s+x,0):0,now=Date.now();
-  if(REC&&st==='run')wkStep();
+  if(REC&&st==='run'){wkStep();alCheck()}
   $('#r-pre').style.display=idle?'':'none';$('#r-run').style.display=idle?'none':'';
   $('#rec').classList.toggle('rvm',!idle);if(idle)$('#rec').classList.remove('mapa');
   const dTxt=(d/1000).toFixed(2).replace('.',','),pmTxt=d>50?fmtP(t/d*1000):'--';
@@ -7014,7 +7049,7 @@ window.openRec=d=>{
     <div id="rmap"><span class="chip" id="r-st" style="position:absolute;z-index:2;left:10px;top:10px;color:var(--red);border-color:var(--red)"></span></div>
     <div class="ral" id="r-al" style="display:none;z-index:7"></div>
     <div id="r-pre"></div>
-    <div class="rmet" id="r-run" style="display:none"><div id="r-alrt"></div>
+    <div class="rmet" id="r-run" style="display:none"><div id="r-alrt"></div><div id="r-al2"></div>
       <div class="rv-pg" id="r-pg" onscroll="rvDots()">
         <div class="rpg" id="r-p0"><div class="rv-st" id="r-st2"></div><div class="rk">Tempo</div><div class="rn" id="r-t">0:00</div><div class="rk">Distância (km)</div><div class="rn" id="r-d">0,00</div><div class="rk">Ritmo médio (/km)</div><div class="rn md" id="r-pm">--</div></div>
         <div class="rpg" id="r-p1"><div class="rv-ti" id="r-lti"></div><div class="rk">Distância (km)</div><div class="rn" id="r-ld">0,00</div><div class="rk">Tempo</div><div class="rn" id="r-lt">0:00</div><div class="rk">Ritmo (/km)</div><div class="rn md" id="r-lp">--</div></div>
@@ -7049,7 +7084,7 @@ window.recGo=force=>{
   if(!REC||REC.st==='idle'){
     if(force!==1&&!(FIX&&FIX.acc<=30&&Date.now()-FIX.t<8000))return toast('AGUARDE O GPS FICAR VERDE');
     const p=RSEL.modo==='treino'?RSEL.p:null;
-    REC={st:'run',seg:0,pts:[],dist:0,mov:0,since:Date.now(),splits:[],t0:Date.now(),g:gNovo(),wk:p?{t:p.titulo,steps:flatSteps(p),i:0,d0:0,t0:0,laps:[]}:null};
+    REC={st:'run',seg:0,pts:[],dist:0,mov:0,since:Date.now(),splits:[],t0:Date.now(),g:gNovo(),wk:p?{t:p.titulo,steps:flatSteps(p),i:0,d0:0,t0:0,laps:[]}:null,al:alLista().map(a=>({...a,n:a.v}))};
     if(REC.wk&&!REC.wk.steps.length)REC.wk=null;
     say('Gravação iniciada. Bom treino.');if(REC.wk)setTimeout(wkSay,2200);
   }
@@ -7258,7 +7293,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11c'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11d'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
