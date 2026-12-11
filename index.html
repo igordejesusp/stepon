@@ -935,6 +935,11 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 /* Melhores marcas e demais páginas: grafite */
 #marc .mkc,#marc .mkr,#marc .mkl,#marc .mkb{background:#16181c}
 #marc .mkp.ac{border-color:#3a3f47!important;color:#e9ecef!important}
+
+/* selos de variação menores (79%, +2,0 Segura, 15%...) */
+.dk .dkn .dkd,.dkhero2 .dkd{font-size:11px!important;padding:2px 6px!important;font-weight:600!important;gap:3px}.dk .dkn .dkd svg,.dkhero2 .dkd svg{width:8px;height:8px}
+.dkpg .jrc{margin:0 0 14px!important;padding:0 0 4px!important;scroll-padding-left:0}
+.jcd strong{font-size:25px!important;white-space:nowrap}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -2505,7 +2510,7 @@ function desempPainel(antigo){
   const atalhos3=`<div class="atg">${Vv?mini('rit',dkIc('ritmo'),'Ritmos de treino','Método Daniels'):''}${S.length>10?mini('ff',dkIc('forma'),'Forma e fadiga','180 dias'):''}${dest?mini('dest',dkIc('dest'),'Destaques','Seus recordes'):''}</div>`;
   const topo=antigo?progBox('me',semanas(D.acts.filter(isRun).map(x=>({date:x.date,dist:x.dist,mov:x.mov,elev:x.elev})))):hero; // no perfil volta o gráfico antigo (mais compacto, troca distância/tempo/elevação)
   return `<div class="dkpg"${antigo?' style="padding-bottom:0"':''}>
-    ${topo}<div class="jrh" style="margin-top:4px"><b>Minhas análises</b></div>${jrnCarrossel(true)}${cPrev}<div class="dkg2">${cVdot}${cRampa}</div>${cForma}${cEsf}${cZona}${cMarca}${cRitmo}${cMes}${atalhos3}
+    ${topo}<div class="jrh" style="margin-top:4px"><b>Minhas análises</b></div>${jrnCarrossel(true)}${cPrev}<div class="dkg2">${cVdot}${cRampa}</div>${cForma}${cZona}${cMarca}${cRitmo}${atalhos3}
     ${false?`<div class="card dk" style="cursor:default"><div class="dkh">${dkIc('dest')}<b>Destaques</b></div><div style="margin-top:4px">${dest}</div></div>`:''}
     ${antigo?'':'<div style="height:24px"></div>'}</div>`}
 window.openDkPg=(k,t)=>openSheet(`<div class="hd"><b>${t}</b><button class="b sm" onclick="closeSheet()">✕</button></div><div class="dkpg">`+(window.DK_PG[k]||'')+'<div style="height:24px"></div></div>',1);
@@ -2523,18 +2528,18 @@ function jrnPerfil(){
 function jrnCards(){
   const W=dkSemanas(12),sem=W[W.length-1],S=pmc(),cur=S[S.length-1],hoje=ymd(TODAY()),m0=ymd(monday(TODAY()));
   const ill={
-    barras:v=>{const mx=Math.max(...v,1);return `<svg viewBox="0 0 112 44" class="jil">${v.map((x,i)=>`<rect x="${i*14+1}" y="${44-Math.max(3,x/mx*40)}" width="10" height="${Math.max(3,x/mx*40)}" rx="3" fill="${i===v.length-1?'#f2f4f7':'#3a3f47'}"/>`).join('')}</svg>`},
-    linha:v=>{const mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1,pt=v.map((x,i)=>[2+i*(108/(v.length-1)),40-(x-mn)/r*34]);return `<svg viewBox="0 0 112 44" class="jil"><polyline points="${pt.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="#f2f4f7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pt[pt.length-1][0]}" cy="${pt[pt.length-1][1]}" r="3.5" fill="#f2f4f7"/></svg>`},
-    arco:f=>{const a=Math.PI*(1-Math.min(1,Math.max(0,f))),x=56+38*Math.cos(a),y=46-38*Math.sin(a);return `<svg viewBox="0 0 112 50" class="jil"><path d="M18 46A38 38 0 0 1 94 46" fill="none" stroke="#3a3f47" stroke-width="7" stroke-linecap="round"/><path d="M18 46A38 38 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="#f2f4f7" stroke-width="7" stroke-linecap="round"/></svg>`},
+    barras:(v,cor)=>{const mx=Math.max(...v,1);return `<svg viewBox="0 0 112 44" class="jil">${v.map((x,i)=>`<rect x="${i*14+1}" y="${44-Math.max(3,x/mx*40)}" width="10" height="${Math.max(3,x/mx*40)}" rx="3" fill="${i===v.length-1?(cor||'#f2f4f7'):'#3a3f47'}"/>`).join('')}</svg>`},
+    linha:(v,cor)=>{const C=cor||'#f2f4f7';const mn=Math.min(...v),mx=Math.max(...v),r=(mx-mn)||1,pt=v.map((x,i)=>[2+i*(108/(v.length-1)),40-(x-mn)/r*34]);return `<svg viewBox="0 0 112 44" class="jil"><polyline points="${pt.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${C}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${pt[pt.length-1][0]}" cy="${pt[pt.length-1][1]}" r="3.5" fill="${C}"/></svg>`},
+    arco:(f,cor)=>{const a=Math.PI*(1-Math.min(1,Math.max(0,f))),x=56+38*Math.cos(a),y=46-38*Math.sin(a);return `<svg viewBox="0 0 112 50" class="jil"><path d="M18 46A38 38 0 0 1 94 46" fill="none" stroke="#3a3f47" stroke-width="7" stroke-linecap="round"/><path d="M18 46A38 38 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}" fill="none" stroke="${cor||'#f2f4f7'}" stroke-width="7" stroke-linecap="round"/></svg>`},
     pontos:L=>`<svg viewBox="0 0 112 44" class="jil">${L.map((c,i)=>`<circle cx="${8+i*16}" cy="22" r="6" fill="${c?'#f2f4f7':'#3a3f47'}"/>`).join('')}</svg>`,
     anel:f=>{const R=18,C=2*Math.PI*R;return `<svg viewBox="0 0 112 44" class="jil"><circle cx="22" cy="22" r="${R}" fill="none" stroke="#3a3f47" stroke-width="6"/><circle cx="22" cy="22" r="${R}" fill="none" stroke="#f2f4f7" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*Math.min(1,f)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg>`}};
   const cards=[];
   const a4=W.slice(-5,-1).reduce((s,w)=>({d:s.d+w.dist,m:s.m+w.mov}),{d:0,m:0});
-  if(a4.d>500){const p=a4.m/a4.d*1000;cards.push(['RITMO MÉDIO',fmtP(p)+' /km',ill.arco(1-(p-240)/360),'ritmo','12'])}
-  const S30=S.slice(-30).map(s=>s.ctl);if(S30.length>2)cards.push(['FORMA',String(Math.round(cur.ctl)),ill.linha(S30),'forma','30']);
-  const WE=dkSemanas(8);cards.push(['ESFORÇO SEMANAL',String(Math.round(sem.load))+' pts',ill.barras(WE.map(w=>w.load)),'esf','12']);
+  if(a4.d>500){const p=a4.m/a4.d*1000;cards.push(['RITMO MÉDIO',fmtP(p)+' /km',ill.arco(1-(p-240)/360,'#34c759'),'ritmo','12'])}
+  const S30=S.slice(-30).map(s=>s.ctl);if(S30.length>2)cards.push(['FORMA',String(Math.round(cur.ctl)),ill.linha(S30,'#4a9eff'),'forma','30']);
+  const WE=dkSemanas(8);cards.push(['ESFORÇO SEMANAL',String(Math.round(sem.load))+' pts',ill.barras(WE.map(w=>w.load),'#b06cff'),'esf','12']);
   const hh=TODAY(),mesT=D.acts.filter(a=>isRun(a)&&a.date.slice(0,7)===ymd(hh).slice(0,7)).reduce((s,a)=>s+(a.mov||0),0);
-  cards.push(['TEMPO NO MÊS',dkHm(mesT),ill.barras(dkSemanas(6).map(w=>w.mov)),'mes','tempo']);
+  cards.push(['TEMPO NO MÊS',dkHm(mesT),ill.barras(dkSemanas(6).map(w=>w.mov),'#4a9eff'),'mes','tempo']);
   return cards;
 }
 function jrnCarrossel(dentro){
@@ -7398,7 +7403,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11o'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11p'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
