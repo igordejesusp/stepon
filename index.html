@@ -972,7 +972,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 :root:not([data-theme="light"]) .cvc{background:#16181c!important;border:0!important;border-radius:26px}
 :root:not([data-theme="light"]) .capas .cap{border:0}
 /* Biblioteca: cada treino com a cor do seu tipo */
-.cell.bbt{position:relative;overflow:hidden;padding-left:20px!important;background:linear-gradient(110deg,color-mix(in srgb,var(--bc) 22%,#16181c),#16181c 62%)!important}.cell.bbt:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--bc)}
+.cell.bbt{position:relative;overflow:hidden;padding-left:22px!important;background:#16181c!important}.cell.bbt:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--bc)}
 .cell.bbt:after{color:var(--bc)!important}
 /* Termos e Privacidade: sem a faixa no topo */
 #sheet.docsh .hd{background:#000!important;border-bottom:0!important}
@@ -987,6 +987,20 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 
 #sheet .box .b.pri.full{width:100%;min-height:48px;border-radius:16px;margin-top:6px}
 #sheet .box>p.empty,#sheet .box>.meta{margin-bottom:12px}
+
+/* vidro líquido em todas as setas de voltar e nos botões do gravador */
+:root:not([data-theme="light"]) .shv,:root:not([data-theme="light"]) .ntp-v,:root:not([data-theme="light"]) .mkb,:root:not([data-theme="light"]) #fview .fvb,:root:not([data-theme="light"]) #rec .rtop button,:root:not([data-theme="light"]) #rec .rtop .rcen{background:var(--lg2-hi),var(--lg-fill)!important;-webkit-backdrop-filter:blur(14px) saturate(1.9) brightness(1.06)!important;backdrop-filter:blur(14px) saturate(1.9) brightness(1.06)!important;border:1px solid rgba(255,255,255,.28)!important;color:#fff!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1.5px 0 rgba(255,255,255,.16),inset 0 0 18px rgba(255,255,255,.1),0 0 0 .5px rgba(0,0,0,.28),0 8px 20px rgba(0,0,0,.3)!important;transition:transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .2s,filter .2s}
+.shv:hover,.ntp-v:hover,.mkb:hover,#fview .fvb:hover,#rec .rtop button:hover{filter:brightness(1.25);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.85),0 0 16px rgba(74,158,255,.55),0 8px 20px rgba(0,0,0,.3)!important}
+.shv:active,.ntp-v:active,.mkb:active,#rec .rtop button:active{transform:scale(.9)}
+#rec .rtop{border:0!important;background:none!important;padding-top:calc(22px + env(safe-area-inset-top))!important;padding-bottom:10px;position:relative;z-index:6}
+#rec .rtop button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:18px}
+#rec .rtop .rcen{padding:7px 18px;border-radius:99px;text-align:center}
+#rec .rtop .rcen .meta{margin:0;font-size:11px}
+/* dispositivos: linhas entre as opções e contorno no seletor de relógio */
+#sheet .box .row[style*="border-bottom"]{border-bottom:1px solid rgba(255,255,255,.12)!important}
+#sheet .box select.inp{border:1px solid rgba(255,255,255,.3)!important;border-radius:14px;background:#16181c}
+/* planejar rota: degradê azul */
+#rpl .sgb.pri,#sheet .box .sgb.pri,#rpl .sgb.big.pri{background:linear-gradient(135deg,#8fd0ff 0%,#3d8bff 45%,#1747b8 100%)!important;border:0!important;color:#fff!important;border-radius:16px;box-shadow:0 8px 20px rgba(40,100,220,.35)}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -4296,8 +4310,9 @@ window.openAct=async id=>{
   const fts=fotosDe(CFG.athlete,id),ehMk=isMk(a);
   const slides=(x.map?`<div class="hs hm">${mapBox(id,250)}<div class="mzb"><button id="hmp" class="hmp" aria-label="Ver o percurso passo a passo" onclick="hmPlay()"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button><button aria-label="Aproximar" onclick="hmZ(1)">+</button><button aria-label="Afastar" onclick="hmZ(-1)">−</button></div></div>`:'')+fts.map(f=>`<div class="hs hf"><img src="${fotoUrl(CFG.athlete,f)}" alt="" loading="lazy" onclick="verFoto('${CFG.athlete}','${id}','${f.p}')"></div>`).join('');
   const mes=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'][+a.date.slice(5,7)-1];
-  let h=`<div class="hd"><button class="b sm" onclick="closeSheet()">✕</button></div>${slides?`<div class="hero${x.map?'':' sem'}${fts.length&&x.map?' mais':''}">${slides}</div>`:'<div style="height:56px"></div>'}<div class="hpad"><div class="meta hdt">${+a.date.slice(8,10)} de ${mes} @ ${a.date.slice(11,16)} · ${esc(devNome(a))}</div><div class="htrow"><h2 class="htit">${esc(a.name)}</h2>${conqBtn(a,x)}</div>${ehMk?`<div class="card" style="margin-top:8px"><p class="empty" style="color:var(--txt)">${esc(a.por||'Um amigo')} marcou você nesta corrida. Ela conta para você como se tivesse gravado.</p><button class="b full" style="margin-top:8px" onclick="tiraMarcada('${id}')">Tirar da minha conta</button></div>`:''}<div class="arow">${isRun(a)&&!isMk(a)?`<button class="acom" onclick="openMarcar('${id}')"><span class="fjunto" data-jk="${CFG.athlete}:${id}" data-auto="${esc(autoJuntos(a).join(','))}">${comOuConvite(autoJuntos(a))}</span></button>`:'<span></span>'}<div class="aico">${isRun(a)&&!isMk(a)?`<button aria-label="Marcar quem correu junto" onclick="openMarcar('${id}')">${ICO.add}</button>`:''}<button aria-label="Adicionar foto" onclick="addFoto('${id}')">${ICO.fot}</button>${x.map?`<button aria-label="Compartilhar treino" onclick="openCartao('${id}')">${ICO.sha}</button>`:''}</div></div>`;
-  h+=actCorpo(a,x,pace);
+  let h=`<div class="hd"><button class="b sm" onclick="closeSheet()">✕</button></div>${slides?`<div class="hero${x.map?'':' sem'}${fts.length&&x.map?' mais':''}">${slides}</div>`:'<div style="height:56px"></div>'}<div class="hpad"><div class="meta hdt">${+a.date.slice(8,10)} de ${mes} @ ${a.date.slice(11,16)} · ${esc(devNome(a))}</div><div class="htrow"><h2 class="htit">${esc(a.name)}</h2>${conqBtn(a,x)}</div>${ehMk?`<div class="card" style="margin-top:8px"><p class="empty" style="color:var(--txt)">${esc(a.por||'Um amigo')} marcou você nesta corrida. Ela conta para você como se tivesse gravado.</p><button class="b full" style="margin-top:8px" onclick="tiraMarcada('${id}')">Tirar da minha conta</button></div>`:''}`;
+  const AROW=`<div class="arow">${isRun(a)&&!isMk(a)?`<button class="acom" onclick="openMarcar('${id}')"><span class="fjunto" data-jk="${CFG.athlete}:${id}" data-auto="${esc(autoJuntos(a).join(','))}">${comOuConvite(autoJuntos(a))}</span></button>`:'<span></span>'}<div class="aico">${isRun(a)&&!isMk(a)?`<button aria-label="Marcar quem correu junto" onclick="openMarcar('${id}')">${ICO.add}</button>`:''}<button aria-label="Adicionar foto" onclick="addFoto('${id}')">${ICO.fot}</button>${x.map?`<button aria-label="Compartilhar treino" onclick="openCartao('${id}')">${ICO.sha}</button>`:''}</div></div>`;
+  h+=actCorpo(a,x,pace);h+=AROW;
   if(isRun(a)&&!isMk(a))h+=`<div id="fb-card">${fbCard(id)}</div>`;
   if(isRun(a))h+=`<div class="coach" style="margin-top:14px"><b>COACH // LEITURA</b>${esc(coachLast(a))}</div>`;
   if(a.gpx&&isMan(a))h+=`<div class="card alert" style="margin-top:12px"><div class="lbl bad">AINDA NÃO ESTÁ NO INTERVALS</div><p class="empty" style="margin-top:4px">Esta corrida foi gravada no celular, mas o envio falhou. Ela já conta aqui no app.</p><button class="b pri full" style="margin-top:8px" onclick="resendGpx('${a.id}')">Enviar ao Intervals</button></div>`;
@@ -7172,7 +7187,7 @@ function recUI(){
     const stt=st==='pause'?'PAUSADO':st==='run'?'GRAVANDO':'';$('#r-st2').textContent=stt;$('#r-st2').classList.toggle('pz',st==='pause');$('#r-st3').textContent=stt;
     $('#r-mt').textContent=fmtT(t);$('#r-mp').textContent=pmTxt;$('#r-md').textContent=dTxt;rvDots()}
   $('#r-gps').innerHTML=!FIX?'<span class="warn">PROCURANDO GPS…</span>':FIX.acc<=12?'<span class="ok">GPS ÓTIMO</span>':FIX.acc<=30?'<span class="ok">GPS BOM</span>':'<span class="bad">GPS FRACO</span>';
-  $('#r-min').textContent=idle?'✕':'⌄';
+  $('#r-min').innerHTML=idle?'<svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round"><path d="M15 5l-7 7 7 7"/></svg>':'⌄';
   $('#r-st').textContent=st==='pause'?'PAUSADO':st==='run'?'GRAVANDO':'';
   // avisos: sem sinal, ou app que saiu da tela
   let msg='';
@@ -7204,7 +7219,7 @@ window.openRec=d=>{
   const el=$('#rec');
   if(!recLive()){const p=planOn(d||ymd(TODAY()));RSEL={p,modo:p&&status(p)!=='cumprido'?'treino':'livre'}}
   if(!el.innerHTML){
-    el.innerHTML=`<div class="rtop"><button class="b sm" id="r-min" onclick="closeRec()" aria-label="Fechar">✕</button><div style="text-align:center"><b style="font-size:12px;letter-spacing:.01em;color:var(--hi)">GRAVAR CORRIDA</b><div class="meta" id="r-gps"></div></div><button class="b sm" id="r-voz" onclick="togVoz()" aria-label="Voz"></button></div>
+    el.innerHTML=`<div class="rtop"><button class="b sm" id="r-min" onclick="closeRec()" aria-label="Fechar">✕</button><div class="rcen"><b style="font-size:12px;letter-spacing:.01em;color:#fff">GRAVAR CORRIDA</b><div class="meta" id="r-gps"></div></div><button class="b sm" id="r-voz" onclick="togVoz()" aria-label="Voz"></button></div>
     <div id="rmap"><span class="chip" id="r-st" style="position:absolute;z-index:2;left:10px;top:10px;color:var(--red);border-color:var(--red)"></span></div>
     <div class="ral" id="r-al" style="display:none;z-index:7"></div>
     <div id="r-pre"></div>
@@ -7452,7 +7467,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11q'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11r'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
