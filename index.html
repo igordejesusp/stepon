@@ -911,19 +911,30 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 /* página Jornada: cards chapados, ícones neutros, gráficos sem cor */
 .dkpg .card.dk{background:#16181c;border:0;border-radius:26px;padding:18px}.dkpg .dkg2.uno,.dkpg .dkg2{gap:10px}
 .dkpg .dki{background:#23262c!important}.dkpg .dki svg{stroke:#e9ecef!important;fill:none}
-.dkpg svg [stroke="#4a9eff"],.dkpg svg [stroke="#ff7a2f"],.dkpg svg [stroke="#b06cff"],.dkpg svg [stroke="#34c759"]{stroke:#e9ecef!important}
-.dkpg svg [fill="#4a9eff"],.dkpg svg [fill="#ff7a2f"],.dkpg svg [fill="#b06cff"],.dkpg svg [fill="#34c759"]{fill:#e9ecef!important}
-.dkpg svg stop[stop-color="#4a9eff"],.dkpg svg stop[stop-color="#ff7a2f"],.dkpg svg stop[stop-color="#b06cff"],.dkpg svg stop[stop-color="#34c759"]{stop-color:#aeb4bd!important}
 /* mini cards da Jornada: grafite com ícone fantasma, como os cards de treino da Runna */
 .atg{gap:10px}.atl{position:relative;overflow:hidden;height:112px;border:0;border-radius:20px;background:linear-gradient(145deg,#2a2d33,#16181c);padding:12px;justify-content:flex-end}.atl .dki{position:absolute;left:12px;top:12px;background:none!important}.atl .dki svg{stroke:#fff!important}.atl::after{content:'';position:absolute;right:-18px;bottom:-18px;width:78px;height:78px;border-radius:50%;border:10px solid rgba(255,255,255,.06)}.atl b{font-size:14px}.atl span{font-size:11px}
 
 /* Jornada em cinza: sem verde/laranja/roxo nos ícones, bolinhas e selos */
 #sbox .dki,#sbox .dk .dki{--c:#e9ecef!important;color:#e9ecef!important;background:#23262c!important}
 #sbox .dkdots i.on{background:#f2f4f7!important;box-shadow:none!important}#sbox .dkdots i.hj{outline:2px solid #aeb4bd}
-#sbox .dkd.ok,#sbox .dkd.mn{color:#e9ecef!important;background:#2a2d33!important}
 #sbox .dkdot{background:#aeb4bd!important}
-#sbox [stroke="#34c759"],#sbox [stroke="#4a9eff"],#sbox [stroke="#ff7a2f"],#sbox [stroke="#b06cff"],#sbox [stroke="#f0c24b"],#sbox [stroke="#8ee04a"]{stroke:#e9ecef!important}
-#sbox [fill="#34c759"],#sbox [fill="#4a9eff"],#sbox [fill="#ff7a2f"],#sbox [fill="#b06cff"],#sbox [fill="#f0c24b"],#sbox [fill="#8ee04a"]{fill:#e9ecef!important}
+
+/* ===== Jornada v3 ===== */
+/* cartões do Perfil na mesma identidade do Minha jornada / Ciclo atual */
+#perf .card:not(.dk),#perf .blk .card{background:#16181c!important;border:0!important;border-radius:26px!important}
+.jpc{background:#16181c;border-radius:26px;padding:18px 18px 16px;margin:14px 0;cursor:pointer}.jpc:active{transform:scale(.99)}
+.jpt{display:block;font-size:19px;color:var(--hi);letter-spacing:-.01em;margin-bottom:12px}
+.jpm{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.jpm small,.jpr small{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--dim);font-weight:600;text-transform:uppercase}
+.jpm strong{display:block;font-size:34px;line-height:1.05;color:var(--hi);letter-spacing:-.02em;margin-top:3px}.jpm em{font-size:15px;color:var(--dim);font-style:normal;font-weight:600}
+.jpb{display:flex;align-items:flex-end;gap:5px;height:58px}.jpb i{width:9px;border-radius:3px;background:#3a3f47}.jpb i.on{background:#f2f4f7}
+.jpr{display:flex;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid #23262c}.jpr b{display:block;font-size:17px;color:var(--hi);margin-top:3px}
+/* página: nada de rolar de lado, carrossel sem estourar a largura */
+#sbox{overflow-x:hidden;overscroll-behavior:contain}.dkpg{overflow-x:hidden}
+.dkpg .jrc{margin:0 -12px 14px;padding:0 12px 4px}
+.msair{height:44px!important;font-size:15px!important}.msair svg{width:17px!important;height:17px!important}
+/* Melhores marcas e demais páginas: grafite */
+#marc .mkc,#marc .mkr,#marc .mkl,#marc .mkb{background:#16181c}
+#marc .mkp.ac{border-color:#3a3f47!important;color:#e9ecef!important}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -2284,7 +2295,7 @@ const dkDiaLab=(dss,k=4)=>{const n=dss.length;if(!n)return [];const ix=[...new S
 function dkSpark(v,o={}){const W=124,H=58,P=6,vv=[...v,...(o.v2||[])].filter(x=>x!=null&&isFinite(x));if(vv.length<2)return '';
   let lo=Math.min(...vv),hi=Math.max(...vv);if(o.zero||o.bar)lo=Math.min(0,lo);if(hi-lo<1e-9){hi+=1;lo-=o.bar?0:1}
   const n=v.length,X=i=>P+(n>1?i/(n-1):.5)*(W-2*P),Y=x=>o.inv?P+(x-lo)/(hi-lo)*(H-2*P):H-P-(x-lo)/(hi-lo)*(H-2*P),c=o.cor||'#4a9eff';
-  if(o.bar){const bw=(W-2*P)/n*.6;return `<svg class="dks" viewBox="0 0 ${W} ${H}">${v.map((x,i)=>{const h=Math.max(2,((x||0)-lo)/(hi-lo)*(H-2*P)),xx=P+(i+.5)/n*(W-2*P)-bw/2;return `<rect x="${xx.toFixed(1)}" y="${(H-P-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.6" fill="${c}" opacity="${i===n-1?1:.45}"/>`}).join('')}</svg>`}
+  if(o.bar){const bw=(W-2*P)/n*.6;return `<svg class="dks" viewBox="0 0 ${W} ${H}">${v.map((x,i)=>{const h=Math.max(2,((x||0)-lo)/(hi-lo)*(H-2*P)),xx=P+(i+.5)/n*(W-2*P)-bw/2;return `<rect x="${xx.toFixed(1)}" y="${(H-P-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="1.6" fill="${o.so&&i!==n-1?'#3a3f47':c}" opacity="${o.so?1:i===n-1?1:.45}"/>`}).join('')}</svg>`}
   const lin=(arr,cor,dash,w)=>{const p=arr.map((x,i)=>x==null?null:[X(i),Y(x)]).filter(Boolean);return p.length<2?'':`<polyline points="${p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${cor}" stroke-width="${w||2.2}" ${dash?'stroke-dasharray="3 3"':''} stroke-linejoin="round" stroke-linecap="round"/>`};
   const pts=v.map((x,i)=>x==null?null:[X(i),Y(x)]).filter(Boolean),f=pts[0],u=pts[pts.length-1],gid='dks'+(++CHN);
   return `<svg class="dks" viewBox="0 0 ${W} ${H}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".38"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>
@@ -2300,7 +2311,7 @@ function dkGraf(o){ // {tipo:'bar'|'linha', v, v2, cor, cor2, inv, zero, ref, fa
   const tk=[.2,.55,.9].map(f=>o.inv?hi-(hi-lo)*f:lo+(hi-lo)*f);let g=tk.map(t=>`<line x1="0" x2="${W}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" stroke="#8a929e" stroke-opacity=".16" vector-effect="non-scaling-stroke"/>`).join('');
   if(o.faixa){const F=o.faixa.map((f,i)=>f?[X(i),Y(f[0]),Y(f[1])]:null).filter(Boolean);if(F.length>1)g+=`<polygon points="${F.map(q=>q[0].toFixed(1)+','+q[2].toFixed(1)).join(' ')} ${F.slice().reverse().map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="${o.cor}" fill-opacity=".14"/>`}
   const dot=[];
-  if(o.tipo==='bar'){const bw=W/n*(n>30?.7:.6);g+=o.v.map((x,i)=>{if(x==null)return '';const yt=Y(x),yb=Y(Math.max(lo,0)),h=Math.max(2,yb-yt);return `<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(yb-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${o.cor}" opacity="${i===n-1?1:(o.op||.5)}"/>`}).join('')}
+  if(o.tipo==='bar'){const bw=W/n*(n>30?.7:.6);g+=o.v.map((x,i)=>{if(x==null)return '';const yt=Y(x),yb=Y(Math.max(lo,0)),h=Math.max(2,yb-yt);return `<rect x="${(X(i)-bw/2).toFixed(1)}" y="${(yb-h).toFixed(1)}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${o.so&&i!==n-1?'#4a5059':o.cor}" opacity="${o.so?(i===n-1?1:.9):i===n-1?1:(o.op||.5)}"/>`}).join('')}
   else{const lin=(arr,cor,dash,area)=>{const p=arr.map((x,i)=>x==null?null:[X(i),Y(x)]).filter(Boolean);if(p.length<1)return '';const L=p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' '),gid='dkG'+(++CHN);
       return (area?`<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".42"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs><polygon points="${p[0][0].toFixed(1)},${H} ${L} ${p[p.length-1][0].toFixed(1)},${H}" fill="url(#${gid})"/>`:'')
         +`<polyline points="${L}" fill="none" stroke="${cor}" stroke-width="${dash?1.6:2.6}" ${dash?'stroke-dasharray="5 4"':''} vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>`};
@@ -2393,7 +2404,7 @@ const DKD={
     const txt=!fc?'Ainda não há semanas suficientes para montar o seu intervalo.':cur.load<fc[0]&&dkSemAnd()?`A semana ainda está em andamento: até agora são ${Math.round(cur.load)} pts. O seu intervalo normal vai de ${fc[0]} a ${fc[1]}.`:cur.load<fc[0]?`O seu esforço desta semana está abaixo do normal para você. Se estiver em recuperação, ótimo: tente ficar abaixo de ${fc[1]}.`:cur.load>fc[1]?'O esforço desta semana passou do seu intervalo. Pode ser hora de um dia leve para o corpo absorver o treino.':'O esforço desta semana está dentro do seu intervalo: treino e descanso equilibrados.';
     return {tit:'Esforço semanal',html:`${dkTabs('esf',[['12','3 meses'],['26','6 meses'],['52','1 ano']],r)}
       <div class="dkhero2"><small>Esta semana · ${dkSemTxt(cur)}</small><strong>${Math.round(cur.load)} <em>pts</em></strong><em class="dkd neu">${dkFaixaTxt(cur.load,fc,dkSemAnd())}${fc?' ('+fc[0]+'–'+fc[1]+')':''}</em></div>
-      ${dkGraf({tipo:'bar',v:V.map(w=>w.load),faixa:F,cor:'#b06cff',op:.6,lab:dkMesLab(V),fy:x=>Math.round(x),tip:i=>{const w=V[i],f=F[i];return dkTip(dkSemTxt(w),'#b06cff',Math.round(w.load)+' pts',f?dkFaixaTxt(w.load,f)+' ('+f[0]+'–'+f[1]+')':'')}})}
+      ${dkGraf({tipo:'bar',v:V.map(w=>w.load),faixa:F,cor:'#b06cff',op:.6,so:1,lab:dkMesLab(V),fy:x=>Math.round(x),tip:i=>{const w=V[i],f=F[i];return dkTip(dkSemTxt(w),'#b06cff',Math.round(w.load)+' pts',f?dkFaixaTxt(w.load,f)+' ('+f[0]+'–'+f[1]+')':'')}})}
       <p class="meta dkleg"><i class="dkl" style="background:rgba(176,108,255,.3)"></i> seu intervalo (média das 3 semanas anteriores)${ant?' · semana passada: '+Math.round(ant.load):''}</p>
       ${dkIns(txt,'esf')}<h4 class="dkh4">Atividades desta semana</h4><div class="card" style="padding:2px 12px">${lista}</div>
       <p class="meta" style="margin-top:8px">O esforço de cada atividade vem da duração e da frequência cardíaca (carga do Intervals).</p>`}}},
@@ -2460,14 +2471,14 @@ function desempPainel(antigo){
   const cPrev=pc?dkCard('prev','Previsões de prova','Último mês',dkCorpo('10 km',fmtT(pc),pi&&pc!==pi?dkPill(pc-pi,fmtT(Math.abs(pc-pi)),false):'',fmtP(pc/10)+' /km',dkSpark(pv,{inv:true,cor:'#4a9eff'})),"dkAbre('prev','10000|30')"):'';
   // condicionamento
   const S30=S.slice(-31),dF=cur.ctl-S30[0].ctl;
-  const cForma=dkCard('forma','Condicionamento','Último mês',dkCorpo('Forma',Math.round(cur.ctl),dkPill(dF,Math.abs(dF).toFixed(0)),tsbTxt(cur.tsb).split(':')[0],dkSpark(S30.map(s=>s.ctl),{cor:'#ff7a2f',zero:true})),"dkAbre('forma','30')");
+  const cForma=dkCard('forma','Condicionamento','Último mês',dkCorpo('Forma',Math.round(cur.ctl),dkPill(dF,Math.abs(dF).toFixed(0)),tsbTxt(cur.tsb).split(':')[0],dkSpark(S30.map(s=>s.ctl),{cor:'#4a9eff',zero:true})),"dkAbre('forma','30')");
   // esforço da semana
   const WE=dkSemanas(15),fE=dkFaixa(WE,14),eAnt=WE[13];
-  const cEsf=dkCard('esf','Esforço semanal','Esta semana',dkCorpo('Pontuação',Math.round(sem.load),`<em class="dkd neu">${dkFaixaTxt(sem.load,fE,dkSemAnd()).replace(' do intervalo','').replace('Semana em andamento','Em andamento')}</em>`,'Semana passada: '+Math.round(eAnt.load)+(fE?' · intervalo '+fE[0]+'–'+fE[1]:''),dkSpark(WE.slice(-8).map(w=>w.load),{bar:1,cor:'#b06cff'})),"dkAbre('esf','12')");
+  const cEsf=dkCard('esf','Esforço semanal','Esta semana',dkCorpo('Pontuação',Math.round(sem.load),`<em class="dkd neu">${dkFaixaTxt(sem.load,fE,dkSemAnd()).replace(' do intervalo','').replace('Semana em andamento','Em andamento')}</em>`,'Semana passada: '+Math.round(eAnt.load)+(fE?' · intervalo '+fE[0]+'–'+fE[1]:''),dkSpark(WE.slice(-8).map(w=>w.load),{bar:1,cor:'#b06cff',so:1})),"dkAbre('esf','12')");
   // zonas de FC no último mês
   const Z=dkZonas(30),zp=Z.tz.map(s=>Z.tot?s/Z.tot:0),zt=zp.indexOf(Math.max(...zp)),ZA=dkZonas(30,30),zpa=ZA.tz.map(s=>ZA.tot?s/ZA.tot:0),zd=ZA.tot?Math.round((zp[zt]-zpa[zt])*100):0;
   const zmini=`<div class="dkzm">${[4,3,2,1,0].map(z=>`<i style="width:${Math.max(6,zp[z]/Math.max(...zp,.01)*100).toFixed(0)}%;background:${z===zt?DK_ZC[z]:'#3a4049'}"></i>`).join('')}</div>`;
-  const cZona=Z.tot?dkCard('zona','Zonas de FC','Último mês',dkCorpo('A maior parte do tempo',Math.round(zp[zt]*100)+'% na Z'+(zt+1),zd?`<em class="dkd neu">${zd>0?'▲':'▼'} ${Math.abs(zd)}%</em>`:'','',zmini),"dkAbre('zona','30')"):'';
+  const cZona=Z.tot?dkCard('zona','Zonas de FC','Último mês',dkCorpo('A maior parte do tempo',Math.round(zp[zt]*100)+'% na Z'+(zt+1),zd?`<em class="dkd ${zd>0?'ok':'mn'}">${zd>0?'▲':'▼'} ${Math.abs(zd)}%</em>`:'','',zmini),"dkAbre('zona','30')"):'';
   // melhores marcas (as 3 mais relevantes)
   const MT=marcasTodas(),dm=[[1000,'1 km'],[5000,'5 km'],[10000,'10 km'],[1609.34,'1 milha'],[3000,'3 km'],[21097.5,'21 km']].filter(([d])=>MT[d]&&MT[d].length).slice(0,3);
   const cMarca=dm.length?`<div class="card dk" onclick="closeSheet();openMarcas()"><div class="dkh">${dkIc('marca')}<b>Melhores marcas</b><span class="dkc"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></span></div><div class="dkmm">${dm.map(([d,n])=>`<div>${medalha(1,'RP')}<span>${n}</span><b>${fmtT(MT[d][0].t)}</b><small>${fmtD(String(MT[d][0].date).slice(0,10))}</small></div>`).join('')}</div></div>`:'';
@@ -2490,15 +2501,24 @@ function desempPainel(antigo){
   const cFF=S.length>10?`<div class="card dk" style="cursor:default"><div class="dkh">${dkIc('forma')}<b>Forma e fadiga</b><span class="dkp">180 dias</span></div><div style="margin-top:8px">${pmcSvg(S,180)}</div></div>`:'';
   // no perfil: três cards pequenos que abrem cada informação em tela cheia
   window.DK_PG={rit:cRitmos,ff:cFF,dest:dest?`<div class="card dk" style="cursor:default"><div class="dkh">${dkIc('dest')}<b>Destaques</b></div><div style="margin-top:4px">${dest}</div></div>`:''};
-  const mini=(k,ic,t,s)=>`<button class="atl" onclick="openDkPg('${k}','${t}')">${ic}<b>${t}</b><span>${s}</span></button>`;
+  const mini=(k,ic,t,s)=>`<button class="atl" onclick="${k==='ff'?'openFF()':`openDkPg('${k}','${t}')`}">${ic}<b>${t}</b><span>${s}</span></button>`;
   const atalhos3=`<div class="atg">${Vv?mini('rit',dkIc('ritmo'),'Ritmos de treino','Método Daniels'):''}${S.length>10?mini('ff',dkIc('forma'),'Forma e fadiga','180 dias'):''}${dest?mini('dest',dkIc('dest'),'Destaques','Seus recordes'):''}</div>`;
   const topo=antigo?progBox('me',semanas(D.acts.filter(isRun).map(x=>({date:x.date,dist:x.dist,mov:x.mov,elev:x.elev})))):hero; // no perfil volta o gráfico antigo (mais compacto, troca distância/tempo/elevação)
   return `<div class="dkpg"${antigo?' style="padding-bottom:0"':''}>
-    ${topo}<div class="jrh" style="margin-top:4px"><b>Minhas análises</b></div>${jrnCarrossel(true)}<div class="dkg2">${cCons}${cPlano}</div>${cPrev}<div class="dkg2">${cVdot}${cRampa}</div>${cForma}${cEsf}${cZona}${cMarca}${cRitmo}${cMes}${atalhos3}
+    ${topo}<div class="jrh" style="margin-top:4px"><b>Minhas análises</b></div>${jrnCarrossel(true)}${cPrev}<div class="dkg2">${cVdot}${cRampa}</div>${cForma}${cEsf}${cZona}${cMarca}${cRitmo}${cMes}${atalhos3}
     ${false?`<div class="card dk" style="cursor:default"><div class="dkh">${dkIc('dest')}<b>Destaques</b></div><div style="margin-top:4px">${dest}</div></div>`:''}
     ${antigo?'':'<div style="height:24px"></div>'}</div>`}
-window.openDkPg=(k,t)=>openSheet(`<div class="hd"><b>${t}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`+(window.DK_PG[k]||'')+'<div style="height:24px"></div>',1);
+window.openDkPg=(k,t)=>openSheet(`<div class="hd"><b>${t}</b><button class="b sm" onclick="closeSheet()">✕</button></div><div class="dkpg">`+(window.DK_PG[k]||'')+'<div style="height:24px"></div></div>',1);
+window.openFF=()=>{dkAbre('forma','180');const b=document.querySelector('#sbox .hd b');if(b)b.textContent='Forma e fadiga'};
 
+
+// card único "Minha jornada" no Perfil: um resumo da semana; tocar abre a página completa
+function jrnPerfil(){
+  const W=dkSemanas(12),sem=W[W.length-1],mx=Math.max(...W.slice(-8).map(w=>w.dist),1),a4=W.slice(-5,-1).reduce((s,w)=>({d:s.d+w.dist,m:s.m+w.mov}),{d:0,m:0}),
+    ritmo=a4.d>500?fmtP(a4.m/a4.d*1000)+' /km':'--',dias=new Set(D.acts.filter(a=>isRun(a)&&a.date.slice(0,10)>=ymd(monday(TODAY()))).map(a=>a.date.slice(0,10))).size,
+    bars=W.slice(-8).map((w,i,L)=>{const hh=Math.max(4,w.dist/mx*56);return `<i style="height:${hh.toFixed(0)}px" class="${i===L.length-1?'on':''}"></i>`}).join('');
+  return `<div class="jpc" onclick="openDesempenho()"><b class="jpt">Minha jornada</b><div class="jpm"><div><small>Esta semana</small><strong>${dkF1(sem.dist/1000)} <em>km</em></strong></div><div class="jpb">${bars}</div></div>
+    <div class="jpr"><div><small>Ritmo médio</small><b>${ritmo}</b></div><div><small>Constância</small><b>${dias} ${dias===1?'dia':'dias'}</b></div><div><small>Corridas</small><b>${sem.n||0}</b></div></div></div>`}
 // ===== Minha jornada: carrossel de cards (estilo Runna "Minhas análises"), só em tons de cinza =====
 function jrnCards(){
   const W=dkSemanas(12),sem=W[W.length-1],S=pmc(),cur=S[S.length-1],hoje=ymd(TODAY()),m0=ymd(monday(TODAY()));
@@ -2509,19 +2529,17 @@ function jrnCards(){
     pontos:L=>`<svg viewBox="0 0 112 44" class="jil">${L.map((c,i)=>`<circle cx="${8+i*16}" cy="22" r="6" fill="${c?'#f2f4f7':'#3a3f47'}"/>`).join('')}</svg>`,
     anel:f=>{const R=18,C=2*Math.PI*R;return `<svg viewBox="0 0 112 44" class="jil"><circle cx="22" cy="22" r="${R}" fill="none" stroke="#3a3f47" stroke-width="6"/><circle cx="22" cy="22" r="${R}" fill="none" stroke="#f2f4f7" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C*Math.min(1,f)).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 22 22)"/></svg>`}};
   const cards=[];
-  cards.push(['ESTA SEMANA',dkF1(sem.dist/1000)+' km',ill.barras(W.slice(-8).map(w=>w.dist)),"km",'']);
   const a4=W.slice(-5,-1).reduce((s,w)=>({d:s.d+w.dist,m:s.m+w.mov}),{d:0,m:0});
   if(a4.d>500){const p=a4.m/a4.d*1000;cards.push(['RITMO MÉDIO',fmtP(p)+' /km',ill.arco(1-(p-240)/360),'ritmo','12'])}
   const S30=S.slice(-30).map(s=>s.ctl);if(S30.length>2)cards.push(['FORMA',String(Math.round(cur.ctl)),ill.linha(S30),'forma','30']);
-  const dias=[0,1,2,3,4,5,6].map(i=>{const d=ymd(addD(monday(TODAY()),i));return D.acts.some(a=>isRun(a)&&a.date.slice(0,10)===d)});
-  cards.push(['CONSTÂNCIA',dias.filter(Boolean).length+' '+(dias.filter(Boolean).length===1?'dia':'dias'),ill.pontos(dias),'cons','']);
-  const PS=plan().filter(p=>p.date>=m0&&p.date<=ymd(addD(monday(TODAY()),6))&&!p.off&&(p.km||0)>0),kmP=PS.reduce((t,p)=>t+(+p.km||0),0);
-  if(kmP)cards.push(['SEU PLANO',Math.round(Math.min(1,sem.dist/1000/kmP)*100)+'%',ill.anel(sem.dist/1000/kmP),'plano','']);
+  const WE=dkSemanas(8);cards.push(['ESFORÇO SEMANAL',String(Math.round(sem.load))+' pts',ill.barras(WE.map(w=>w.load)),'esf','12']);
+  const hh=TODAY(),mesT=D.acts.filter(a=>isRun(a)&&a.date.slice(0,7)===ymd(hh).slice(0,7)).reduce((s,a)=>s+(a.mov||0),0);
+  cards.push(['TEMPO NO MÊS',dkHm(mesT),ill.barras(dkSemanas(6).map(w=>w.mov)),'mes','tempo']);
   return cards;
 }
 function jrnCarrossel(dentro){
-  return `<div class="jrc">${jrnCards().filter(c=>!(dentro&&c[3]==='km')).map(c=>`<button class="jcd" onclick="${dentro?(c[3]==='cons'||c[3]==='plano'||c[3]==='km'?'void 0':`dkAbre('${c[3]}','${c[4]}')`):`jrnAbre('${c[3]}','${c[4]}')`}"><small>${c[0]}</small><strong>${c[1]}</strong>${c[2]}</button>`).join('')}</div>`}
-window.jrnAbre=(k,r)=>{openDesempenho();if(k&&k!=='cons'&&k!=='plano'&&k!=='km')setTimeout(()=>{try{dkAbre(k,r)}catch(e){lgErro(e)}},60)};
+  return `<div class="jrc">${jrnCards().map(c=>`<button class="jcd" onclick="dkAbre('${c[3]}','${c[4]}')"><small>${c[0]}</small><strong>${c[1]}</strong>${c[2]}</button>`).join('')}</div>`}
+
 window.openDesempenho=()=>{DKS._detalhe=0;openSheet('<div class="hd"><b>Jornada</b><button class="b sm" onclick="closeSheet()">✕</button></div>'+desempPainel(),1)};
 
 // bloquinho pequeno da página inicial (como no Garmin Connect); os detalhes abrem em tela cheia
@@ -3397,7 +3415,7 @@ function rPerf(){
   h+=pTabs('PT',PT,'pTab');
   if(PT==='prog'){
     try{const W=dkSemanas(12),sm=W[W.length-1];
-      h+=`<div class="jrh"><b>Minha jornada</b><button onclick="openDesempenho()">EXPANDIR ›</button></div>`+jrnCarrossel(false)+ciclosCard()}catch(e){lgErro(e)} 
+      h+=jrnPerfil()+ciclosCard()}catch(e){lgErro(e)} 
     h+=blocoConq(badgeList(),'openBadges()');
     {const me=(TD||[]).find(x=>x.u.me);h+=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Meu território</b><span>›</span></div>${me?linhaI(`<span class="li-ic" style="background:${me.cor}33"><span class="li-dot" style="background:${me.cor}"></span></span>`,fmtKm2(me.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(me.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo para dominar uma área','')}</div>`}
     if(!SIMPLES()){const tr=rMais(1),k=tr.lastIndexOf('<div class="card blc"');if(k>=0)h+=glw('e')+tr.slice(k)} // só os Parâmetros fisiológicos ficam aqui; Condição atual e Métricas avançadas foram para o painel acima
@@ -3449,7 +3467,7 @@ const MK_ICO={run:'<svg viewBox="0 0 24 24" style="fill:currentColor;stroke:none
   seta:'<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',baixo:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'};
 // ícone da medalha da marca (fita + medalha), usado no RP grande e nas posições 2 a 10
 const medIco=(n,cor,tinta,cls)=>`<svg viewBox="0 0 48 48" class="mdi ${cls||''}"><path d="M12 7h24l-6 13H18z" fill="${cor}"/><path d="M17 7l7 13 7-13" fill="none" stroke="${tinta}" stroke-width="3"/><circle cx="24" cy="30" r="12.5" fill="${cor}"/><text x="24" y="${n==='RP'?34.4:35}" text-anchor="middle" font-size="${n==='RP'?11.5:14}" font-weight="900" fill="${tinta}" font-family="var(--f)">${n}</text></svg>`;
-const MED_COR=i=>i===0?['#f0b72f','#1a1305']:i===1?['#b9c2cd','#20262e']:i===2?['#cf9562','#2a1a0c']:['#3a424d','#c6ced8'];
+const MED_COR=i=>i===0?['#c9a54e','#1a1305']:i===1?['#b9c2cd','#20262e']:i===2?['#cf9562','#2a1a0c']:['#3a424d','#c6ced8'];
 // a corrida em que a marca foi feita (mapa pequeno, nome, distância, subida, tempo e data)
 function marcCorrida(x){
   const a=x.id?D.acts.find(q=>q.id===x.id):null,r=a||x,mp=a?(AX[a.id]||{}).map:x.map,mid=a?a.id:'mf'+String(x.date||'').replace(/\D/g,'')+(x.t||'');if(!a&&mp)MAPTR[mid]=mp;const nome=(a&&a.name)||x.name||'Corrida',h=String((a&&a.date)||x.date||'').slice(11,16);
@@ -4258,7 +4276,7 @@ function openSheet(h,cheio,chave){if(SCAN)scanPara();
   bx.addEventListener('touchend',()=>{bx.style.transition='transform .2s';if(dy>90){bx.style.transform='translateY(100%)';setTimeout(()=>{closeSheet();bx.style.transition='none';bx.style.transform=''},200)}else bx.style.transform='';y0=null;dy=0});
 })();
 window.closeSheet=()=>{scanPara();SHP=shSnap();$('#sheet').classList.remove('on');clearTimeout(SHT);SHT=setTimeout(()=>{if(SHP){SHP=null;SHL=null;SHH.length=0}},0)}; // se uma janela abre logo em seguida, esta fica no histórico; senão, o histórico é zerado
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'){if(SHH.length)sheetVoltar();else closeSheet()}});
 
 /* ================= cartão para compartilhar (PNG com fundo transparente, para stories) ================= */
 const CART={id:null,corta:0,useBg:false,bg:null,pos:{x:0,y:0,s:1},ph:{x:0,y:0,s:1}}; // sem esconder o começo e o fim do trajeto (Igor, 01/12/2026)
@@ -7380,7 +7398,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11n'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11o'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
