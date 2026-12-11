@@ -393,7 +393,7 @@ body.ob .view{padding-bottom:30px}
 .fph{display:flex;gap:8px;overflow-x:auto;margin:0 0 10px;scroll-snap-type:x mandatory}.fph img{height:200px;max-width:85%;object-fit:cover;border-radius:12px;flex:none;scroll-snap-align:start}
 .gal .gi{padding:0;overflow:hidden;aspect-ratio:1/1}.gal .gi img{width:100%;height:100%;object-fit:cover;display:block}
 
-.ucomp{cursor:pointer;padding:16px 16px 16px 30px;position:relative;overflow:hidden;background:#16181c;border:1px solid #23262c}:root[data-theme="light"] .ucomp{background:var(--panel);border-color:var(--line)}.uc-d{font-size:13px;color:var(--dim);margin:0 0 4px}.uc-t{font-size:17px;font-weight:700;color:var(--hi);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uc-b{display:flex;align-items:center;gap:14px}
+.ucomp{cursor:pointer;padding:16px 16px 16px 30px;position:relative;overflow:hidden;background:#16181c;border:1px solid #23262c}:root[data-theme="light"] .ucomp{background:var(--panel);border-color:var(--line)}.uc-d{font-size:13px;color:var(--dim);margin:0 0 1px}.uc-t{font-size:17px;font-weight:700;color:var(--hi);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.uc-b{display:flex;align-items:center;gap:14px}
 .uc-ic{width:46px;height:46px;border-radius:50%;background:#2a2d33;display:flex;align-items:center;justify-content:center;flex:none}.uc-ic svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.uc-ic svg circle{fill:#fff;stroke:none}
 .uc-n{flex:1;min-width:0}.uc-n b{display:block;font-size:24px;color:var(--hi);font-family:var(--m)}.uc-n span{font-size:13px;color:var(--dim)}.uc-r{width:96px;height:78px;flex:none}.uc-r svg{width:100%;height:100%}
 
@@ -857,6 +857,21 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .day .pl b{font-size:14px;color:var(--hi)}.day .sub{font-size:12px;color:var(--dim);margin-top:1px}.day .sub .okk{color:#5fd18a}.day .sub .bd2{color:var(--red)}
 .mc .ki{position:absolute;top:4px;right:4px;line-height:0}.mc .ki svg{width:12px;height:12px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .mc .dot{border-color:var(--k,var(--blue))}.mc .dot.f{background:var(--k,var(--blue))}.mc .dot.x{border-color:var(--red);background:var(--red)}
+
+/* calendário: estética cinza; azul só em Semanal/Mensal e + Treino */
+.day.today,.mc.today{border-color:#aeb4bd}
+#cal .glw i{background:radial-gradient(closest-side,rgba(170,176,186,.26),rgba(120,126,136,.12) 40%,rgba(120,126,136,0))}
+#cal .bar i{background:linear-gradient(90deg,#7b828c,#c9ced6)}
+#cal .seg button.on{background:linear-gradient(135deg,rgba(90,169,255,.32),rgba(47,123,232,.12));color:#7cc4ff}
+#cal .b.pri{background:linear-gradient(135deg,#5fb0ff,#2f7be8);border:0;color:#fff;box-shadow:0 4px 14px rgba(47,123,232,.30)}
+.day .ex{margin-top:3px}.day .okk{display:inline-block;background:rgba(95,209,138,.14);color:#5fd18a;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700;font-family:var(--f);letter-spacing:.01em}.day .sub .okk{color:#5fd18a}
+
+/* feed: cinza; botão principal claro em vez de azul */
+#feed .glw i{background:radial-gradient(closest-side,rgba(170,176,186,.26),rgba(120,126,136,.12) 40%,rgba(120,126,136,0))}
+#feed .card.cur{background:#16181c;border-color:#23262c}#feed .card.cur .lbl{color:#aeb4bd!important;letter-spacing:.08em}
+#feed .card.cur .b.pri{background:#e9ecef;border:0;color:#111418;box-shadow:none}
+#feed .fflat .fcard{border-bottom:1px solid #1c1f24}
+#feed .card.fdd{border-color:#2a2d33;background:radial-gradient(120% 140% at 100% 0%,rgba(190,196,206,.18),transparent 55%),radial-gradient(90% 100% at 0% 100%,rgba(240,194,75,.14),transparent 60%),#0d0e10}#feed .fdd .fdd-bt{background:#e9ecef;border:0;color:#111418}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -2795,8 +2810,8 @@ function rCal(){
       const rk=ex.filter(isRun).reduce((s,a)=>s+(a.dist||0),0);tk+=rk;pk+=p?p.km*1000:0;
       const kd=p?tipoKind(p):(ex.length?null:'desc'),stp=p&&status(p),du=p?durCurta(treinoDurMin(p)):'';
       h+=`<div class="day ${ds===ds0?'today':''}${kd==='desc'?' rest':''}" style="--k:${kd?TK[kd].c:'transparent'}" onclick="openDay('${ds}')"><div class="d"><span>${DOW[d.getDay()]}</span><b>${pad(d.getDate())}</b></div><div style="min-width:0">
-      ${p&&kd!=='desc'?`<div class="kr">${kChip(kd)}<div style="min-width:0"><div class="pl"><b>${esc(p.titulo)}</b></div><div class="sub">${p.km} km${du?' · '+du:''}${stp==='cumprido'?' · <span class="okk">feito</span>':stp==='perdido'?' · <span class="bd2">perdido</span>':''}</div></div></div>`:kd==='desc'?`<div class="kr">${kChip('desc')}<div class="pl dim">Descanso</div></div>`:''}
-      ${ex.map(a=>`<div class="ex">✓ ${typeIc(a)} ${a.dist?km(a.dist)+' km':fmtT(a.mov)}${isRun(a)&&a.dist?' · '+fmtP(a.mov/a.dist*1000)+'/km':''}${a.hr?' · '+a.hr+' bpm':''}</div>`).join('')}</div>
+      ${p&&kd!=='desc'?`<div class="kr">${kChip(kd)}<div style="min-width:0"><div class="pl"><b>${esc(p.titulo)}</b></div><div class="sub">${p.km} km${du?' · '+du:''}${stp==='cumprido'?' · <span class="okk">✓ Feito</span>':stp==='perdido'?' · <span class="bd2">perdido</span>':''}</div></div></div>`:kd==='desc'?`<div class="kr">${kChip('desc')}<div class="pl dim">Descanso</div></div>`:''}
+      ${ex.length&&!(p&&kd!=='desc'&&stp==='cumprido')?`<div class="ex"><span class="okk">✓ Feito</span></div>`:''}</div>
       <div class="vt">${w.sleep?'☾ '+fmtSleep(w.sleep):''}<br>${w.rhr?'♥ '+w.rhr:''}</div></div>`}
     h+='</div>'+glw('e',2);
     h+=`<div class="card" style="margin-top:8px"><div class="row" style="justify-content:space-between"><span class="lbl">Volume da semana</span><span class="num">${pk?km(tk)+' / '+km(pk):km(tk)} km</span></div>${pk?`<div class="bar"><i style="width:${clamp(tk/pk*100,0,100)}%"></i></div>`:'<div class="meta" style="margin-top:4px">Sem treinos planejados nesta semana.</div>'}</div><p class="calleg"><a onclick="calLegenda()">ⓘ Legenda</a></p>`;
@@ -2807,7 +2822,7 @@ function rCal(){
     for(let i=0;i<42;i++){const d=addD(f,i),ds=ymd(d);if(i>=35&&d.getMonth()!==mo)break;const p=planOn(ds),rk=runsOn(ds).reduce((s,a)=>s+(a.dist||0),0),st=p&&status(p);if(d.getMonth()===mo)tot+=rk;
       const kd2=p&&!p.off?tipoKind(p):null;
       h+=`<div class="mc ${d.getMonth()!==mo?'out':''} ${ds===ds0?'today':''}" style="${kd2?'--k:'+TK[kd2].c:''}" onclick="openDay('${ds}')"><span class="n">${d.getDate()}</span>${kd2?`<span class="ki">${kSvg(kd2)}</span>`:''}${rk?`<span class="k">${(rk/1000).toFixed(1)}</span>`:p?`<span class="k p">${p.km}</span>`:'<span></span>'}${p?`<span class="dot ${st==='cumprido'||st==='parcial'?'f':st==='perdido'?'x':''}"></span>`:rk?'<span class="dot f"></span>':'<span></span>'}</div>`}
-    h+=`</div>${glw('e',2)}<div class="row meta" style="gap:14px;margin-top:8px"><span><span style="color:var(--blue)">●</span> concluído</span><span><span style="color:var(--blue)">○</span> planejado</span><span style="color:var(--bad)">● perdido</span></div><div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between"><span class="lbl">Total corrido no mês</span><span class="num">${km(tot)} km</span></div></div><p class="calleg"><a onclick="calLegenda()">ⓘ Legenda</a></p>`;
+    h+=`</div>${glw('e',2)}<div class="row meta" style="gap:14px;margin-top:8px"><span><span style="color:#cfd3d9">●</span> concluído</span><span><span style="color:#cfd3d9">○</span> planejado</span><span style="color:var(--bad)">● perdido</span></div><div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between"><span class="lbl">Total corrido no mês</span><span class="num">${km(tot)} km</span></div></div><p class="calleg"><a onclick="calLegenda()">ⓘ Legenda</a></p>`;
   }
   try{const b=desBlocos();h+=b.prog+b.obj}catch(e){lgErro(e)}
   $('#cal').innerHTML=h;
@@ -2879,7 +2894,7 @@ function desBlocos(){
     [`VOLUME DE ${MES[t.getMonth()]}`,`${vg(mo.toFixed(1))} / ${vg(moAlvo)} km`,mo/moAlvo],
     ['CONSTÂNCIA',seq>4?`${seq} semanas seguidas com 2+ corridas`:`${seq} / 4 semanas seguidas com 2+ corridas`,seq/4],
   ];
-  const rgc=[['Semana',`${vg(wk.toFixed(1))} / ${vg(wkPlan)} km`,wk/wkPlan,'#4a9eff'],[MES[t.getMonth()].charAt(0)+MES[t.getMonth()].slice(1).toLowerCase(),`${vg(mo.toFixed(1))} / ${vg(moAlvo)} km`,mo/moAlvo,'#34c759'],['Constância',seq>4?`${seq} semanas seguidas com 2+ corridas`:`${seq} de 4 semanas com 2+ corridas`,seq/4,'#ff7a2f']];
+  const rgc=[['Semana',`${vg(wk.toFixed(1))} / ${vg(wkPlan)} km`,wk/wkPlan,'#d5dae1'],[MES[t.getMonth()].charAt(0)+MES[t.getMonth()].slice(1).toLowerCase(),`${vg(mo.toFixed(1))} / ${vg(moAlvo)} km`,mo/moAlvo,'#34c759'],['Constância',seq>4?`${seq} semanas seguidas com 2+ corridas`:`${seq} de 4 semanas com 2+ corridas`,seq/4,'#ff7a2f']];
   const arc=(r,v,c)=>{const C=2*Math.PI*r,f=isFinite(v)?clamp(v,0,1):0;return `<circle cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-opacity=".2" stroke-width="12"/><circle cx="80" cy="80" r="${r}" fill="none" stroke="${c}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C*f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 80 80)"/>`};
   let h=`<div class="sec">PROGRESSO</div><div class="card dsr"><svg viewBox="0 0 160 160" width="148" height="148">${arc(68,rgc[0][2],rgc[0][3])}${arc(51,rgc[1][2],rgc[1][3])}${arc(34,rgc[2][2],rgc[2][3])}</svg><div class="dsl">${rgc.map(c=>`<div><b><i style="background:${c[3]}"></i>${c[0]}<em>${isFinite(c[2])?Math.round(clamp(c[2],0,1)*100):0}%</em></b><span>${c[1]}</span></div>`).join('')}</div></div>`;
   const prog=h;h='';
@@ -7243,7 +7258,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11b'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11c'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
