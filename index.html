@@ -864,9 +864,9 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .day.today,.mc.today{border-color:#aeb4bd}
 #cal .glw i{background:radial-gradient(closest-side,rgba(170,176,186,.26),rgba(120,126,136,.12) 40%,rgba(120,126,136,0))}
 #cal .bar i{background:linear-gradient(90deg,#7b828c,#c9ced6)}
-#cal .seg button.on{background:linear-gradient(135deg,rgba(90,169,255,.32),rgba(47,123,232,.12));color:#7cc4ff}
-#cal .b.pri{background:linear-gradient(135deg,#5fb0ff,#2f7be8);border:0;color:#fff;box-shadow:0 4px 14px rgba(47,123,232,.30)}
-.day .ex{margin-top:3px}.day .okk{display:inline-block;background:rgba(95,209,138,.14);color:#5fd18a;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:700;font-family:var(--f);letter-spacing:.01em}.day .sub .okk{color:#5fd18a}
+#cal .seg button.on{background:linear-gradient(135deg,rgba(90,169,255,.38),rgba(47,123,232,.14));color:#7cc4ff}
+#cal .b.pri{background:linear-gradient(135deg,#8fd0ff 0%,#3d8bff 45%,#1747b8 100%);border:0;color:#fff;box-shadow:0 4px 14px rgba(47,123,232,.30)}
+.day .ex{margin-top:3px}.day .okk{display:inline-block;background:rgba(95,209,138,.14);color:#5fd18a;border-radius:99px;padding:1px 8px;font-size:9.5px;font-weight:700;font-family:var(--f);letter-spacing:.01em;margin-left:4px;vertical-align:2px}.day .sub .okk{color:#5fd18a}
 
 /* feed: cinza; botão principal claro em vez de azul */
 #feed .glw i{background:radial-gradient(closest-side,rgba(170,176,186,.26),rgba(120,126,136,.12) 40%,rgba(120,126,136,0))}
@@ -2812,7 +2812,7 @@ function rCal(){
       const rk=ex.filter(isRun).reduce((s,a)=>s+(a.dist||0),0);tk+=rk;pk+=p?p.km*1000:0;
       const kd=p?tipoKind(p):(ex.length?null:'desc'),stp=p&&status(p),du=p?durCurta(treinoDurMin(p)):'';
       h+=`<div class="day ${ds===ds0?'today':''}${kd==='desc'?' rest':''}" style="--k:${kd?TK[kd].c:'transparent'}" onclick="openDay('${ds}')"><div class="d"><span>${DOW[d.getDay()]}</span><b>${pad(d.getDate())}</b></div><div style="min-width:0">
-      ${p&&kd!=='desc'?`<div class="kr">${kChip(kd)}<div style="min-width:0"><div class="pl"><b>${esc(p.titulo)}</b></div><div class="sub">${p.km} km${du?' · '+du:''}${stp==='cumprido'?' · <span class="okk">✓ Feito</span>':stp==='perdido'?' · <span class="bd2">perdido</span>':''}</div></div></div>`:kd==='desc'?`<div class="kr">${kChip('desc')}<div class="pl dim">Descanso</div></div>`:''}
+      ${p&&kd!=='desc'?`<div class="kr">${kChip(kd)}<div style="min-width:0"><div class="pl"><b>${esc(p.titulo)}</b>${stp==='cumprido'?' <span class="okk">✓ Feito</span>':''}</div><div class="sub">${p.km} km${du?' · '+du:''}${stp==='perdido'?' · <span class="bd2">perdido</span>':''}</div></div></div>`:kd==='desc'?`<div class="kr">${kChip('desc')}<div class="pl dim">Descanso</div></div>`:''}
       ${ex.length&&!(p&&kd!=='desc'&&stp==='cumprido')?`<div class="ex"><span class="okk">✓ Feito</span></div>`:''}</div>
       <div class="vt">${w.sleep?'☾ '+fmtSleep(w.sleep):''}<br>${w.rhr?'♥ '+w.rhr:''}</div></div>`}
     h+='</div>'+glw('e',2);
@@ -7293,7 +7293,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11d'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11e'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
