@@ -1013,6 +1013,17 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .bgrid .esc.cqn{width:62px;height:70px}.desi .esc.cqn{width:44px;height:50px}.nta.em .esc.cqn{width:54px;height:60px}
 
 .plpc{margin:8px 0 4px;padding:12px 14px;border-radius:16px;background:#16181c;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--txt);text-align:left}.plpc b{color:var(--hi);font-size:13px}.plpc span{display:flex;align-items:center;gap:8px;line-height:1.35}.plpc i{width:10px;height:10px;border-radius:50%;flex:none}.plpc small{color:var(--dim)}
+
+/* página Área dominada */
+.tdk{background:#16181c;border-radius:22px;padding:16px;margin:0 0 10px}.tdk>b{display:block;color:var(--hi);font-size:15px}
+.tdhd{display:flex;align-items:center;gap:14px}.tdhd .pnm h2{font-size:21px}.tdav{position:relative;flex:none}.tdav i{position:absolute;right:-2px;bottom:-2px;width:20px;height:20px;border-radius:50%;border:3px solid #16181c}
+.tdst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 10px}.tdst>div{background:#16181c;border-radius:20px;padding:12px 8px;text-align:center}.tdst span{display:block;font-size:11px;color:var(--dim)}.tdst b{display:block;font-size:20px;margin-top:4px;color:var(--hi)}
+.tdpz small{display:block;font-size:11px;letter-spacing:.1em;color:var(--dim);font-weight:700}.tdpz>b{font-size:26px!important;margin:4px 0 6px;font-family:var(--m)}.tdpz p{font-size:13.5px;line-height:1.5;color:var(--txt)}
+.tdpc{background:#1f2227;border-radius:16px;padding:12px 14px;margin-top:10px}.tdpc>b{display:block;font-size:14px;color:var(--hi)}.tdpc>small{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.tdpr{display:flex;gap:18px;margin-top:8px}.tdpr span{display:flex;flex-direction:column}.tdpr em{font-style:normal;font-size:11px;color:var(--dim)}.tdpr b{font-size:17px;color:var(--hi);font-family:var(--m)}
+.tdmap{height:300px;border-radius:22px;overflow:hidden;background:#16181c;margin-bottom:8px}
+.tdleg{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin:0 4px 12px}.tdleg i{flex:1;height:6px;border-radius:6px;background:linear-gradient(90deg,#ff3b30,#ff9f1a,#34c759)}
+.tdres .tdk{margin-bottom:0}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -1520,7 +1531,7 @@ async function analyzeRuns(full){
   const falta=a=>{const x=AX[a.id];return !x||(x.err&&(x.tent||0)<8)||(!x.map&&a.dist>=1000&&(x.tent||0)<3&&a.date.slice(0,10)>=ymd(addD(TODAY(),-3)))};
   const runs=D.acts.filter(isRun).filter(a=>!isMan(a)&&!isMk(a)&&(full||falta(a))).slice(0,60);
   // corridas com trajeto analisadas antes das áreas completas: refaz até 10 por sincronização
-  const velhas=D.acts.filter(a=>isRun(a)&&!isMan(a)&&!isMk(a)&&AX[a.id]&&AX[a.id].map&&(AX[a.id].tv!==TVN||AX[a.id].bv!==3)&&!runs.includes(a)).slice(0,10);runs.push(...velhas);
+  const velhas=D.acts.filter(a=>isRun(a)&&!isMan(a)&&!isMk(a)&&AX[a.id]&&AX[a.id].map&&(AX[a.id].tv!==TVN||AX[a.id].bv!==3||AX[a.id].lv!==1)&&!runs.includes(a)).slice(0,10);runs.push(...velhas);
   for(const a of runs){const antes=AX[a.id],t0=(antes&&antes.tent)||0;
     try{await loadAX(a.id);if(!AX[a.id].map)AX[a.id].tent=t0+1}
     catch(e){if(antes&&antes.map)AX[a.id]=antes;else AX[a.id]={err:1,tent:t0+1}} // se já havia uma análise boa, ela fica
@@ -1531,10 +1542,16 @@ async function loadAX(id){
   const s=await api(`/activity/${id}/streams?types=time,distance,heartrate,velocity_smooth,altitude,latlng,cadence`);
   const f=k=>s.find(x=>x.type===k)||{},g=k=>f(k).data||[];
   AX[id]=analyze(g('time'),g('distance'),g('heartrate'),g('altitude'),f('latlng'),g('cadence'),g('velocity_smooth'));
-  try{const tr=trajetoVal(f('latlng')),t2=trimTrack(tr,1);let T=t2?laços(t2,extremos(tr)):[];if(!T.length){const au=contAuto(f('latlng'),g('time'),tr,(g('distance').slice(-1)[0]||0));if(au)T=au}AX[id].terr=T;AX[id].tv=TVN;AX[id].tg={g:gapFim(tr),a:T.length,ha:uniHa(T)};if(CONT[id]&&CONT[id].terr){AX[id].terr=CONT[id].terr;AX[id].tg={g:gapFim(tr),a:CONT[id].terr.length,ha:CONT[id].ha}}}catch(e){lgErro(e)}
+  try{const tr=trajetoVal(f('latlng')),t2=trimTrack(tr,1);let T=t2?laços(t2,extremos(tr)):[];if(!T.length){const au=contAuto(f('latlng'),g('time'),tr,(g('distance').slice(-1)[0]||0));if(au)T=au}AX[id].terr=T;AX[id].tv=TVN;AX[id].tg={g:gapFim(tr),a:T.length,ha:uniHa(T)};if(CONT[id]&&CONT[id].terr){AX[id].terr=CONT[id].terr;AX[id].tg={g:gapFim(tr),a:CONT[id].terr.length,ha:CONT[id].ha}}AX[id].terrR=(AX[id].terr||[]).map(p=>paceLaco(p,f('latlng'),g('time'),g('distance')));AX[id].lv=1}catch(e){lgErro(e)}
 }
 // áreas fechadas a partir do trajeto completo (não do resumo de 300 pontos): mais fiel às ruas por onde a pessoa passou
 // trajeto completo já limpo: tira pontos sem GPS e picos (ponto solto longe do caminho) e deixa um ponto a cada 8 m
+// ritmo (s/km) do trecho que fechou cada laço: do ponto do 2º vértice ao penúltimo, achados no trajeto bruto com tempo e distância
+function paceLaco(p,ll,t,d){try{
+  if(!p||p.length<5||!ll||!ll.data||!ll.data2||!t||!d)return null;const la=ll.data,lo=ll.data2,n=Math.min(la.length,t.length,d.length);
+  const perto=(q,de)=>{let b=-1,bd=1e9;for(let i=de;i<n;i++){if(la[i]==null||lo[i]==null)continue;const x=dM(q,[la[i],lo[i]]);if(x<bd){bd=x;b=i}}return bd<60?b:-1};
+  const i0=perto(p[1],0);if(i0<0)return null;const i1=perto(p[p.length-2],i0+1);if(i1<0)return null;
+  const dd=d[i1]-d[i0],dt=t[i1]-t[i0];if(dd<250||dt<=0)return null;const r=dt/dd*1000;return r>=120&&r<=1200?Math.round(r):null}catch(e){return null}}
 function trajetoVal(ll){
   if(!ll||!ll.data||!ll.data2)return [];const la=ll.data,lo=ll.data2,V=[];
   for(let i=0;i<la.length;i++){if(la[i]==null||lo[i]==null||(!la[i]&&!lo[i]))continue;V.push([la[i],lo[i]])}
@@ -5555,9 +5572,9 @@ function lacMemo(id,x){const k=id+'|'+x.map.length;if(_lacM[k])return _lacM[k];l
 // as áreas de todas as corridas do Igor (calculadas no aparelho, com o trajeto sem os 200 m do começo e do fim)
 function meusLacos(pub){
   window.__pcBud=0;
-  const runs=D.acts.filter(a=>isRun(a)&&AX[a.id]&&AX[a.id].map&&AX[a.id].map.length>8),sig=runs.length+'|'+Math.round(runs.reduce((s,a)=>s+(a.dist||0),0))+'|'+runs.filter(a=>AX[a.id].tv===TVN).length+'|v7';
+  const runs=D.acts.filter(a=>isRun(a)&&AX[a.id]&&AX[a.id].map&&AX[a.id].map.length>8),sig=runs.length+'|'+Math.round(runs.reduce((s,a)=>s+(a.dist||0),0))+'|'+runs.filter(a=>AX[a.id].tv===TVN).length+'|'+runs.filter(a=>AX[a.id].lv===1).length+'|v8';
   if(!pub){const c=LS.get('terrc',null);if(c&&c.sig===sig)return c.v}
-  let v=[];for(const a of runs.slice(0,200)){const x=AX[a.id];const L=x.tv===TVN&&Array.isArray(x.terr)?x.terr:lacMemo(a.id,x);const r=a.dist>=500&&a.mov?Math.round(a.mov/a.dist*1000):null;for(const p of L)v.push({d:a.date.slice(0,10),h:a.date.slice(11,16),r,id:a.id,p})}
+  let v=[];for(const a of runs.slice(0,200)){const x=AX[a.id];const L=x.tv===TVN&&Array.isArray(x.terr)?x.terr:lacMemo(a.id,x);const r=a.dist>=500&&a.mov?Math.round(a.mov/a.dist*1000):null;const RR=x.tv===TVN&&Array.isArray(x.terr)&&Array.isArray(x.terrR)?x.terrR:null;L.forEach((p,ix)=>v.push({d:a.date.slice(0,10),h:a.date.slice(11,16),r,id:a.id,p,rl:RR&&RR[ix]||undefined,k:a.dist?+(a.dist/1000).toFixed(1):undefined,n:String(a.name||'').slice(0,40)||undefined}))}
   // para publicar: o que é "só eu" fica de fora e o que é "só amigos" vai marcado
   if(pub)v=v.filter(z=>PRIV[z.id]!=='e').map(z=>PRIV[z.id]==='a'?{...z,v:'a'}:z);
   v.sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:0);
@@ -5586,7 +5603,7 @@ function terrData(){
   window.__pcBud=0;const _t0=performance.now();
   const P=people(),Z=[];
   for(const u of P){const L=u.me?meusLacos():((PUBL.find(x=>x.id===u.id)||{}).terr||[]);
-    for(const z of L){const la=z.p.map(q=>q[0]),lo=z.p.map(q=>q[1]);Z.push({u,d:z.d,h:z.h||null,r:Number.isFinite(z.r)?z.r:null,p:z.p,ts:Date.parse(z.d+'T'+(z.h||'12:00')+':00'),b:[Math.min(...la),Math.max(...la),Math.min(...lo),Math.max(...lo)]})}}
+    for(const z of L){const la=z.p.map(q=>q[0]),lo=z.p.map(q=>q[1]);Z.push({u,d:z.d,h:z.h||null,r:Number.isFinite(z.r)?z.r:null,m:{d:z.d,h:z.h||null,r:Number.isFinite(z.r)?z.r:null,rl:Number.isFinite(z.rl)?z.rl:null,k:Number.isFinite(z.k)?z.k:null,n:z.n||''},p:z.p,ts:Date.parse(z.d+'T'+(z.h||'12:00')+':00'),b:[Math.min(...la),Math.max(...la),Math.min(...lo),Math.max(...lo)]})}}
   Z.sort((a,b)=>a.ts-b.ts);
   // mesmo conjunto de áreas, de pessoas e de pontos que da última vez: devolve o resultado pronto (o cálculo era refeito a cada render e travava)
   {const sg=MODO()+'|g2|'+minhaCor()+'|'+P.map(u=>u.id+':'+(u.runs||[]).length+':'+Math.round((u.runs||[]).reduce((t,r)=>t+(r.dist||0),0))+':'+(u.me?'':corDe(u.id,((PUBL.find(x=>x.id===u.id)||{}).cor)))).join(',')+'|'+Z.map(z=>z.u.id+z.d+(z.h||'')+z.p.length+z.p[0]+z.p[z.p.length-1]+(z.r||'')).join(';');
@@ -5612,25 +5629,25 @@ function terrData(){
   if(RIT){
     const Q={},bbG=g=>{let a=[1e9,-1e9,1e9,-1e9];for(const poly of g)for(const q of poly[0]){if(q[0]<a[0])a[0]=q[0];if(q[0]>a[1])a[1]=q[0];if(q[1]<a[2])a[2]=q[1];if(q[1]>a[3])a[3]=q[1]}return a};
     const cB=(a,b)=>a[0]<=b[1]&&b[0]<=a[1]&&a[2]<=b[3]&&b[2]<=a[3];
-    const aplica=(id,A,r,prot)=>{if(!A||!A.length)return;const bA=bbG(A);let novo=A;
+    const aplica=(id,A,r,prot,m)=>{if(!A||!A.length)return;const bA=bbG(A);let novo=A;
       for(const k in Q){for(const q of Q[k]){if(!q.g.length||!cB(q.b,bA))continue;
         const vence=!prot.includes(k)&&(r==null||q.r==null||r<q.r);
         if(vence){q.g=dif(q.g,A);if(q.g.length)q.b=bbG(q.g)}else novo=dif(novo,q.g);if(!novo.length)break}
         Q[k]=Q[k].filter(q=>q.g.length);if(!novo.length)break}
-      if(novo.length)(Q[id]=Q[id]||[]).push({g:novo,r,b:bbG(novo)})};
+      if(novo.length)(Q[id]=Q[id]||[]).push({g:novo,r,m,b:bbG(novo)})};
     for(const g of Object.values(grupos).sort((a,b)=>a[0].ts-b[0].ts)){
       const ids=[...new Set(g.map(z=>z.u.id))];
       try{
-        if(ids.length===1){for(const z of g){aplica(z.u.id,anel(z),z.r,[]);n[z.u.id]=(n[z.u.id]||0)+1;last[z.u.id]=z.d}continue}
+        if(ids.length===1){for(const z of g){aplica(z.u.id,anel(z),z.r,[],z.m);n[z.u.id]=(n[z.u.id]||0)+1;last[z.u.id]=z.d}continue}
         const pts={};ids.forEach(id=>pts[id]=pontosMes(g.find(z=>z.u.id===id).u,g[0].d+'T'+(g[0].h||'23:59')));
         let coberto=[];
         for(const id of [...ids].sort((a,b)=>pts[b]-pts[a])){const zs=g.filter(z=>z.u.id===id);let Pm=[];for(const z of zs)Pm=uni(Pm,anel(z));
-          const rs=zs.map(z=>z.r).filter(x=>x!=null);aplica(id,limpaGrupo(dif(Pm,coberto),Pm),rs.length?Math.min(...rs):null,ids);coberto=uni(coberto,Pm);n[id]=(n[id]||0)+zs.length;last[id]=g[0].d}
+          const rs=zs.map(z=>z.r).filter(x=>x!=null);aplica(id,limpaGrupo(dif(Pm,coberto),Pm),rs.length?Math.min(...rs):null,ids,(zs.find(z=>z.r===Math.min(...rs))||zs[0]).m);coberto=uni(coberto,Pm);n[id]=(n[id]||0)+zs.length;last[id]=g[0].d}
       }catch(e){ // qualquer erro: a área não pode sumir. Entra como está, sem o recorte
         window.__pcFalhas=(window.__pcFalhas||0)+1;for(const z of g){const A=anel(z);(Q[z.u.id]=Q[z.u.id]||[]).push({g:A,r:z.r,b:bbG(A)});n[z.u.id]=(n[z.u.id]||0)+1;last[z.u.id]=z.d}}
     }
     for(const k in Q){G[k]=[];for(const q of Q[k])G[k]=uni(G[k],q.g)}
-    var PCS={};for(const k in Q)PCS[k]=Q[k].filter(q=>q.r!=null&&q.g.length).map(q=>({g:q.g,r:q.r,b:q.b}));
+    var PCS={};for(const k in Q)PCS[k]=Q[k].filter(q=>q.r!=null&&q.g.length).map(q=>({g:q.g,r:q.r,m:q.m,b:q.b}));
     var RITU={};for(const k in Q){const rs=Q[k].map(q=>q.r).filter(x=>x!=null);if(rs.length)RITU[k]=[Math.min(...rs),Math.max(...rs)]}
   }
   if(!RIT)for(const g of Object.values(grupos).sort((a,b)=>a[0].ts-b[0].ts)){
@@ -5679,7 +5696,7 @@ const ptNoGeo=(x,y,g)=>g.some(poly=>ptNoAnel(x,y,poly[0])&&!poly.slice(1).some(h
 // quem domina o ponto e o ritmo (s/km) que precisa ser batido; semEu ignora as áreas da própria pessoa
 function donoNoPonto(x,y,semEu){
   for(const o of TD){if(semEu&&o.u.me)continue;
-    if(o.pcs&&o.pcs.length){for(const q of o.pcs){if(q.b&&(x<q.b[0]||x>q.b[1]||y<q.b[2]||y>q.b[3]))continue;if(ptNoGeo(x,y,q.g))return {o,r:q.r}}}
+    if(o.pcs&&o.pcs.length){for(const q of o.pcs){if(q.b&&(x<q.b[0]||x>q.b[1]||y<q.b[2]||y>q.b[3]))continue;if(ptNoGeo(x,y,q.g))return {o,r:q.r,q}}}
     else if(o.rit&&ptNoGeo(x,y,o.geom))return {o,r:o.rit[0],r2:o.rit[1]}}
   return null}
 const paceTxt=d=>`abaixo de <b>${fmtP(d.r)}/km</b>${d.r2&&d.r2!==d.r?' a '+fmtP(d.r2)+'/km':''}`;
@@ -5802,7 +5819,7 @@ function plPace(){const e=$('#pl-pace');if(!e||!PL)return;clearTimeout(plPace._t
     const c=plCoords(),achei=new Map();
     for(let i=0;i<c.length;i+=Math.max(1,Math.floor(c.length/250))){const d=donoNoPonto(c[i][0],c[i][1],true);if(d){const k=d.o.u.id+'|'+Math.round(d.r);if(!achei.has(k))achei.set(k,d)}}
     const L=[...achei.values()].sort((a,b)=>a.r-b.r);
-    e.innerHTML=L.length?`<div class="plpc"><b>Esta rota passa por áreas de outras pessoas</b>${L.slice(0,6).map(d=>`<span><i style="background:${d.o.cor}"></i>${esc(d.o.u.name.split(' ')[0])}: ritmo médio do circuito ${paceTxt(d)}</span>`).join('')}${L.length>6?`<small>e mais ${L.length-6} pedaços</small>`:''}</div>`:''}catch(x){lgErro(x)}},400)}
+    e.innerHTML=L.length?`<div class="plpc"><b>Esta rota passa por áreas de outras pessoas</b>${L.slice(0,6).map(d=>`<span><i style="background:${d.o.cor}"></i>${esc(d.o.u.name.split(' ')[0])}: ritmo médio da corrida ${paceTxt(d)}</span>`).join('')}${L.length>6?`<small>e mais ${L.length-6} pedaços</small>`:''}</div>`:''}catch(x){lgErro(x)}},400)}
 function plPrev(){
   const e=$('#pl-terr');if(!e)return;clearTimeout(plPrev._t);
   if(PL.w.length<4||plD(PL.w[0].ll,PL.w[PL.w.length-1].ll)>=120){e.textContent=PL.w.length>=4?'Volte ao início para fechar o circuito e dominar uma área':'Feche um circuito para dominar uma área';return}
@@ -6220,17 +6237,59 @@ const medal=i=>['🥇','🥈','🥉'][i]||(i+1)+'º';
 const avatar=(u,s=30)=>`<img src="${esc(u.pic)}" alt="" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;border:1px solid ${u.me?'var(--blue)':'var(--line)'};flex:none">`;
 const swatches=sel=>`<div class="swc">${COR.map(c=>`<button class="${c===sel?'on':''}" style="background:${c}" onclick="setCor('${c}')" aria-label="Cor ${c}"></button>`).join('')}</div>`;
 window.setCor=async c=>{LS.set('cor',c);try{await publishMine(1)}catch(e){lgErro(e)}pintaTerr();if($('#sbox').dataset.terr==='me')openTerr(CFG.athlete);else openCompCfg()};
+const fmtPd=m=>`${fmtD(m.d)}${m.h?' às '+m.h:''}`;
+// ficha de um pedaço: de qual corrida veio e os ritmos (da corrida inteira e, quando existe, do trecho que fechou o pedaço)
+const pcFicha=q=>{const m=q.m||{};return `<div class="tdpc"><b>${m.n?esc(m.n):'Corrida'}</b><small>${m.d?fmtPd(m):'data desconhecida'}${m.k?' · '+String(m.k).replace('.',',')+' km':''}</small>
+  <div class="tdpr"><span><em>Ritmo da corrida</em><b>${fmtP(q.r)}/km</b></span>${m.rl?`<span><em>Ritmo no trecho</em><b>${fmtP(m.rl)}/km</b></span>`:''}</div></div>`};
 window.openTerr=(id,ll)=>{
-  const o=TD.find(x=>x.u.id===id);if(!o)return;const eu=!!o.u.me;const dp=ll&&MODO()==='g'?donoNoPonto(ll[0],ll[1],false):null,dpOk=dp&&dp.o.u.id===id;
+  const o=TD.find(x=>x.u.id===id);if(!o)return;const eu=!!o.u.me,g=MODO()==='g';
+  const dp=ll&&g?donoNoPonto(ll[0],ll[1],false):null,dpOk=dp&&dp.o.u.id===id,nm=esc(o.u.name.split(' ')[0]);
+  const faixa=o.rit?`${fmtP(o.rit[0])}${o.rit[1]!==o.rit[0]?' a '+fmtP(o.rit[1]):''}`:'';
   openSheet(`<div class="hd"><b>Área dominada</b><button class="b sm" onclick="closeSheet()">✕</button></div>
-  <div class="tdh">${avatar({pic:o.u.pic,me:eu},64)}<div class="pnm"><h2>${esc(o.u.name)}</h2><div class="meta">${eu?'Você':FR.friends.includes(id)?'Amigo':(FR.fol||[]).includes(id)?'Seguindo':'Atleta'}</div></div><span class="terrdot" style="background:${o.cor}"></span></div>
-  <div class="tds"><div><span>Área</span><b>${fmtKm2(o.km2)}</b></div><div><span>Áreas dominadas</span><b>${terrRegioes(o.geom).length}</b></div><div><span>Última</span><b>${o.last?fmtD(o.last):'--'}</b></div></div>
-  ${dpOk?`<p class="tdd" style="border-left-color:#ff9f1a">${eu?`Neste pedaço, a sua área está defendida pelo ritmo <b>${fmtP(dp.r)}/km</b>. Só toma quem fechar o circuito mais rápido que isso.`:`<b>Neste pedaço:</b> para tomar de ${esc(o.u.name.split(' ')[0])}, feche um circuito passando por aqui com ritmo médio ${paceTxt(dp)} (o ritmo conta o circuito inteiro, não só este trecho).`}</p>`:''}
-  ${o.rit?`<p class="tdd">${eu?`No Geral, as suas áreas estão defendidas pelo seu ritmo: <b>${fmtP(o.rit[0])}${o.rit[1]!==o.rit[0]?' a '+fmtP(o.rit[1]):''}/km</b>. Só toma quem fechar o circuito mais rápido.`:`No Geral, para tomar estas áreas você precisa fechar o circuito mais rápido que ${esc(o.u.name.split(' ')[0])}: <b>abaixo de ${fmtP(o.rit[0])}${o.rit[1]!==o.rit[0]?' a '+fmtP(o.rit[1]):''}/km</b>, conforme o pedaço.`}</p>`:''}
-  ${eu?`<div class="tdc"><b>Sua cor no mapa</b>${swatches(minhaCor())}<p class="meta" style="margin-top:8px">Os seus amigos veem as suas áreas nesta cor.</p></div>`:`<div class="sgx" style="margin-top:16px"><button class="sgb big" onclick="openPerfilAmigo('${sid(id)}')">Ver perfil</button>${btnAmizade(id,`openTerr('${sid(id)}')`,'sgb big')}</div>`}
-  ${eu?'':`<p class="meta" style="margin-top:12px"><a onclick="pessoaMenu('${sid(id)}')" style="color:var(--dim);cursor:pointer">Denunciar ou bloquear</a></p>`}<p class="meta" style="margin-top:14px;line-height:1.5">Uma área vira sua quando você fecha um circuito correndo. ${MODO()==='g'?'No Geral, outra pessoa só toma a área se correr por cima com ritmo melhor que o seu.':'Entre amigos, quem correr por cima depois fica com essa parte.'}</p>`,1);
+  <div class="tdk tdhd"><span class="tdav">${avatar({pic:o.u.pic,me:eu},64)}<i style="background:${o.cor}"></i></span><div class="pnm"><h2>${esc(o.u.name)}</h2><div class="meta">${eu?'Você':FR.friends.includes(id)?'Amigo':(FR.fol||[]).includes(id)?'Seguindo':'Atleta'}</div></div></div>
+  <div class="tdst"><div><span>Área</span><b>${fmtKm2(o.km2)}</b></div><div><span>Áreas</span><b>${terrRegioes(o.geom).length}</b></div><div><span>Última</span><b>${o.last?fmtD(o.last):'--'}</b></div></div>
+  ${dpOk?`<div class="tdk tdpz"><small>NESTE PEDAÇO</small><b>${eu?'defendido em '+fmtP(dp.r)+'/km':'abaixo de '+fmtP(dp.r)+'/km'}</b><p>${eu?'Só toma quem fechar o circuito mais rápido que isso.':`Para tomar de ${nm}, feche um circuito passando por aqui com <b>ritmo médio da corrida</b> melhor que esse.`}</p>${dp.q?pcFicha(dp.q):''}</div>`:''}
+  ${o.rit&&g?`<div class="tdk tdpz"><small>${eu?'SUAS ÁREAS NO GERAL':'PARA TOMAR NO GERAL'}</small><b>${eu?faixa+'/km':'abaixo de '+faixa+'/km'}</b><p>${eu?'Seu ritmo defende cada pedaço. Só toma quem correr um circuito por cima mais rápido.':`Depende do pedaço. Toque numa parte da área no mapa, ou use o botão abaixo para escolher os pedaços.`}</p></div>`:''}
+  ${!eu&&g&&(o.pcs||o.rit)?`<button class="b pri full" style="margin-top:12px" onclick="terrDominar('${sid(id)}')">Quero dominar esta área</button>`:''}
+  ${eu?`<div class="tdk tdc2"><b>Sua cor no mapa</b>${swatches(minhaCor())}<p class="meta" style="margin-top:8px">Os seus amigos veem as suas áreas nesta cor.</p></div>
+  ${g&&o.pcs&&o.pcs.length?`<button class="b full" style="margin-top:12px" onclick="terrDominar('${sid(id)}')">Ver o ritmo de cada pedaço</button>`:''}`:`<div class="sgx" style="margin-top:12px"><button class="sgb big" onclick="openPerfilAmigo('${sid(id)}')">Ver perfil</button>${btnAmizade(id,`openTerr('${sid(id)}')`,'sgb big')}</div>`}
+  ${eu?'':`<p class="meta" style="margin-top:12px"><a onclick="pessoaMenu('${sid(id)}')" style="color:var(--dim);cursor:pointer">Denunciar ou bloquear</a></p>`}<p class="meta" style="margin-top:14px;line-height:1.5">Uma área vira sua quando você fecha um circuito correndo. ${g?'No Geral, outra pessoa só toma a área se correr por cima com ritmo médio melhor que o seu (o ritmo é o da corrida que fechou o circuito).':'Entre amigos, quem correr por cima depois fica com essa parte.'}</p>`,1);
   $('#sbox').dataset.terr=eu?'me':'';
 };
+// "Quero dominar esta área": mapa só com os pedaços da pessoa, coloridos pelo ritmo; toque nos que quer tomar e veja o ritmo necessário
+let TDM=null,TSEL=new Set();
+window.terrDominar=id=>{
+  const o=TD.find(x=>x.u.id===id);if(!o)return;const eu=!!o.u.me;
+  const P=o.pcs&&o.pcs.length?o.pcs:[{g:o.geom,r:o.rit?o.rit[0]:null,m:null,b:null}];TSEL=new Set();
+  const rs=P.map(q=>q.r).filter(x=>x!=null),mn=Math.min(...rs),mx=Math.max(...rs);
+  window._tdP=P;
+  openSheet(`<div class="hd"><b>${eu?'Ritmo de cada pedaço':'Dominar a área de '+esc(o.u.name.split(' ')[0])}</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  <p class="meta" style="margin:2px 0 10px;line-height:1.45">Toque nos pedaços ${eu?'para ver de qual corrida vieram e o ritmo que os defende':'que você quer tomar'}. Quanto mais vermelho, mais rápido precisa ser.</p>
+  <div id="td-map" class="tdmap"></div>
+  <div class="tdleg"><span>${fmtP(mn)}/km</span><i></i><span>${fmtP(mx)}/km</span></div>
+  <div id="td-res" class="tdres"></div>
+  <div class="sgx" style="margin-top:10px"><button class="sgb big" onclick="terrSel(1)">Selecionar tudo</button><button class="sgb big" onclick="terrSel(0)">Limpar</button></div>`,1,'td:'+id);
+  terrRes();
+  mlLoad().then(st=>{const el=$('#td-map');if(!el)return;if(TDM){try{TDM.remove()}catch(e){}TDM=null}
+    TDM=new maplibregl.Map({...optMapa(),container:el,style:clonaSt(aliviaEstilo(clonaSt(st))),center:[-48.277,-18.918],zoom:13,dragRotate:false,pitchWithRotate:false,maxPitch:0,attributionControl:{compact:true,customAttribution:'OpenFreeMap'}});
+    TDM.touchZoomRotate.disableRotation();vigiaMapa(TDM,()=>{try{TDM.remove()}catch(e){lgErro(e)}TDM=null});
+    TDM.on('load',()=>{
+      const fs=P.map((q,i)=>({type:'Feature',properties:{i,t:mx>mn?(q.r-mn)/(mx-mn):0,s:0},geometry:{type:'MultiPolygon',coordinates:q.g}}));
+      TDM.addSource('tdp',{type:'geojson',data:{type:'FeatureCollection',features:fs}});
+      TDM.addLayer({id:'tdp',type:'fill',source:'tdp',paint:{'fill-color':['interpolate',['linear'],['get','t'],0,'#ff3b30',.5,'#ff9f1a',1,'#34c759'],'fill-opacity':['case',['==',['get','s'],1],.78,.45]}});
+      TDM.addLayer({id:'tdp-l',type:'line',source:'tdp',paint:{'line-color':['case',['==',['get','s'],1],'#ffffff','#000000'],'line-opacity':['case',['==',['get','s'],1],1,.35],'line-width':['case',['==',['get','s'],1],3,1]}});
+      TDM.on('click','tdp',e=>{const f=e.features&&e.features[0];if(!f)return;const i=+f.properties.i;TSEL.has(i)?TSEL.delete(i):TSEL.add(i);terrRes()});
+      TDM.on('mouseenter','tdp',()=>TDM.getCanvas().style.cursor='pointer');TDM.on('mouseleave','tdp',()=>TDM.getCanvas().style.cursor='');
+      const b=new maplibregl.LngLatBounds();P.forEach(q=>q.g.forEach(pl=>pl[0].forEach(c=>b.extend(c))));if(!b.isEmpty())TDM.fitBounds(b,{padding:30,animate:false,maxZoom:16});
+    })}).catch(e=>{mapDiag('dominar: '+(e&&e.message||'erro'))});
+};
+window.terrSel=on=>{TSEL=new Set(on?(window._tdP||[]).map((_,i)=>i):[]);terrRes()};
+function terrRes(){const P=window._tdP||[],e=$('#td-res');if(!e)return;
+  if(TDM&&TDM.getSource('tdp')){const d=TDM.getSource('tdp')._data;if(d&&d.features){d.features.forEach(f=>f.properties.s=TSEL.has(f.properties.i)?1:0);TDM.getSource('tdp').setData(d)}}
+  const S=[...TSEL].map(i=>P[i]).filter(Boolean);
+  if(!S.length){e.innerHTML='<div class="tdk"><b>Nenhum pedaço selecionado</b><p class="meta" style="margin-top:4px">Toque nos pedaços do mapa.</p></div>';return}
+  const mn=Math.min(...S.map(q=>q.r));
+  e.innerHTML=`<div class="tdk tdpz"><small>${S.length} PEDAÇO${S.length>1?'S':''} SELECIONADO${S.length>1?'S':''}</small><b>abaixo de ${fmtP(mn)}/km</b><p>Feche um circuito passando por ${S.length>1?'todos eles':'aqui'} com <b>ritmo médio da corrida</b> melhor que isso${S.length>1?' (vale o pedaço mais rápido)':''}.</p></div>${S.slice(0,6).map(pcFicha).join('')}${S.length>6?`<p class="meta" style="margin-top:6px">e mais ${S.length-6} pedaços</p>`:''}`}
 // "Seu território": separa as áreas em locais (cada pedaço da cidade) e mostra um mapinha de cada
 function terrRegioes(geom){
   const P=geom.map(poly=>{const r=poly[0];let la0=1e9,la1=-1e9,lo0=1e9,lo1=-1e9;r.forEach(q=>{la0=Math.min(la0,q[1]);la1=Math.max(la1,q[1]);lo0=Math.min(lo0,q[0]);lo1=Math.max(lo1,q[0])});return {poly,b:[la0,la1,lo0,lo1]}});
@@ -7188,7 +7247,7 @@ function terrAviso(){
   if(!REC||REC.st!=='run'||!FIX||MODO()!=='g'||Date.now()-TAV.t<4000)return;TAV.t=Date.now();
   const d=donoNoPonto(FIX.ll[1],FIX.ll[0],true),k=d?d.o.u.id+'|'+Math.round(d.r):'';
   if(k===TAV.k)return;TAV.k=k;if(!d)return;
-  const n=d.o.u.name.split(' ')[0];alDisp(`Área de ${n}. Para tomar, ritmo abaixo de ${fmtP(d.r).replace(':',' e ')} por quilômetro no circuito.`)}
+  const n=d.o.u.name.split(' ')[0];alDisp(`Área de ${n}. Para tomar, ritmo médio da corrida abaixo de ${fmtP(d.r).replace(':',' e ')} por quilômetro.`)}
 function alDisp(m){const el=$('#r-al2');if(el){el.textContent=m;el.style.display='block';clearTimeout(window._alTm);window._alTm=setTimeout(()=>{el.style.display='none'},10000)}
   try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){lgErro(e)}say(m)}
 function prePaint(){
@@ -7523,7 +7582,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11t'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11u'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},

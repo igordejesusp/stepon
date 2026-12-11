@@ -723,7 +723,10 @@ export default {
         const p = z.p.slice(0, 150).filter((q) => Array.isArray(q) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180).map((q) => [Math.round(q[0] * 1e5) / 1e5, Math.round(q[1] * 1e5) / 1e5]);
         const h = /^\d{2}:\d{2}$/.test(String(z.h || '')) ? z.h : undefined;
         const r = Number.isFinite(+z.r) && +z.r >= 120 && +z.r <= 1200 ? Math.round(+z.r) : undefined; // ritmo médio (s/km) da corrida que fechou a área
-        return p.length >= 3 ? { d: z.d, h, r, p, v: z.v === 'a' ? 'a' : undefined } : null;
+        const rl = Number.isFinite(+z.rl) && +z.rl >= 120 && +z.rl <= 1200 ? Math.round(+z.rl) : undefined; // ritmo do trecho que fechou a área
+        const k = Number.isFinite(+z.k) && +z.k > 0 && +z.k < 500 ? Math.round(+z.k * 10) / 10 : undefined;
+        const n = typeof z.n === 'string' && z.n ? z.n.slice(0, 40) : undefined;
+        return p.length >= 3 ? { d: z.d, h, r, rl, k, n, p, v: z.v === 'a' ? 'a' : undefined } : null;
       }).filter(Boolean);
       // perfil público: bio, link, selos e capa (tudo curto e validado)
       const perfil = perfilLimpo(b.perfil);
