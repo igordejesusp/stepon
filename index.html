@@ -885,16 +885,16 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 #pg-me{background:transparent!important;border:0!important;padding:6px 0 0!important}#pg-me .pgc{height:150px}
 
 /* botão Registrar treino: faixa larga na tela inicial; some ao rolar para baixo e volta ao subir */
-#recfab:not(.live){left:16px;right:16px;width:auto;min-width:0;height:52px;border-radius:26px;background:#eceff3;border:0;color:#111418;gap:10px;transition:opacity .2s,transform .2s}
-#recfab:not(.live) i{width:0;height:0;border-radius:0;background:none;box-shadow:none;border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #111418}
-#recfab .rft{display:none;font-size:17px;font-weight:700;color:#111418}#recfab:not(.live) .rft{display:inline}
-#recfab.oc{opacity:0;transform:translateY(24px);pointer-events:none}
+#recfab:not(.live){left:calc(18px + (100% - 36px)/5);right:calc(18px + (100% - 36px)/5);width:auto;min-width:0;height:44px;border-radius:22px;background:#eceff3;border:0;color:#111418;gap:8px;padding:0 12px;transition:opacity .55s cubic-bezier(.4,0,.2,1),transform .55s cubic-bezier(.4,0,.2,1)}
+#recfab:not(.live) i{width:0;height:0;border-radius:0;background:none;box-shadow:none;border-style:solid;border-width:7px 0 7px 12px;border-color:transparent transparent transparent #111418}
+#recfab .rft{display:none;font-size:14.5px;white-space:nowrap;font-weight:700;color:#111418}#recfab:not(.live) .rft{display:inline}
+#recfab.oc{opacity:0;transform:translateY(10px) scale(.97);pointer-events:none}
 /* perfil: escudo mais para dentro da foto; Editar perfil menor e afastado das medalhas */
 .pav .escudo{right:2px;bottom:2px}.pedt2{font-size:11.5px;padding:6px 10px;margin-right:12px}.pact{gap:12px}
 
 /* configurações no estilo minimalista: ícones brancos sem fundo, uma linha por item, informação à direita */
-.mri{width:28px;height:28px;border-radius:0;background:none!important}.mri svg{width:24px;height:24px;stroke:var(--hi);stroke-width:1.6}
-.mrw{padding:15px 14px}.mrt{display:flex;align-items:center;justify-content:space-between;gap:10px}.mrt b{flex:1;min-width:0;font-size:16px;font-weight:500!important}.mrt small{margin:0;max-width:50%;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+#mais .mri{width:22px;height:24px;border-radius:0;background:none!important}#mais .mri svg{width:22px;height:22px;stroke:var(--hi);stroke-width:1.6}
+#mais .mrw{padding:15px 12px 15px 8px;gap:8px}.mrt{display:flex;align-items:center;justify-content:space-between;gap:10px}.mrt b{flex:1;min-width:0;font-size:16px;font-weight:500!important}.mrt small{margin:0;max-width:50%;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .mrg{font-size:24px;font-weight:300}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -7322,7 +7322,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11j'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11k'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
