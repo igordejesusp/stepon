@@ -1011,6 +1011,8 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 :root[data-theme="light"] .cqpb{background:#dfe5ec}
 .badge.cq.lock b{color:#6d7684}
 .bgrid .esc.cqn{width:62px;height:70px}.desi .esc.cqn{width:44px;height:50px}.nta.em .esc.cqn{width:54px;height:60px}
+
+.plpc{margin:8px 0 4px;padding:12px 14px;border-radius:16px;background:#16181c;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--txt);text-align:left}.plpc b{color:var(--hi);font-size:13px}.plpc span{display:flex;align-items:center;gap:8px;line-height:1.35}.plpc i{width:10px;height:10px;border-radius:50%;flex:none}.plpc small{color:var(--dim)}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -5590,7 +5592,7 @@ function terrData(){
   {const sg=MODO()+'|g2|'+minhaCor()+'|'+P.map(u=>u.id+':'+(u.runs||[]).length+':'+Math.round((u.runs||[]).reduce((t,r)=>t+(r.dist||0),0))+':'+(u.me?'':corDe(u.id,((PUBL.find(x=>x.id===u.id)||{}).cor)))).join(',')+'|'+Z.map(z=>z.u.id+z.d+(z.h||'')+z.p.length+z.p[0]+z.p[z.p.length-1]+(z.r||'')).join(';');
     if(sg===_tdSig&&TD)return TD;
     try{const pc0=JSON.parse(localStorage.getItem('tdc')||'null');
-      if(pc0&&pc0.sg===sg){const T0=pc0.it.map(o=>{const u=P.find(x=>x.id===o.id);return u?{u,geom:o.geom,km2:o.km2,n:o.n,last:o.last,rit:o.rit,cor:o.cor}:null}).filter(Boolean);
+      if(pc0&&pc0.sg===sg){const T0=pc0.it.map(o=>{const u=P.find(x=>x.id===o.id);return u?{u,geom:o.geom,km2:o.km2,n:o.n,last:o.last,rit:o.rit,pcs:o.pcs||null,cor:o.cor}:null}).filter(Boolean);
         if(T0.length||!pc0.it.length){TD=T0;_tdSig=sg;return TD}}}catch(e){lgErro(e)}
     window.__tdSigN=sg}
   const pai=Z.map((_,i)=>i),raiz=i=>pai[i]===i?i:(pai[i]=raiz(pai[i])),cruza=(a,b)=>a[0]<=b[1]&&b[0]<=a[1]&&a[2]<=b[3]&&b[2]<=a[3];
@@ -5628,6 +5630,7 @@ function terrData(){
         window.__pcFalhas=(window.__pcFalhas||0)+1;for(const z of g){const A=anel(z);(Q[z.u.id]=Q[z.u.id]||[]).push({g:A,r:z.r,b:bbG(A)});n[z.u.id]=(n[z.u.id]||0)+1;last[z.u.id]=z.d}}
     }
     for(const k in Q){G[k]=[];for(const q of Q[k])G[k]=uni(G[k],q.g)}
+    var PCS={};for(const k in Q)PCS[k]=Q[k].filter(q=>q.r!=null&&q.g.length).map(q=>({g:q.g,r:q.r,b:q.b}));
     var RITU={};for(const k in Q){const rs=Q[k].map(q=>q.r).filter(x=>x!=null);if(rs.length)RITU[k]=[Math.min(...rs),Math.max(...rs)]}
   }
   if(!RIT)for(const g of Object.values(grupos).sort((a,b)=>a[0].ts-b[0].ts)){
@@ -5654,10 +5657,10 @@ function terrData(){
   }catch(e){lgErro(e)}
   // tira lascas muito pequenas que sobram da junção das áreas (menos de 0,3 ha)
   for(const k in G)G[k]=(G[k]||[]).filter(poly=>ringKm2(poly[0])>=0.003);
-  TD=P.map(u=>{const g=G[u.id]||[],pr=(PUBL.find(x=>x.id===u.id)||{});return {u,geom:g,km2:geoKm2(g),n:n[u.id]||0,last:last[u.id]||null,rit:RIT&&RITU?RITU[u.id]||null:null,cor:u.me?minhaCor():corDe(u.id,pr.cor)}}).filter(o=>o.geom.length);
+  TD=P.map(u=>{const g=G[u.id]||[],pr=(PUBL.find(x=>x.id===u.id)||{});return {u,geom:g,km2:geoKm2(g),n:n[u.id]||0,last:last[u.id]||null,rit:RIT&&RITU?RITU[u.id]||null:null,pcs:RIT&&typeof PCS!=='undefined'?PCS[u.id]||null:null,cor:u.me?minhaCor():corDe(u.id,pr.cor)}}).filter(o=>o.geom.length);
   _tdSig=window.__tdSigN;
   if(performance.now()-_t0>300)mapDiag('áreas calculadas em '+Math.round(performance.now()-_t0)+' ms · anéis: '+P.map(u=>(u.me?'eu':u.id)+'='+Z.filter(z=>z.u.id===u.id).length+'/'+Z.filter(z=>z.u.id===u.id).reduce((t,z)=>t+z.p.length,0)+'v').join(' '));
-  try{const j=JSON.stringify({sg:_tdSig,it:TD.map(o=>({id:o.u.id,geom:o.geom,km2:o.km2,n:o.n,last:o.last,rit:o.rit,cor:o.cor}))});if(j.length<600000)localStorage.setItem('tdc',j)}catch(e){lgErro(e)}
+  try{const j=JSON.stringify({sg:_tdSig,it:TD.map(o=>({id:o.u.id,geom:o.geom,km2:o.km2,n:o.n,last:o.last,rit:o.rit,pcs:o.pcs,cor:o.cor}))});if(j.length<600000)localStorage.setItem('tdc',j)}catch(e){lgErro(e)}
   return TD;
 }
 // bolinha com a foto no meio das maiores áreas de cada um
@@ -5669,6 +5672,17 @@ function drawPins(){
       e.style.borderColor=o.cor;e.innerHTML=`<img src="${esc(o.u.pic)}" alt="">`;e.onclick=ev=>{ev.stopPropagation();openTerr(o.u.id)};
       PMK.push(new maplibregl.Marker({element:e}).setLngLat(c).addTo(CM))}}
 }
+
+// ---------- pace para tomar uma área (modo Geral): cada pedaço guarda o ritmo médio do circuito de quem o conquistou ----------
+const ptNoAnel=(x,y,r)=>{let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const a=r[i],b=r[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
+const ptNoGeo=(x,y,g)=>g.some(poly=>ptNoAnel(x,y,poly[0])&&!poly.slice(1).some(h=>ptNoAnel(x,y,h)));
+// quem domina o ponto e o ritmo (s/km) que precisa ser batido; semEu ignora as áreas da própria pessoa
+function donoNoPonto(x,y,semEu){
+  for(const o of TD){if(semEu&&o.u.me)continue;
+    if(o.pcs&&o.pcs.length){for(const q of o.pcs){if(q.b&&(x<q.b[0]||x>q.b[1]||y<q.b[2]||y>q.b[3]))continue;if(ptNoGeo(x,y,q.g))return {o,r:q.r}}}
+    else if(o.rit&&ptNoGeo(x,y,o.geom))return {o,r:o.rit[0],r2:o.rit[1]}}
+  return null}
+const paceTxt=d=>`abaixo de <b>${fmtP(d.r)}/km</b>${d.r2&&d.r2!==d.r?' a '+fmtP(d.r2)+'/km':''}`;
 function terrGeo(){return {type:'FeatureCollection',features:TD.map(o=>({type:'Feature',properties:{id:o.u.id,cor:o.cor,me:o.u.me?1:0},geometry:{type:'MultiPolygon',coordinates:o.geom}}))}}
 function fitPlaces(){
   if(!CM||!TD.length)return;let b=null;
@@ -5699,7 +5713,7 @@ function rComp(){
       CM.addLayer({id:'terr-l',type:'line',source:'terr',layout:{'line-join':'round'},paint:{'line-color':['get','cor'],'line-opacity':.95,'line-width':['interpolate',['linear'],['zoom'],10,1.2,16,3]}});
       CM.addLayer({id:'eu0',type:'circle',source:'eu',paint:{'circle-radius':16,'circle-color':'#4a9eff','circle-opacity':.2}});
       CM.addLayer({id:'eu',type:'circle',source:'eu',paint:{'circle-radius':6,'circle-color':'#fff','circle-stroke-color':'#4a9eff','circle-stroke-width':3}});
-      CM.on('click','terr',e=>{const f=e.features&&e.features[0];if(f)openTerr(f.properties.id)});
+      CM.on('click','terr',e=>{const f=e.features&&e.features[0];if(f)openTerr(f.properties.id,[e.lngLat.lng,e.lngLat.lat])});
       CM.on('mouseenter','terr',()=>CM.getCanvas().style.cursor='pointer');CM.on('mouseleave','terr',()=>CM.getCanvas().style.cursor='');
       drawPins();if(!lp)fitPlaces();
       locVis();locateMe(0,1);
@@ -5776,10 +5790,19 @@ function plBarra(){
   $('#pl-msg').textContent=msg;
   $('#pl-fill').style.width=Math.min(100,al?km/al*100:0)+'%';
   $('#pl-vinc').textContent=PL.data?'🔗 '+fmtD(PL.data)+' · '+(planOn(PL.data)?planOn(PL.data).titulo:'treino'):'Vincular a um treino';
+  plPace();
   const mb=$('#pl-modob');if(mb)mb.innerHTML=(PL.modo==='ruas'?'<svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h6.5"/></svg>Ruas':'<svg viewBox="0 0 24 24"><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="5" r="2.5"/><path d="M7 17L17 7"/></svg>Reta');
 }
 window.plMeta=()=>{const v=prompt('Meta da rota em km (ex.: 10)',PL.alvo?String(PL.alvo).replace('.',','):'');if(v==null)return;const n=parseFloat(String(v).replace(',','.'));PL.alvo=n>0&&n<300?n:0;plBarra()};
 // território: o que já está dominado fica visível; prévia do que o circuito fechado conquista
+// rota passando por área de outra pessoa: mostra o ritmo médio do circuito para tomar cada uma
+function plPace(){const e=$('#pl-pace');if(!e||!PL)return;clearTimeout(plPace._t);
+  plPace._t=setTimeout(()=>{try{
+    if(MODO()!=='g'||!TD.some(o=>!o.u.me&&(o.pcs||o.rit))){e.innerHTML='';return}
+    const c=plCoords(),achei=new Map();
+    for(let i=0;i<c.length;i+=Math.max(1,Math.floor(c.length/250))){const d=donoNoPonto(c[i][0],c[i][1],true);if(d){const k=d.o.u.id+'|'+Math.round(d.r);if(!achei.has(k))achei.set(k,d)}}
+    const L=[...achei.values()].sort((a,b)=>a.r-b.r);
+    e.innerHTML=L.length?`<div class="plpc"><b>Esta rota passa por áreas de outras pessoas</b>${L.slice(0,6).map(d=>`<span><i style="background:${d.o.cor}"></i>${esc(d.o.u.name.split(' ')[0])}: ritmo médio do circuito ${paceTxt(d)}</span>`).join('')}${L.length>6?`<small>e mais ${L.length-6} pedaços</small>`:''}</div>`:''}catch(x){lgErro(x)}},400)}
 function plPrev(){
   const e=$('#pl-terr');if(!e)return;clearTimeout(plPrev._t);
   if(PL.w.length<4||plD(PL.w[0].ll,PL.w[PL.w.length-1].ll)>=120){e.textContent=PL.w.length>=4?'Volte ao início para fechar o circuito e dominar uma área':'Feche um circuito para dominar uma área';return}
@@ -5882,7 +5905,7 @@ window.plAbre=r=>{
   el.innerHTML=`<div class="plh"><button class="ntp-v" onclick="plFecha()" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><input id="pl-nome" maxlength="60" value="${esc(PL.nome)}" aria-label="Nome da rota"><button class="ntp-v" onclick="plAjuda()" aria-label="Como levar a rota ao relógio" style="width:38px;height:38px"><svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.2"/></svg></button><button class="b sm pri" onclick="plSalva()">Salvar</button></div>
   <div id="pl-map"></div>
   <div class="plp"><div class="plb" id="pl-bar"><div class="plkm" id="pl-km"></div><div class="plmsg" id="pl-msg"></div><div class="plt"><i id="pl-fill"></i></div></div>
-  <div class="meta" id="pl-terr" style="text-align:center;margin:6px 0"></div>
+  <div class="meta" id="pl-terr" style="text-align:center;margin:6px 0"></div><div id="pl-pace"></div>
   <div class="plbt"><button onclick="plUndo()"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Desfazer</button><button onclick="plVolta()"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 5h12l-2.5 4L17 13H5"/></svg>Ao início</button><button onclick="plRepete()"><svg viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/></svg>Repetir</button><button onclick="plModo()" id="pl-modob"></button><button class="rd" onclick="plLimpa()"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>Limpar</button></div>
   <button class="sgb big pri" id="pl-vinc" onclick="plVincula()" style="width:100%;margin-top:8px"></button>
   <p class="meta" style="text-align:center;margin-top:6px">Toque no mapa para marcar pontos. Toque num ponto para etiquetar ou remover; arraste para mover.</p></div><div id="pl-dlg" style="display:none"></div>`;
@@ -6197,11 +6220,12 @@ const medal=i=>['🥇','🥈','🥉'][i]||(i+1)+'º';
 const avatar=(u,s=30)=>`<img src="${esc(u.pic)}" alt="" style="width:${s}px;height:${s}px;border-radius:50%;object-fit:cover;border:1px solid ${u.me?'var(--blue)':'var(--line)'};flex:none">`;
 const swatches=sel=>`<div class="swc">${COR.map(c=>`<button class="${c===sel?'on':''}" style="background:${c}" onclick="setCor('${c}')" aria-label="Cor ${c}"></button>`).join('')}</div>`;
 window.setCor=async c=>{LS.set('cor',c);try{await publishMine(1)}catch(e){lgErro(e)}pintaTerr();if($('#sbox').dataset.terr==='me')openTerr(CFG.athlete);else openCompCfg()};
-window.openTerr=id=>{
-  const o=TD.find(x=>x.u.id===id);if(!o)return;const eu=!!o.u.me;
+window.openTerr=(id,ll)=>{
+  const o=TD.find(x=>x.u.id===id);if(!o)return;const eu=!!o.u.me;const dp=ll&&MODO()==='g'?donoNoPonto(ll[0],ll[1],false):null,dpOk=dp&&dp.o.u.id===id;
   openSheet(`<div class="hd"><b>Área dominada</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <div class="tdh">${avatar({pic:o.u.pic,me:eu},64)}<div class="pnm"><h2>${esc(o.u.name)}</h2><div class="meta">${eu?'Você':FR.friends.includes(id)?'Amigo':(FR.fol||[]).includes(id)?'Seguindo':'Atleta'}</div></div><span class="terrdot" style="background:${o.cor}"></span></div>
   <div class="tds"><div><span>Área</span><b>${fmtKm2(o.km2)}</b></div><div><span>Áreas dominadas</span><b>${terrRegioes(o.geom).length}</b></div><div><span>Última</span><b>${o.last?fmtD(o.last):'--'}</b></div></div>
+  ${dpOk?`<p class="tdd" style="border-left-color:#ff9f1a">${eu?`Neste pedaço, a sua área está defendida pelo ritmo <b>${fmtP(dp.r)}/km</b>. Só toma quem fechar o circuito mais rápido que isso.`:`<b>Neste pedaço:</b> para tomar de ${esc(o.u.name.split(' ')[0])}, feche um circuito passando por aqui com ritmo médio ${paceTxt(dp)} (o ritmo conta o circuito inteiro, não só este trecho).`}</p>`:''}
   ${o.rit?`<p class="tdd">${eu?`No Geral, as suas áreas estão defendidas pelo seu ritmo: <b>${fmtP(o.rit[0])}${o.rit[1]!==o.rit[0]?' a '+fmtP(o.rit[1]):''}/km</b>. Só toma quem fechar o circuito mais rápido.`:`No Geral, para tomar estas áreas você precisa fechar o circuito mais rápido que ${esc(o.u.name.split(' ')[0])}: <b>abaixo de ${fmtP(o.rit[0])}${o.rit[1]!==o.rit[0]?' a '+fmtP(o.rit[1]):''}/km</b>, conforme o pedaço.`}</p>`:''}
   ${eu?`<div class="tdc"><b>Sua cor no mapa</b>${swatches(minhaCor())}<p class="meta" style="margin-top:8px">Os seus amigos veem as suas áreas nesta cor.</p></div>`:`<div class="sgx" style="margin-top:16px"><button class="sgb big" onclick="openPerfilAmigo('${sid(id)}')">Ver perfil</button>${btnAmizade(id,`openTerr('${sid(id)}')`,'sgb big')}</div>`}
   ${eu?'':`<p class="meta" style="margin-top:12px"><a onclick="pessoaMenu('${sid(id)}')" style="color:var(--dim);cursor:pointer">Denunciar ou bloquear</a></p>`}<p class="meta" style="margin-top:14px;line-height:1.5">Uma área vira sua quando você fecha um circuito correndo. ${MODO()==='g'?'No Geral, outra pessoa só toma a área se correr por cima com ritmo melhor que o seu.':'Entre amigos, quem correr por cima depois fica com essa parte.'}</p>`,1);
@@ -7158,6 +7182,13 @@ function alCheck(){
   REC.al.forEach(a=>{if(a.fim)return;const at=a.t==='t'?t:d,alvo=a.t==='t'?a.n*60:a.n*1000;
     if(at>=alvo){if(a.um)a.fim=1;else{const p=a.t==='t'?a.v*60:a.v*1000;while(a.n*(a.t==='t'?60:1000)<=at)a.n+=a.v;void p}
       alDisp(a.m);recKeep()}})}
+let TAV={k:'',t:0};
+// durante a gravação: ao entrar numa área de outra pessoa (modo Geral), avisa o ritmo que precisa ser batido
+function terrAviso(){
+  if(!REC||REC.st!=='run'||!FIX||MODO()!=='g'||Date.now()-TAV.t<4000)return;TAV.t=Date.now();
+  const d=donoNoPonto(FIX.ll[1],FIX.ll[0],true),k=d?d.o.u.id+'|'+Math.round(d.r):'';
+  if(k===TAV.k)return;TAV.k=k;if(!d)return;
+  const n=d.o.u.name.split(' ')[0];alDisp(`Área de ${n}. Para tomar, ritmo abaixo de ${fmtP(d.r).replace(':',' e ')} por quilômetro no circuito.`)}
 function alDisp(m){const el=$('#r-al2');if(el){el.textContent=m;el.style.display='block';clearTimeout(window._alTm);window._alTm=setTimeout(()=>{el.style.display='none'},10000)}
   try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){lgErro(e)}say(m)}
 function prePaint(){
@@ -7200,7 +7231,7 @@ function recUI(){
   const fb=$('#recfab-t');if(fb)fb.textContent=REC?fmtT(recMov()):'';
   if(!$('#rec').classList.contains('on'))return;
   const st=REC?REC.st:'idle',idle=st==='idle',t=recMov(),d=REC?REC.dist:0,done=REC?REC.splits.reduce((s,x)=>s+x,0):0,now=Date.now();
-  if(REC&&st==='run'){wkStep();alCheck()}
+  if(REC&&st==='run'){wkStep();alCheck();try{terrAviso()}catch(e){lgErro(e)}}
   $('#r-pre').style.display=idle?'':'none';$('#r-run').style.display=idle?'none':'';
   $('#rec').classList.toggle('rvm',!idle);if(idle)$('#rec').classList.remove('mapa');
   const dTxt=(d/1000).toFixed(2).replace('.',','),pmTxt=d>50?fmtP(t/d*1000):'--';
@@ -7492,7 +7523,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11s'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-11t'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
