@@ -159,6 +159,8 @@ function perfilLimpo(b) {
         // fd:0 = a pessoa não quer aparecer no Feed de quem não a segue
         fd: pr.fd === 0 ? 0 : undefined,
         bio: limpa(pr.bio, 160),
+        // cidade e estado (ex.: Uberlândia, Minas Gerais), mostrados no perfil
+        loc: limpa(pr.loc, 60) || undefined,
         link: /^https?:\/\/[^\s<>"']{3,118}$/i.test(String(pr.link || '')) ? String(pr.link) : '',
         capaImg: /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(pr.capaImg || '')) && String(pr.capaImg).length <= 60000 ? String(pr.capaImg) : '',
         capa: /^[a-z0-9]{2,12}$/.test(String(pr.capa || '')) ? String(pr.capa) : '',
