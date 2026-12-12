@@ -1037,6 +1037,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .tzb .tzp1{background:linear-gradient(135deg,#8fd0ff 0%,#3d8bff 45%,#1747b8 100%);color:#fff;box-shadow:0 6px 18px rgba(61,139,255,.28)}
 .tzb .tzp1 svg{color:#fff}
 .tzt{font-size:19px}
+.esc.tint .cql{fill:color-mix(in srgb,var(--cq2) 55%,#0c0e11);stroke:color-mix(in srgb,var(--cq1) 55%,#1a1d22)}.esc.tint .cqlt{fill:color-mix(in srgb,var(--cq1) 62%,#2a2f37)}.esc.tint .cqlz{fill:var(--cq1);opacity:.25}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -3481,7 +3482,7 @@ function escConq(b){cqDefs();
     tx=`<text x="50" y="${(t0+capS).toFixed(1)}" text-anchor="middle" font-size="10" style="${ff};letter-spacing:.14em" ${t3}>SUB</text><text x="50" y="${(t0+capS+g+capN).toFixed(1)}" text-anchor="middle" font-size="${fs}" style="${ff};letter-spacing:-.02em" ${t1}>${esc(b.k)}</text><text x="50" y="${(t0+tot).toFixed(1)}" text-anchor="middle" font-size="11.5" style="${ff};letter-spacing:.04em" ${t3}>${esc(b.t)}</text>`}
   else{const capL=7.4,g=6.5,tot=capN+g+capL,t0=cy-tot/2;
     tx=`<text x="50" y="${(t0+capN).toFixed(1)}" text-anchor="middle" font-size="${fs}" style="${ff};letter-spacing:-.02em" ${t1}>${esc(b.k)}</text><text x="50" y="${(t0+tot).toFixed(1)}" text-anchor="middle" font-size="${String(b.t||'').length>8?7.6:9}" style="${ff};letter-spacing:${String(b.t||'').length>8?'.05em':'.12em'}" ${t3}>${esc(String(b.t||'').toUpperCase())}</text>`}
-  if(!on)return `<svg class="esc cqn off" viewBox="${vb}"><path d="${P}" class="cql" stroke-width="4.5" stroke-linejoin="round"/>${f==='raio'?`<path d="${RAIO_Z}" class="cqlz"/>`:''}${tx}</svg>`;
+  if(!on)return `<svg class="esc cqn off${b.tint?' tint':''}" viewBox="${vb}"${b.tint?` style="--cq1:${cqCor({...b,f})==='pt'?'#8fb0d8':cor[0]};--cq2:${cqCor({...b,f})==='pt'?'#2b4468':cor[1]}"`:''}><path d="${P}" class="cql" stroke-width="4.5" stroke-linejoin="round"/>${f==='raio'?`<path d="${RAIO_Z}" class="cqlz"/>`:''}${tx}</svg>`;
   const ins='translate(50 56) scale(.9) translate(-50 -56)';
   let topo='';for(let r=18;r<150;r+=11)topo+=`<circle cx="${(18+r*.08).toFixed(1)}" cy="118" r="${r}"/>`;
   return `<svg class="esc cqn on" viewBox="${vb}"><clipPath id="${id}"><path d="${P}"/></clipPath>
@@ -3825,7 +3826,7 @@ function blocoDes(runs,t,on){
 /* ---------- DESAFIOS: página inteira com voltar, por categoria, e navegação pelos meses (meses anteriores: só os concluídos) ---------- */
 const DES_CAT=[['vol','Volume do mês','raio'],['dist','Distância numa corrida','fe2'],['freq','Frequência','cmd'],['esp','Especiais','cmd']];
 const desF=c=>(DES_CAT.find(x=>x[0]===c.cat)||[,,'cmd'])[2];
-const desEsc=(c)=>escConq({f:desF(c),k:c.ic,t:c.t,on:c.ok});
+const desEsc=(c)=>escConq({f:desF(c),k:c.ic,t:c.t,on:c.ok,tint:1});
 let DSM={off:0,prev:'des'};
 window.openDesafios=()=>{DSM={off:0,prev:VIEW==='desaf'?DSM.prev:VIEW};go('desaf');const v=$('#v-desaf');if(v)v.scrollTop=0};
 window.desVolta=()=>{const pv=DSM.prev&&DSM.prev!=='desaf'&&DSM.prev!=='des'?DSM.prev:'perf';if(pv==='perf'){PT='des';LS.set('pt','des')}go(pv)};
@@ -7610,7 +7611,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-11z'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-12a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
