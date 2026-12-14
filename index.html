@@ -7572,7 +7572,7 @@ const rcN=(v,fmt)=>`<span class="rcn" data-v="${v}" data-f="${fmt||''}">0</span>
 function recapSlides(d){
   const nm=((D.athlete||{}).name||'').split(' ')[0],N=nivelXp(d.xp),pic=D.athlete&&D.athlete.pic,S=[];
   const h2=t=>`<h2 class="rch">${t}</h2>`,sub=t=>`<p class="rcs">${t}</p>`;
-  S.push({bg:['#1b6fe0','#04060c'],dur:5500,html:`<div class="rcav">${pic?`<img src="${esc(pic)}" alt="">`:`<b>${esc((nm||'S').charAt(0))}</b>`}</div><div class="rck">RECAP STEPON</div><div class="rcbig">${d.ano}</div>${sub(nm?`${esc(nm)}, vem ver o que você fez.`:'Vem ver o que você fez.')}`});
+  S.push({bg:['#1b6fe0','#04060c'],dur:5500,cen:1,html:`<div class="rcav">${pic?`<img src="${esc(pic)}" alt="">`:`<b>${esc((nm||'S').charAt(0))}</b>`}</div><div class="rck">RECAP STEPON</div><div class="rcbig">${d.ano}</div>${sub(nm?`${esc(nm)}, vem ver o que você fez.`:'Vem ver o que você fez.')}`});
   const pil=k=>{const v=d.cmp&&d.cmp[k];if(v==null||!isFinite(v)||v===0)return '';return `<span class="rcp ${v>0?'up':'dn'}"><svg viewBox="0 0 24 24"><path d="${v>0?'M12 6l7 11H5z':'M12 18L5 7h14z'}"/></svg>${Math.abs(v)}%<small>vs. ${d.cmp.ano}</small></span>`};
   S.push({bg:['#2a62ff','#05070f'],dur:7000,html:`<div class="rck">NO TOTAL</div><div class="rcgl">
     <div><span><small>Dias correndo</small><b>${rcN(d.dias)}</b></span>${pil('dias')}</div>
@@ -7716,7 +7716,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-14h'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-14i'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
