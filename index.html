@@ -1913,6 +1913,7 @@ window.viaData=iso=>{const a=window._viaA;if(!a)return;if(a===OB.a){const o={...
 function viaCampos(a,pf){const H=histLongao(),o={rg:2,Lb:H.L30>0?H.L30:(pf.L0||0),L12:l12Efetivo(a&&a.l12txt,a&&a.l12conf,H),cons:H.cons};
   const g=genPlan({...pf,...o,risco:'limite'}).via;o.risco=g?(g.classe==='alem'?'limite':g.classe):'limite';return o}
 const viaOn=pf=>{try{return !!genPlan({...pf,rg:2,risco:'limite'}).via}catch(e){lgErro(e);return false}};
+const q0=(resto,k)=>clamp(resto/Math.max(1,k)*1.15,3,10);
 function genPlan(pf){
   const Z=zonesFor(pf.V),E=Z.E,M=metaDe(pf),novo=!pf.km0,P=[];
   const dias=[...pf.dias].sort((a,b)=>(a+6)%7-(b+6)%7),outros=dias.filter(d=>d!==pf.longo),k=outros.length;
@@ -1958,23 +1959,26 @@ function genPlan(pf){
       if(w<=pk&&!dl)Lpk=Math.max(Lpk,Lk)}
     else Lk=r5(dl?Math.max(3,L-2):segura?Math.max(3,L-1):L);
     const resto=Math.max(0,Wk-Lk);
+    // trava de carga individual (13/12/2026): nenhum treino de semana passa de 80% do longão DESSA pessoa nessa semana (o longão já segue a fase dela)
+    const capQ=r5(Math.max(3,Lk*0.8));
     let qs=null;
     if(k){
-      const q=r5(clamp(resto/k*1.15,3,10)),qmax=Math.max(4.5,q*1.5),vale=ymd(addD(m0,7*w+(outros[0]+6)%7))>=pf.inicio;
+      const q=r5(clamp(resto/k*1.15,3,Math.min(10,capQ))),qmax=Math.min(capQ,Math.max(4.5,q*1.5)),vale=ymd(addD(m0,7*w+(outros[0]+6)%7))>=pf.inicio;
       if(vale&&(wT===-99||(w-wT>=8&&w<N-3))){ // teste de 1 km na 1ª semana possível e de novo a cada 8 semanas
         wT=w;qs=sessaoLib('teste1k',niv?{a:2,d:2}:{a:1.5,d:1.5},Z)}
       else{
-        const [id,P0]=lad[Math.min(li,lad.length-1)],sd=M.d<=5?M.d:r5(Math.min(8,M.d*0.5));
-        if(ra&&!parou&&!segura&&!dl&&w>=2&&w%3===2&&w<N-1)qs={tipo:'qualidade',titulo:`Simulado: ${kmTxt(sd)} km no ritmo-alvo (${fmtP(ra)}/km)`,km:r5(sd+3),steps:[['Aquecer','1.5km',E],['Simulado',sd+'km',[ra-5,ra+5]],['Desaquecer','1.5km',E]],dica:`Treino da prova: ${kmTxt(sd)} km no ritmo que você precisa na ${M.n}. Se não conseguir segurar até o fim, anote a PSE: o app ajusta.`};
+        const [id,P0]=lad[Math.min(li,lad.length-1)],sd=r5(Math.min(M.d<=5?M.d:Math.min(8,M.d*0.5),capQ-3));
+        if(ra&&!parou&&!segura&&!dl&&w>=2&&w%3===2&&w<N-1&&sd>=3)qs={tipo:'qualidade',titulo:`Simulado: ${kmTxt(sd)} km no ritmo-alvo (${fmtP(ra)}/km)`,km:r5(sd+3),steps:[['Aquecer','1.5km',E],['Simulado',sd+'km',[ra-5,ra+5]],['Desaquecer','1.5km',E]],dica:`Treino da prova: ${kmTxt(sd)} km no ritmo que você precisa na ${M.n}. Se não conseguir segurar até o fim, anote a PSE: o app ajusta.`};
         else if(parou)qs={tipo:'rodagem',titulo:'Rodagem leve (recuperação)',km:q,steps:[['Contínuo',q+'km',E]],fb:1};
         else{qs=libFit(id,id==='acel'?{c:r5(clamp(q-1,2,6))}:P0,Z,qmax,dl||segura);
           if(dl)qs.titulo+=' (alívio)';else if(segura)qs={...qs,titulo:qs.titulo+' (ajustado)',fb:1};else if(vale){if(fbP.facil)lu++;if(++lu>=2){lu=0;li++}}}}
     }
-    const e=k>1?r5(clamp((resto-qs.km)/(k-1),3,10)):0;
+    if(qs&&qs.tipo==='qualidade'&&!qs.teste&&qs.km>capQ+0.6){const rk=r5(Math.min(q0(resto,k),capQ));qs={tipo:'rodagem',titulo:'Rodagem leve',km:rk,steps:[['Contínuo',rk+'km',E]]}} // treino de qualidade grande demais para a fase dela vira rodagem
+    const e=k>1?r5(clamp((resto-qs.km)/(k-1),3,Math.min(10,capQ))):0;
     add(pf.longo,{tipo:'longo',titulo:'Longão '+kmTxt(Lk)+' km'+(nova&&w===pk&&M.d>21?' (ensaio da prova)':''),km:Lk,steps:[['Contínuo',Lk+'km',E]],...(nova&&w===pk&&M.d>21?{dica:'Longão de ensaio: treine aqui a hidratação, a alimentação e o equipamento que vai usar na prova (acima de 2 horas de corrida isso faz diferença). Combine com a sua equipe de apoio onde e quando vai receber água e comida.'}:{})});
     outros.forEach((d,i)=>add(d,i===0?qs:{tipo:'rodagem',titulo:'Rodagem leve',km:e,steps:[['Contínuo',e+'km',E]]}));
     if(nova){if(!dl&&!segura&&w<=pk)W=Math.min(Math.max(W*1.08,Lk*2.1),W*1.2,Math.max(pico,Lpp*2.5))}
-    else if(!dl&&!segura){W=Math.min(W*1.08,pico);L=Math.min(L+(M.d>21?1.5:1),capL)}
+    else if(!dl&&!segura){W=Math.min(W*1.08,pico);L=Math.min(L+clamp(L*0.12,0.5,M.d>21?2:1.5),capL)}
   }
   P.via=via;return P;
 }
@@ -7612,7 +7616,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-13b'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-13c'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
