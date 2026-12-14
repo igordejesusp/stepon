@@ -4423,7 +4423,7 @@ function cartTrack(id,corta){
 }
 const tempoCart=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${pad(m)}min`:`${m}min ${pad(x)}s`};
 // imagens com fundo transparente para stories (estilo dos modelos do Strava, na identidade do StepOn: azul, "StepOn" branco e o S com ponto)
-const CART_TPL=[['m','Mapa'],['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['g','Mapa gigante'],['r','Na rua'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
+const CART_TPL=[['m','Mapa'],['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['g','Mapa gigante'],['o','Só o percurso'],['i','Só os dados'],['r','Na rua'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
 const CART_AZUL='#4a9eff',CART_F='-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif';
 const CART_S=[[66,24],[27,35],[73,65],[14,79]];
 // o S com o ponto (símbolo do StepOn), só em branco
@@ -4540,6 +4540,11 @@ function drawSticker(cv){
     cartRota(ctx,CART.id,CART.corta,W/2,705,960,930,18);
     ctx.textAlign='center';[['Distância',174],['Ritmo',534],['Tempo',860]].forEach(([l,x])=>{ctx.font=`600 34px ${F}`;ctx.fillText(l,x,1255);ctx.font=`800 56px ${F}`;ctx.fillText(st[l],x,1320)});
     cartNome(ctx,W/2,1560,80,'c');
+  }else if(t==='o'){ // só o percurso, no maior tamanho que cabe na imagem
+    cartRota(ctx,CART.id,CART.corta,W/2,H/2,1040,1840,24);
+  }else if(t==='i'){ // só os dados (distância, ritmo e tempo lado a lado) e a logo embaixo, sem mapa, no meio da imagem
+    ctx.textAlign='center';[['Distância',174],['Ritmo',534],['Tempo',860]].forEach(([l,x])=>{ctx.font=`600 34px ${F}`;ctx.fillText(l,x,860);ctx.font=`800 56px ${F}`;ctx.fillText(st[l],x,925)});
+    cartNome(ctx,W/2,1165,80,'c');
   }else if(t==='r'){ // "na rua": o conteúdo é desenhado de frente e inclinado como se estivesse deitado no chão (perspectiva), para encostar na rua da foto
     const SW=1080,SH=1500,src=document.createElement('canvas');src.width=SW;src.height=SH;const g=src.getContext('2d');
     g.fillStyle='#fff';g.textAlign='center';g.textBaseline='alphabetic';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=18;g.shadowOffsetY=6;
@@ -7611,7 +7616,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-12a'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-13a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
