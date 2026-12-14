@@ -1736,6 +1736,22 @@ function planIgor(){
 }
 /* plano gerado pelo questionário (todo atleta que não é o Igor) */
 let PF=LS.get('pf',null);
+/* ---------- versão das regras do plano (13/12/2026) ----------
+   Cada pessoa tem o plano montado por regras numeradas (PF.rev; sem número = PLAN_BASE). Quando eu mudo uma regra do plano:
+   1) somo 1 em PLAN_REV e acrescento em REVS {rev, seg, txt}; seg:1 = correção de segurança (aplica sozinha e avisa); sem seg = melhoria (a pessoa toca em "Atualizar meu plano");
+   2) dentro do genPlan, a regra nova só vale com (pf.rev||PLAN_BASE)>=rev (quem não atualizou continua no plano antigo);
+   3) ao atualizar, os dias que já passaram ficam como estavam (PF.revH guarda até que dia cada versão antiga vale); treinos editados à mão não mudam. */
+let PLAN_REV=2;const PLAN_BASE=2;
+const REVS=[{rev:2,seg:1,txt:'Ajustamos o seu plano para que nenhum treino passe de 80% do seu longão e para o longão subir no máximo cerca de 12% por semana.'}];
+const planRevDe=pf=>(pf&&pf.rev)||PLAN_BASE;
+const revPend=()=>PF?REVS.filter(x=>x.rev>planRevDe(PF)&&x.rev<=PLAN_REV):[];
+function revAplica(){const P=revPend();if(!P.length||!PF)return false;const nv=Math.max(...P.map(x=>x.rev));
+  PF.revH=(PF.revH||[]).concat([{rev:planRevDe(PF),ate:ymd(addD(TODAY(),-1))}]);PF.rev=nv;LS.set('pf',PF);return nv}
+function revAuto(){const P=revPend();if(!P.length||!P.every(x=>x.seg))return;const nv=revAplica();if(nv&&typeof ntAdd==='function'){ntAdd('rev:'+nv,'novo','Plano ajustado',P.map(x=>x.txt).join(' '),{go:{k:'home'},av:{k:'me'}});try{ntSave()}catch(e){}}}
+window.revBotao=()=>{if(revAplica()){toast('PLANO ATUALIZADO',2200);render()}};
+const revCard=()=>{const P=revPend();if(!P.length||P.every(x=>x.seg))return '';return `<div class="card cur"><div class="lbl" style="color:var(--blue)">ATUALIZAÇÃO DO PLANO</div><p class="empty" style="margin-top:4px;color:var(--txt)">${P.map(x=>esc(x.txt)).join(' ')}</p><p class="empty" style="margin-top:6px">Só mudam os treinos de hoje em diante. O que você já fez e o que você editou ficam como estão.</p><button class="b pri full" style="margin-top:10px" onclick="revBotao()">Atualizar meu plano</button></div>`};
+// plano do ciclo atual respeitando as versões: cada trecho do passado fica como foi montado
+function genPF(pf){if(!pf.revH||!pf.revH.length)return genPlan(pf);let out=[],ini='';for(const s of pf.revH){out=out.concat(genPlan({...pf,rev:s.rev}).filter(p=>p.date<=s.ate&&p.date>ini));ini=s.ate}return out.concat(genPlan(pf).filter(p=>p.date>ini))}
 const isIgor=()=>CFG.athlete==='i504491';
 // relógio: a marca escolhida no questionário (ou detectada pelo nome do aparelho que o Intervals manda nas corridas)
 const MARCAS={garmin:'Garmin',coros:'Coros',polar:'Polar',suunto:'Suunto',amazfit:'Amazfit',huawei:'Huawei',wahoo:'Wahoo',apple:'Apple Watch',android:'Samsung / Pixel / Fitbit',basico:'Smartwatch',outro:'Outra marca'};
@@ -1983,11 +1999,11 @@ function genPlan(pf){
   P.via=via;return P;
 }
 // plano do ciclo atual + os ciclos anteriores (guardados em PF.prev, cada um até o dia em que o seguinte começou); o do Igor antes do questionário é o plano fixo de novembro
-const baseTemplate=()=>{if(!PF)return isIgor()?planIgor():[];if(!PF.prev&&!PF.igorAnt)return genPlan(PF);
+const baseTemplate=()=>{if(!PF)return isIgor()?planIgor():[];if(!PF.prev&&!PF.igorAnt)return genPF(PF);
   let pre=[];const ini0=PF.prev&&PF.prev.length?PF.prev[0].inicio:PF.inicio;
   if(PF.igorAnt)pre=planIgor().filter(p=>p.date<ini0);
   for(const q of PF.prev||[])pre=pre.concat(genPlan(q).filter(p=>p.date<=(q.fim||'9')));
-  return pre.concat(genPlan(PF))};
+  return pre.concat(genPF(PF))};
 // treinos criados ou editados à mão ficam em 'extra' e substituem o do dia ({off:1} = dia sem treino)
 let _pk='',_pv=[];
 const rT=V=>{const z=paceZones(V).T;return (z[0]+z[1])/2};
@@ -2719,7 +2735,7 @@ function rIni(){
   let h='';const mA=h.length;
   // a conexão foi recusada (chave trocada ou acesso revogado): mostra o caminho para entrar de novo
   if(LS.get('authRuim',0))h+=CFG.token?`<div class="card alert"><div class="lbl bad">VOCÊ ENTROU EM OUTRO APARELHO</div><p class="empty" style="margin-top:4px">O Intervals só mantém um acesso ativo por vez. Como você entrou em outro aparelho, este perdeu o acesso. Toque em Reconectar para voltar a usar aqui. As suas corridas continuam todas lá.</p>${btnEntrar('margin-top:10px','Reconectar')}<p class="meta" style="margin-top:8px;line-height:1.5">Reconectar aqui desconecta o outro aparelho. Para usar dois aparelhos ao mesmo tempo, entre com o ID e a chave de API, em Mais.</p><button class="b full" style="margin-top:8px" onclick="sairConta()">Sair da conta</button></div>`:`<div class="card alert"><div class="lbl bad">O INTERVALS NÃO ACEITOU A CONEXÃO</div><p class="empty" style="margin-top:4px">A chave ou o acesso deixou de valer. Entre de novo com a sua conta; as suas corridas continuam lá.</p>${btnEntrar('margin-top:10px')}<button class="b full" style="margin-top:8px" onclick="sairConta()">Sair da conta</button></div>`;
-  h+=cicloCard();h+=recapCard(0);h+=semanaCard();
+  h+=cicloCard();h+=recapCard(0);h+=semanaCard();h+=revCard();
   if(!LS.get('guia'))h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">COMO USAR</div><p class="empty" style="margin-top:4px">Toque no <b style="color:var(--hi)">?</b> ao lado de cada título para ver o que o número significa. Os cartões de sono, VO2 e FC abrem um resumo com o histórico.</p><button class="b sm pri" style="margin-top:8px" onclick="LS.set('guia',1);render()">Entendi</button></div>`;
   if(D.athlete&&!D.athlete.gAct&&marcaRel()==='garmin'&&D.acts.filter(isRun).length>=3)h+=`<div class="card alert"><div class="lbl bad">ALERTA // SINCRONIZAÇÃO</div><p class="empty" style="margin-top:4px">As corridas do Garmin não estão chegando ao Intervals.icu (último treino recebido: ${last?last.date.slice(0,10).split('-').reverse().join('/'):'nenhum'}). Veja MAIS → Dispositivos.</p></div>`;
   // pessoa nova: corridas que chegam pelo Strava não podem ser lidas; sem nenhuma corrida, mostra como ligar o relógio
@@ -7616,7 +7632,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-13c'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-14a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -7660,6 +7676,7 @@ async function notifRefresh(force){
           if(!evPrim&&aberta&&x.id!==me&&(FR.fol||[]).includes(x.id))ntAdd('ev:'+e.id+':'+x.id,'evento',`${String(frNome(x.id)||x.name).split(' ')[0]} entrou na ${e.nome}`,'Vai lá dar uma olhada na corrida.',{go:{k:'evento',id:e.id},av:{k:'u',id:x.id}})}}}catch(e){lgErro(e)}
     try{evNotifs()}catch(x){}
     try{teste8Garante()}catch(x){}
+    try{revAuto()}catch(x){lgErro(x)}
     const titulo=a=>a.name||nomeHora(a.date);
     if(temConta()){try{await medSync(B)}catch(e){lgErro(e)}}
     bonusTemporada();
