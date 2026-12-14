@@ -1038,6 +1038,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .tzb .tzp1 svg{color:#fff}
 .tzt{font-size:19px}
 .esc.tint .cql{fill:color-mix(in srgb,var(--cq2) 55%,#0c0e11);stroke:color-mix(in srgb,var(--cq1) 55%,#1a1d22)}.esc.tint .cqlt{fill:color-mix(in srgb,var(--cq1) 62%,#2a2f37)}.esc.tint .cqlz{fill:var(--cq1);opacity:.25}
+.dkmk{position:absolute;top:50px;bottom:24px;left:calc((100% - 46px)*var(--f));width:2px;margin-left:-1px;background:rgba(255,255,255,.75);border-radius:1px;pointer-events:none}.dksel{cursor:pointer}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -2574,16 +2575,23 @@ window.dkAbre=(k,r)=>{const f=DKD[k];if(!f)return;const sb=$('#sbox');if(!DKS._d
 }; // a seta de voltar leva de volta ao painel pelo histórico das janelas
 window.dkVolta=()=>{DKS._detalhe=0;sheetVoltar()};
 
+// Jornada: o cartão do topo mostra a semana tocada no gráfico (Igor, 14/12/2026); sem texto "Semana passada", só as datas em negrito
+const dkSemLong=w=>{const f=addD(w.ini,6);return w.ini.getMonth()===f.getMonth()?`${w.ini.getDate()} a ${f.getDate()} de ${MESC[f.getMonth()]}`:`${w.ini.getDate()} de ${MESC[w.ini.getMonth()]} a ${f.getDate()} de ${MESC[f.getMonth()]}`};
+function dkHeroIn(){const W12=DKS._W||[],i=DKS._sel,s=W12[i];if(!s)return '';const lab12=dkMesLab(W12),n=W12.length;
+  const g=dkGraf({tipo:'linha',v:W12.map(w=>w.dist/1000),cor:'#4a9eff',zero:true,h:150,lab:lab12,fy:x=>Math.round(x)+' km',tip:k=>{const w=W12[k];return dkTip(dkSemTxt(w),'#4a9eff',dkF1(w.dist/1000)+' km',w.n?`${w.n} ${w.n===1?'corrida':'corridas'} · ${dkHm(w.mov)}`:'sem corridas')}}).replace('<div class="dkg">',`<div class="dkg"><i class="dkmk" style="--f:${n>1?i/(n-1):0}"></i>`);
+  return `<div class="dkh"><b>${dkSemLong(s)}</b></div>
+    ${dkStats([['Distância',dkF1(s.dist/1000)+' km'],['Tempo',s.mov?dkHm(s.mov):'0 min'],['Elevação',Math.round(s.elev)+' m']])}
+    <p class="meta" style="margin:14px 0 2px">Últimas 12 semanas · toque numa semana</p>
+    <div class="dksel" onclick="dkSemTap(event)">${g}</div>
+    <button class="dkbtn" onclick="dkAbre('km')">Veja mais do seu progresso</button>`}
+window.dkSemTap=ev=>{const W=DKS._W||[];if(W.length<2)return;const sv=ev.currentTarget.querySelector('svg');if(!sv)return;const r=sv.getBoundingClientRect(),f=clamp((ev.clientX-r.left)/r.width,0,1),i=Math.round(f*(W.length-1));if(i===DKS._sel)return;DKS._sel=i;const el=document.getElementById('dkhero');if(el)el.innerHTML=dkHeroIn()};
 /* ---------- painel de Desempenho ---------- */
 function desempPainel(antigo){
   const S=pmc(),cur=S[S.length-1],W12=dkSemanas(12),sem=W12[W12.length-1],semH=(!(sem.dist>0)&&W12.length>1&&W12[W12.length-2].dist>0)?W12[W12.length-2]:sem,m0=ymd(monday(TODAY())),hoje=ymd(TODAY());
   // esta semana: números e as últimas 12 semanas
   const lab12=dkMesLab(W12);
-  const hero=`<div class="card dk dkhero"><div class="dkh"><b>${semH===sem?'Esta semana':'Semana passada'}</b><span class="dkp">${dkSemTxt(semH)}</span></div>
-    ${dkStats([['Distância',dkF1(semH.dist/1000)+' km'],['Tempo',semH.mov?dkHm(semH.mov):'0 min'],['Elevação',Math.round(semH.elev)+' m']])}
-    <p class="meta" style="margin:14px 0 2px">Últimas 12 semanas</p>
-    ${dkGraf({tipo:'linha',v:W12.map(w=>w.dist/1000),cor:'#4a9eff',zero:true,h:150,lab:lab12,fy:x=>Math.round(x)+' km',tip:i=>{const w=W12[i];return dkTip(dkSemTxt(w),'#4a9eff',dkF1(w.dist/1000)+' km',w.n?`${w.n} ${w.n===1?'corrida':'corridas'} · ${dkHm(w.mov)}`:'sem corridas')}})}
-    <button class="dkbtn" onclick="dkAbre('km')">Veja mais do seu progresso</button></div>`;
+  DKS._W=W12;if(DKS._sel==null||DKS._sel<0||DKS._sel>=W12.length)DKS._sel=W12.indexOf(semH);
+  const hero=`<div class="card dk dkhero" id="dkhero">${dkHeroIn()}</div>`;
   // constância: pontos desta semana e da passada
   const dots=ini=>[0,1,2,3,4,5,6].map(i=>{const d=ymd(addD(parseD(ini),i)),c=D.acts.some(a=>isRun(a)&&a.date.slice(0,10)===d);return `<i class="${c?'on':''}${d===hoje?' hj':''}${d>hoje?' fu':''}"></i>`}).join('');
   const mp=ymd(addD(monday(TODAY()),-7)),nD=ini=>new Set(D.acts.filter(a=>isRun(a)&&a.date.slice(0,10)>=ini&&a.date.slice(0,10)<=ymd(addD(parseD(ini),6))).map(a=>a.date.slice(0,10))).size;
@@ -2669,7 +2677,7 @@ function jrnCards(){
 function jrnCarrossel(dentro){
   return `<div class="jrc">${jrnCards().map(c=>`<button class="jcd" onclick="dkAbre('${c[3]}','${c[4]}')"><small>${c[0]}</small><strong>${c[1]}</strong>${c[2]}</button>`).join('')}</div>`}
 
-window.openDesempenho=()=>{DKS._detalhe=0;openSheet('<div class="hd"><b>Jornada</b><button class="b sm" onclick="closeSheet()">✕</button></div>'+desempPainel(),1)};
+window.openDesempenho=()=>{DKS._detalhe=0;DKS._sel=null;openSheet('<div class="hd"><b>Jornada</b><button class="b sm" onclick="closeSheet()">✕</button></div>'+desempPainel(),1)};
 
 // bloquinho pequeno da página inicial (como no Garmin Connect); os detalhes abrem em tela cheia
 function treinoDurMin(p){let t=0,ok=false;for(const s of p.steps||[]){const v=String(s[1]),n=parseFloat(v.replace(',','.'))||0,rep=s[3]||1,pc=s[2]&&s[2].length?(Math.min(...s[2])+Math.max(...s[2]))/2:390;let m=null;
@@ -7632,7 +7640,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-14a'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-14b'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
