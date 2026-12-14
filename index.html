@@ -1225,6 +1225,7 @@ body.desk #tabbar .lens{display:none}
 .rcbars{display:flex;align-items:flex-end;gap:6px;height:190px;margin-top:6px}.rcbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}.rcbars i{display:block;width:100%;height:var(--h);border-radius:6px 6px 3px 3px;background:rgba(255,255,255,.28);transform-origin:bottom;animation:rgr .9s cubic-bezier(.2,.8,.2,1) both}.rcbars .top i{background:linear-gradient(180deg,#fff,#b9a6ff)}.rcbars span{font-size:11px;color:rgba(255,255,255,.65);font-weight:700}@keyframes rgr{from{transform:scaleY(.02)}to{transform:none}}
 .rcmap{height:200px;margin:0 0 14px;display:grid;place-items:center}.rcmap svg{width:100%;height:100%;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}.rcmp0{font-size:76px;font-weight:900}.rcmp0 small{font-size:26px;opacity:.8}
 .rcrow{display:flex;gap:12px;margin-top:2px}.rcrow>div{flex:1;padding:14px 12px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}.rcrow small{display:block;font-size:11px;color:rgba(255,255,255,.7);margin-bottom:3px}.rcrow b{font-size:19px;font-weight:800;white-space:nowrap}
+#rcp .rcst.c1{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 70px);display:grid;grid-template-rows:1fr auto 1fr;justify-items:center}#rcp .rcst.c1 .rct{align-self:end;display:flex;flex-direction:column;align-items:center;margin-bottom:14px}#rcp .rcst.c1 .rcs{align-self:start;margin-top:6px}#rcp .rcst.c1 .rcav{margin-bottom:18px}
 #rcp .rcst.cen{text-align:center;align-items:center}#rcp .rcst.cen .rcsh{justify-content:center}
 .rcsh{margin:6px 0 16px;display:flex;filter:drop-shadow(0 6px 22px rgba(74,158,255,.55))}
 .rcbt{display:flex;flex-direction:column;gap:6px;margin-top:6px}
@@ -7572,7 +7573,7 @@ const rcN=(v,fmt)=>`<span class="rcn" data-v="${v}" data-f="${fmt||''}">0</span>
 function recapSlides(d){
   const nm=((D.athlete||{}).name||'').split(' ')[0],N=nivelXp(d.xp),pic=D.athlete&&D.athlete.pic,S=[];
   const h2=t=>`<h2 class="rch">${t}</h2>`,sub=t=>`<p class="rcs">${t}</p>`;
-  S.push({bg:['#1b6fe0','#04060c'],dur:5500,cen:1,html:`<div class="rcav">${pic?`<img src="${esc(pic)}" alt="">`:`<b>${esc((nm||'S').charAt(0))}</b>`}</div><div class="rck">RECAP STEPON</div><div class="rcbig">${d.ano}</div>${sub(nm?`${esc(nm)}, vem ver o que você fez.`:'Vem ver o que você fez.')}`});
+  S.push({bg:['#1b6fe0','#04060c'],dur:5500,cen:1,c1:1,html:`<div class="rct"><div class="rcav">${pic?`<img src="${esc(pic)}" alt="">`:`<b>${esc((nm||'S').charAt(0))}</b>`}</div><div class="rck">RECAP STEPON</div></div><div class="rcbig">${d.ano}</div>${sub(nm?`${esc(nm)}, vem ver o que você fez.`:'Vem ver o que você fez.')}`});
   const pil=k=>{const v=d.cmp&&d.cmp[k];if(v==null||!isFinite(v)||v===0)return '';return `<span class="rcp ${v>0?'up':'dn'}"><svg viewBox="0 0 24 24"><path d="${v>0?'M12 6l7 11H5z':'M12 18L5 7h14z'}"/></svg>${Math.abs(v)}%<small>vs. ${d.cmp.ano}</small></span>`};
   S.push({bg:['#2a62ff','#05070f'],dur:7000,html:`<div class="rck">NO TOTAL</div><div class="rcgl">
     <div><span><small>Dias correndo</small><b>${rcN(d.dias)}</b></span>${pil('dias')}</div>
@@ -7645,7 +7646,7 @@ function rcShow(i){
   clearTimeout(RC.t);o.classList.remove('pausa');
   o.querySelector('.rcbg').style.background=`radial-gradient(120% 70% at 50% 0%,${s.bg[0]}cc,transparent 70%),${s.bg[1]}`;
   o.querySelector('.rcbs').innerHTML=RC.S.map((x,k)=>`<i class="${k<RC.i?'ok':k===RC.i&&s.dur?'on':k===RC.i?'ok':''}" style="--dur:${s.dur}ms"><b></b></i>`).join('');
-  const st=o.querySelector('.rcst');st.innerHTML=s.html;st.className='rcst'+(s.cen?' cen':'');void st.offsetWidth;st.className='rcst in'+(s.cen?' cen':'');
+  const st=o.querySelector('.rcst');st.innerHTML=s.html;st.className='rcst'+(s.cen?' cen':'')+(s.c1?' c1':'');void st.offsetWidth;st.className='rcst in'+(s.cen?' cen':'')+(s.c1?' c1':'');
   st.querySelectorAll('.rcn').forEach(e=>{const v=+e.dataset.v,f=e.dataset.f,t0=performance.now(),F=x=>f==='km1'?dkF1(x):String(Math.round(x));const run=t=>{const p=clamp((t-t0)/1100,0,1),q=1-Math.pow(1-p,3);e.textContent=F(v*q);if(p<1)requestAnimationFrame(run)};requestAnimationFrame(run)});
   RC.t0=Date.now();RC.rest=s.dur;if(s.dur)RC.t=setTimeout(()=>rcGo(1),s.dur)}
 window.rcGo=n=>{if(!RC)return;if(RC.held)return;const j=RC.i+n;if(j>=RC.S.length)return;if(j<0)return rcShow(0);rcShow(j)};
@@ -7716,7 +7717,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-14i'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-14j'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
