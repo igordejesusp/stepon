@@ -7593,29 +7593,49 @@ function recapSlides(d){
 function recapFoto(){return new Promise(r=>{const u=myPic();if(!u)return r(null);const i=new Image();if(!/^data:/.test(u))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);setTimeout(()=>r(null),4000);i.src=u})}
 async function recapImagem(d){
   const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=CART_F,foto=await recapFoto();
-  const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#1d4fd8');bg.addColorStop(.55,'#0a1a4a');bg.addColorStop(1,'#04060c');x.fillStyle=bg;x.fillRect(0,0,W,H);
-  const gl=x.createRadialGradient(W*.7,H*.12,10,W*.7,H*.12,700);gl.addColorStop(0,'rgba(120,190,255,.45)');gl.addColorStop(1,'rgba(120,190,255,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
-  const nm=((D.athlete||{}).name||'').trim();x.textBaseline='alphabetic';x.textAlign='center';
-  // foto de perfil redonda (a do app) com borda branca; sem foto, uma bolinha com a inicial
-  const cx=W/2,cy=250,R=120;x.save();x.beginPath();x.arc(cx,cy,R+8,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.restore();
-  x.save();x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.clip();
-  if(foto){const s=Math.max(2*R/foto.width,2*R/foto.height);x.drawImage(foto,cx-foto.width*s/2,cy-foto.height*s/2,foto.width*s,foto.height*s)}
-  else{x.fillStyle='#2a62ff';x.fillRect(cx-R,cy-R,2*R,2*R);x.fillStyle='#fff';x.font=`800 130px ${F}`;x.fillText((nm||'S').charAt(0).toUpperCase(),cx,cy+46)}
-  x.restore();
-  if(nm){x.font=`700 54px ${F}`;x.fillStyle='#fff';x.fillText(nm,cx,478)}
-  x.font=`700 36px ${F}`;x.fillStyle='rgba(255,255,255,.75)';x.fillText('MEU ANO NA CORRIDA',cx,548);
-  x.fillStyle='#fff';x.font=`900 230px ${F}`;x.fillText(String(d.ano),cx,760);
-  const mn=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  const P=[[['Dias correndo',String(d.dias),'dias',''],['Distância',dkF1(d.dist/1000),'km','dist']],[['Tempo',String(Math.round(d.mov/3600)),'h','mov'],['Corridas',String(d.n),'','n']]];
-  const ult=[];if(d.elev>0)ult.push(['Subida acumulada',String(Math.round(d.elev)),'m','elev']);if(d.mx>0)ult.push(['Mês mais forte',mn[d.mf].charAt(0).toUpperCase()+mn[d.mf].slice(1),'']);
-  if(ult.length)P.push(ult);
-  const top=900,rh=240,cols=[W*.27,W*.73];
-  P.forEach((par,j)=>{const y=top+j*rh,xs=par.length===1?[W/2]:cols;par.forEach((r,i)=>{const px=xs[i];
-    x.font=`500 36px ${F}`;x.fillStyle='rgba(255,255,255,.72)';x.fillText(r[0],px,y);
-    const big=r[1].length>6?72:100;x.font=`850 ${big}px ${F}`;const w1=x.measureText(r[1]).width;x.font=`700 44px ${F}`;const u=r[2]?' '+r[2]:'',w2=x.measureText(u).width,x0=px-(w1+w2)/2;
-    x.textAlign='left';x.font=`850 ${big}px ${F}`;x.fillStyle='#fff';x.fillText(r[1],x0,y+big+6);if(u){x.font=`700 44px ${F}`;x.fillStyle='rgba(255,255,255,.8)';x.fillText(u,x0+w1,y+big+6)}x.textAlign='center';
-    const v=r[3]&&d.cmp?d.cmp[r[3]]:null;if(v!=null&&isFinite(v)&&v!==0){x.font=`700 32px ${F}`;x.fillStyle=v>0?'#7ee2a0':'#ff8f8f';x.fillText((v>0?'▲ ':'▼ ')+Math.abs(v)+'% vs. '+d.cmp.ano,px,y+big+52)}})});
-  cartNome(x,W/2,1800,84,'c');return c}
+  const rr=(X,Y,w,h,r)=>{x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath()};
+  // fora: preto -> azul, com o azul mais forte no canto inferior direito
+  x.fillStyle='#030409';x.fillRect(0,0,W,H);
+  let g=x.createRadialGradient(W,H,0,W,H,1150);g.addColorStop(0,'#78bcff');g.addColorStop(.12,'#3a86ff');g.addColorStop(.35,'#1f5fd0');g.addColorStop(.62,'rgba(10,28,77,.75)');g.addColorStop(1,'rgba(3,4,9,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const cx=100,cy=170,cw=880,ch=1560;
+  x.save();rr(cx,cy,cw,ch,60);x.clip();
+  // dentro: cinza (embaixo à esquerda) -> preto (em cima à direita)
+  g=x.createLinearGradient(cx,cy+ch,cx+cw,cy);g.addColorStop(0,'#33373f');g.addColorStop(.5,'#16181d');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(cx,cy,cw,ch);
+  const bh=104,by=cy+ch-bh;g=x.createLinearGradient(cx,0,cx+cw,0);g.addColorStop(0,'#2f7dff');g.addColorStop(1,'#8fd0ff');x.fillStyle=g;x.fillRect(cx,by,cw,bh);
+  x.fillStyle='#04102b';x.textAlign='left';
+  const seg=[['stepon',800],['RECAP '+d.ano,500],['stepon',800],['RECAP '+d.ano,500]],gapR=.9;
+  const meas=sz=>{let t=0;seg.forEach(s=>{x.font=`${s[1]} ${sz}px ${F}`;s[2]=x.measureText(s[0]).width;t+=s[2]});return t+sz*gapR*(seg.length-1)};
+  const sz=Math.min(40,40*(cw-100)/meas(40)),tot=meas(sz);let tx=cx+(cw-tot)/2;x.textBaseline='middle';seg.forEach(s=>{x.font=`${s[1]} ${sz}px ${F}`;x.fillText(s[0],tx,by+bh/2+2);tx+=s[2]+sz*gapR});x.textBaseline='alphabetic';
+  x.restore();x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=2;rr(cx,cy,cw,ch,60);x.stroke();
+  // topo: foto redonda, nome, nível e ano
+  const nm=((D.athlete||{}).name||'').trim(),N=nivelXp(d.xp),px=cx+64+70,py=cy+64+70;
+  x.save();x.beginPath();x.arc(px,py,70,0,Math.PI*2);x.clip();
+  if(foto){const s=Math.max(140/foto.width,140/foto.height);x.drawImage(foto,px-foto.width*s/2,py-foto.height*s/2,foto.width*s,foto.height*s)}
+  else{x.fillStyle='#2a62ff';x.fillRect(px-70,py-70,140,140);x.fillStyle='#fff';x.font=`800 76px ${F}`;x.textAlign='center';x.fillText((nm||'S').charAt(0).toUpperCase(),px,py+27);x.textAlign='left'}
+  x.restore();x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=4;x.beginPath();x.arc(px,py,74,0,Math.PI*2);x.stroke();
+  x.textAlign='left';x.fillStyle='#fff';x.font=`600 38px ${F}`;x.fillText(nm.length>20?nm.slice(0,19)+'…':nm||'StepOn',px+104,py-6);
+  x.font=`400 30px ${F}`;x.fillStyle='rgba(255,255,255,.6)';x.fillText('Nível '+N.L+' · '+FAIXA[N.faixa],px+104,py+38);
+  x.textAlign='right';x.font=`500 30px ${F}`;x.fillText('Meu ano na corrida',cx+cw-64,py+38);x.font=`300 64px ${F}`;x.fillStyle='#fff';x.fillText(String(d.ano),cx+cw-64,py-4);x.textAlign='left';
+  // dados em duas colunas
+  const mn=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'],rit=d.dist>0?d.mov/d.dist*1000:null;
+  const A=[['Dias correndo',String(d.dias),''],['Distância',dkF1(d.dist/1000),'km'],['Tempo',String(Math.round(d.mov/3600)),'h'],['Corridas',String(d.n),'']];
+  const B=[['Subida acumulada',d.elev>0?Math.round(d.elev).toLocaleString('pt-BR'):'--',d.elev>0?'m':''],['Mês mais forte',d.mx>0?mn[d.mf]:'--',''],['Semana mais forte',d.semBest?dkF1(d.semBest.km):'--',d.semBest?'km':''],['Ritmo médio',rit?fmtP(rit):'--',rit?'/km':'']];
+  const colX=[cx+64,cx+cw/2+30],y0=cy+360,rh=150;
+  [A,B].forEach((col,j)=>col.forEach((r,i)=>{const y=y0+i*rh,X=colX[j];x.textAlign='left';
+    x.font=`400 30px ${F}`;x.fillStyle='rgba(255,255,255,.62)';x.fillText(r[0],X,y);
+    x.font=`600 64px ${F}`;x.fillStyle='#fff';x.fillText(r[1],X,y+68);const w=x.measureText(r[1]).width;
+    if(r[2]){x.font=`400 32px ${F}`;x.fillStyle='rgba(255,255,255,.62)';x.fillText(r[2],X+w+10,y+68)}}));
+  // maior corrida: percurso em azul, título, data e distância
+  const L=d.longa,ly=y0+4*rh-10;x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=2;x.beginPath();x.moveTo(cx+64,ly);x.lineTo(cx+cw-64,ly);x.stroke();
+  x.font=`400 30px ${F}`;x.fillStyle='rgba(255,255,255,.62)';x.fillText('Maior corrida',cx+64,ly+62);
+  const mp=(AX[L.id]||{}).map,ry=ly+260;
+  if(mp&&mp.length>1){const la0=mp.reduce((s,q)=>s+q[0],0)/mp.length,cs=Math.cos(la0*Math.PI/180),P=mp.map(q=>[q[1]*cs,-q[0]]),xs=P.map(p=>p[0]),ys=P.map(p=>p[1]),a0=Math.min(...xs),a1=Math.max(...xs),b0=Math.min(...ys),b1=Math.max(...ys),bw=260,bhh=210,sc=Math.min(bw/((a1-a0)||1e-9),bhh/((b1-b0)||1e-9)),ox=cx+64+130-(a1-a0)*sc/2,oy=ry-(b1-b0)*sc/2;
+    x.save();x.lineJoin='round';x.lineCap='round';x.strokeStyle='#4a9eff';x.lineWidth=10;x.shadowColor='rgba(74,158,255,.6)';x.shadowBlur=18;x.beginPath();P.forEach((p,i)=>{const X=ox+(p[0]-a0)*sc,Y=oy+(p[1]-b0)*sc;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();x.restore()}
+  const tx2=mp&&mp.length>1?cx+64+330:cx+64,ttl=String(L.name||'Corrida');
+  x.font=`600 40px ${F}`;x.fillStyle='#fff';x.fillText(ttl.length>22?ttl.slice(0,21)+'…':ttl,tx2,ry-50);
+  x.font=`400 30px ${F}`;x.fillStyle='rgba(255,255,255,.62)';const dl=dataLonga(L.date.slice(0,10));x.fillText(dl.charAt(0).toUpperCase()+dl.slice(1),tx2,ry-6);
+  const kt=km(L.dist).replace('.',',');x.font=`600 64px ${F}`;x.fillStyle='#fff';x.fillText(kt,tx2,ry+78);const w3=x.measureText(kt).width;x.font=`400 32px ${F}`;x.fillStyle='rgba(255,255,255,.62)';x.fillText('km',tx2+w3+10,ry+78);
+  return c}
 window.recapCompartilha=async()=>{if(!RC)return;toast('GERANDO A IMAGEM…',1500);const c=await recapImagem(RC.d),b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return toast('NÃO FOI POSSÍVEL GERAR A IMAGEM');
   const f=new File([b],'stepon-'+RC.d.ano+'.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Meu '+RC.d.ano+' na corrida'});return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -7696,7 +7716,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-14g'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-14h'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
