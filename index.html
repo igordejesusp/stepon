@@ -1225,6 +1225,7 @@ body.desk #tabbar .lens{display:none}
 .rcbars{display:flex;align-items:flex-end;gap:6px;height:190px;margin-top:6px}.rcbars div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}.rcbars i{display:block;width:100%;height:var(--h);border-radius:6px 6px 3px 3px;background:rgba(255,255,255,.28);transform-origin:bottom;animation:rgr .9s cubic-bezier(.2,.8,.2,1) both}.rcbars .top i{background:linear-gradient(180deg,#fff,#b9a6ff)}.rcbars span{font-size:11px;color:rgba(255,255,255,.65);font-weight:700}@keyframes rgr{from{transform:scaleY(.02)}to{transform:none}}
 .rcmap{height:200px;margin:0 0 14px;display:grid;place-items:center}.rcmap svg{width:100%;height:100%;filter:drop-shadow(0 4px 14px rgba(0,0,0,.35))}.rcmp0{font-size:76px;font-weight:900}.rcmp0 small{font-size:26px;opacity:.8}
 .rcrow{display:flex;gap:12px;margin-top:2px}.rcrow>div{flex:1;padding:14px 12px;border-radius:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14)}.rcrow small{display:block;font-size:11px;color:rgba(255,255,255,.7);margin-bottom:3px}.rcrow b{font-size:19px;font-weight:800;white-space:nowrap}
+#rcp .rcst.cen{text-align:center;align-items:center}#rcp .rcst.cen .rcsh{justify-content:center}
 .rcsh{margin:6px 0 16px;display:flex;filter:drop-shadow(0 6px 22px rgba(74,158,255,.55))}
 .rcbt{display:flex;flex-direction:column;gap:6px;margin-top:6px}
 #rcp .rcbt{gap:12px;margin-top:30px;pointer-events:auto}#rcp .rcbt .b{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;max-width:none;margin:0;min-height:54px;padding:0 20px;border-radius:16px;font-size:16px;font-weight:700;letter-spacing:.01em;text-transform:none}
@@ -7585,24 +7586,37 @@ function recapSlides(d){
   S.push(act(d.longa,'SUA CORRIDA MAIS LONGA','#9ee0ff',['#0a8f8a','#031014']));
   if(d.rap&&d.rap.id!==d.longa.id)S.push(act(d.rap,'SUA CORRIDA MAIS RÁPIDA','#ffd37a',['#d9741a','#120803']));
   if(d.nS>=2)S.push({bg:['#118f5a','#03100a'],dur:6500,html:`<div class="rck">CONSTÂNCIA</div>${h2(`${d.s2} de ${d.nS} semanas com 2 corridas ou mais`)}${sub(d.s2/d.nS>=.7?'Isso é o que mais faz um corredor evoluir. Continue assim.':'Cada semana que você aparece conta. Em 2027, é só somar mais uma.')}<div class="rcrow">${d.semBest?`<div><small>Semana mais forte</small><b>${dkF1(d.semBest.km)} km</b></div>`:''}${d.ciclos.length?`<div><small>Ciclos concluídos</small><b>${d.ciclos.length}</b></div>`:''}${d.areas?`<div><small>Áreas dominadas</small><b>${d.areas}</b></div>`:''}</div>`});
-  S.push({bg:['#1f6fe0','#040810'],dur:6500,html:`<div class="rck">SEU NÍVEL</div><div class="rcsh">${nvShield(N.L,120)}</div>${h2('Nível '+N.L)}${sub(`${FAIXA[N.faixa]} · ${d.xp} pontos${d.subiu?`<br>Você subiu ${d.subiu} ${d.subiu===1?'nível':'níveis'} em ${d.ano}.`:''}`)}`});
+  S.push({bg:['#1f6fe0','#040810'],dur:6500,cen:1,html:`<div class="rck">SEU NÍVEL</div><div class="rcsh">${nvShield(N.L,120)}</div>${h2('Nível '+N.L)}${sub(`${FAIXA[N.faixa]} · ${d.xp} pontos${d.subiu?`<br>Você subiu ${d.subiu} ${d.subiu===1?'nível':'níveis'} em ${d.ano}.`:''}`)}`});
   S.push({bg:['#1b6fe0','#04060c'],dur:0,html:`<div class="rck">E AGORA?</div><div class="rcbig sm">${d.ano+1}</div>${sub('Mais um ano de estrada pela frente.<br>O StepOn vai estar com você em cada km.')}<div class="rcbt"><button class="b pri full" onclick="recapCompartilha()">Compartilhar o meu resumo</button><button class="b full" onclick="closeRecap()">Fechar</button><button class="ciclx" onclick="rcGoTo(0)">Rever do começo</button></div>`});
   return S}
 // imagem do resumo do ano (1080x1920, fundo azul escuro) para postar nos stories
-function recapImagem(d){
-  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=CART_F;
+function recapFoto(){return new Promise(r=>{const u=myPic();if(!u)return r(null);const i=new Image();if(!/^data:/.test(u))i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);setTimeout(()=>r(null),4000);i.src=u})}
+async function recapImagem(d){
+  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),F=CART_F,foto=await recapFoto();
   const bg=x.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#1d4fd8');bg.addColorStop(.55,'#0a1a4a');bg.addColorStop(1,'#04060c');x.fillStyle=bg;x.fillRect(0,0,W,H);
   const gl=x.createRadialGradient(W*.7,H*.12,10,W*.7,H*.12,700);gl.addColorStop(0,'rgba(120,190,255,.45)');gl.addColorStop(1,'rgba(120,190,255,0)');x.fillStyle=gl;x.fillRect(0,0,W,H);
-  const nm=((D.athlete||{}).name||'').trim();x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle='rgba(255,255,255,.75)';x.font=`700 38px ${F}`;x.fillText('SEU ANO NA CORRIDA'.replace('SEU','MEU'),90,250);
-  x.fillStyle='#fff';x.font=`900 250px ${F}`;x.fillText(String(d.ano),82,470);
-  if(nm){x.font=`600 48px ${F}`;x.fillStyle='rgba(255,255,255,.85)';x.fillText(nm,90,560)}
-  const L=[['Dias correndo',String(d.dias),'dias'],['Distância',dkF1(d.dist/1000),'km','dist'],['Tempo',String(Math.round(d.mov/3600)),'h','mov'],['Corridas',String(d.n),'','n']];if(d.elev>0)L.push(['Subida acumulada',String(Math.round(d.elev)),'m','elev']);
-  const top=700,rh=170;L.forEach((r,i)=>{const y=top+i*rh;x.font=`500 38px ${F}`;x.fillStyle='rgba(255,255,255,.75)';x.fillText(r[0],90,y);x.font=`850 104px ${F}`;x.fillStyle='#fff';x.fillText(r[1],90,y+104);const w=x.measureText(r[1]).width;if(r[2]){x.font=`700 46px ${F}`;x.fillStyle='rgba(255,255,255,.8)';x.fillText(' '+r[2],90+w,y+104)}
-    const v=r[3]&&d.cmp?d.cmp[r[3]]:null;if(v!=null&&isFinite(v)&&v!==0){const t=(v>0?'▲ ':'▼ ')+Math.abs(v)+'% vs. '+d.cmp.ano;x.font=`700 38px ${F}`;x.textAlign='right';x.fillStyle=v>0?'#7ee2a0':'#ff8f8f';x.fillText(t,W-90,y+96);x.textAlign='left'}});
+  const nm=((D.athlete||{}).name||'').trim();x.textBaseline='alphabetic';x.textAlign='center';
+  // foto de perfil redonda (a do app) com borda branca; sem foto, uma bolinha com a inicial
+  const cx=W/2,cy=250,R=120;x.save();x.beginPath();x.arc(cx,cy,R+8,0,Math.PI*2);x.fillStyle='#fff';x.fill();x.restore();
+  x.save();x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.clip();
+  if(foto){const s=Math.max(2*R/foto.width,2*R/foto.height);x.drawImage(foto,cx-foto.width*s/2,cy-foto.height*s/2,foto.width*s,foto.height*s)}
+  else{x.fillStyle='#2a62ff';x.fillRect(cx-R,cy-R,2*R,2*R);x.fillStyle='#fff';x.font=`800 130px ${F}`;x.fillText((nm||'S').charAt(0).toUpperCase(),cx,cy+46)}
+  x.restore();
+  if(nm){x.font=`700 54px ${F}`;x.fillStyle='#fff';x.fillText(nm,cx,478)}
+  x.font=`700 36px ${F}`;x.fillStyle='rgba(255,255,255,.75)';x.fillText('MEU ANO NA CORRIDA',cx,548);
+  x.fillStyle='#fff';x.font=`900 230px ${F}`;x.fillText(String(d.ano),cx,760);
   const mn=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  if(d.mx>0){const y=top+L.length*rh+10;x.font=`500 38px ${F}`;x.fillStyle='rgba(255,255,255,.75)';x.fillText('Mês mais forte',90,y);x.font=`800 64px ${F}`;x.fillStyle='#fff';x.fillText(mn[d.mf].charAt(0).toUpperCase()+mn[d.mf].slice(1)+' · '+dkF1(d.mx)+' km',90,y+78)}
+  const P=[[['Dias correndo',String(d.dias),'dias',''],['Distância',dkF1(d.dist/1000),'km','dist']],[['Tempo',String(Math.round(d.mov/3600)),'h','mov'],['Corridas',String(d.n),'','n']]];
+  const ult=[];if(d.elev>0)ult.push(['Subida acumulada',String(Math.round(d.elev)),'m','elev']);if(d.mx>0)ult.push(['Mês mais forte',mn[d.mf].charAt(0).toUpperCase()+mn[d.mf].slice(1),'']);
+  if(ult.length)P.push(ult);
+  const top=900,rh=240,cols=[W*.27,W*.73];
+  P.forEach((par,j)=>{const y=top+j*rh,xs=par.length===1?[W/2]:cols;par.forEach((r,i)=>{const px=xs[i];
+    x.font=`500 36px ${F}`;x.fillStyle='rgba(255,255,255,.72)';x.fillText(r[0],px,y);
+    const big=r[1].length>6?72:100;x.font=`850 ${big}px ${F}`;const w1=x.measureText(r[1]).width;x.font=`700 44px ${F}`;const u=r[2]?' '+r[2]:'',w2=x.measureText(u).width,x0=px-(w1+w2)/2;
+    x.textAlign='left';x.font=`850 ${big}px ${F}`;x.fillStyle='#fff';x.fillText(r[1],x0,y+big+6);if(u){x.font=`700 44px ${F}`;x.fillStyle='rgba(255,255,255,.8)';x.fillText(u,x0+w1,y+big+6)}x.textAlign='center';
+    const v=r[3]&&d.cmp?d.cmp[r[3]]:null;if(v!=null&&isFinite(v)&&v!==0){x.font=`700 32px ${F}`;x.fillStyle=v>0?'#7ee2a0':'#ff8f8f';x.fillText((v>0?'▲ ':'▼ ')+Math.abs(v)+'% vs. '+d.cmp.ano,px,y+big+52)}})});
   cartNome(x,W/2,1800,84,'c');return c}
-window.recapCompartilha=async()=>{if(!RC)return;const c=recapImagem(RC.d),b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return toast('NÃO FOI POSSÍVEL GERAR A IMAGEM');
+window.recapCompartilha=async()=>{if(!RC)return;toast('GERANDO A IMAGEM…',1500);const c=await recapImagem(RC.d),b=await new Promise(r=>c.toBlob(r,'image/png'));if(!b)return toast('NÃO FOI POSSÍVEL GERAR A IMAGEM');
   const f=new File([b],'stepon-'+RC.d.ano+'.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Meu '+RC.d.ano+' na corrida'});return}}catch(e){if(e&&e.name==='AbortError')return}
   const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('IMAGEM SALVA')};
@@ -7611,7 +7625,7 @@ function rcShow(i){
   clearTimeout(RC.t);o.classList.remove('pausa');
   o.querySelector('.rcbg').style.background=`radial-gradient(120% 70% at 50% 0%,${s.bg[0]}cc,transparent 70%),${s.bg[1]}`;
   o.querySelector('.rcbs').innerHTML=RC.S.map((x,k)=>`<i class="${k<RC.i?'ok':k===RC.i&&s.dur?'on':k===RC.i?'ok':''}" style="--dur:${s.dur}ms"><b></b></i>`).join('');
-  const st=o.querySelector('.rcst');st.innerHTML=s.html;st.className='rcst';void st.offsetWidth;st.className='rcst in';
+  const st=o.querySelector('.rcst');st.innerHTML=s.html;st.className='rcst'+(s.cen?' cen':'');void st.offsetWidth;st.className='rcst in'+(s.cen?' cen':'');
   st.querySelectorAll('.rcn').forEach(e=>{const v=+e.dataset.v,f=e.dataset.f,t0=performance.now(),F=x=>f==='km1'?dkF1(x):String(Math.round(x));const run=t=>{const p=clamp((t-t0)/1100,0,1),q=1-Math.pow(1-p,3);e.textContent=F(v*q);if(p<1)requestAnimationFrame(run)};requestAnimationFrame(run)});
   RC.t0=Date.now();RC.rest=s.dur;if(s.dur)RC.t=setTimeout(()=>rcGo(1),s.dur)}
 window.rcGo=n=>{if(!RC)return;if(RC.held)return;const j=RC.i+n;if(j>=RC.S.length)return;if(j<0)return rcShow(0);rcShow(j)};
@@ -7682,7 +7696,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-14f'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-14g'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
