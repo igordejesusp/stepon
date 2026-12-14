@@ -7498,7 +7498,7 @@ setTimeout(()=>{try{histMensal()}catch(e){lgErro(e)}try{checaNivel()}catch(e){lg
 setTimeout(()=>{try{if(Array.isArray(CFG.zfc)||LS.get('zfcAsk')||!CFG.athlete||document.querySelector('#sbox .hd')||!D.acts.some(r=>isRun(r)&&(r.hr||r.hrmax)))return;LS.set('zfcAsk',ymd(TODAY()));openSheet(`<div class="hd"><b>Zonas de FC do relógio</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="line-height:1.5;margin:0 0 14px">Hoje as suas zonas de frequência cardíaca são estimadas pela FC máxima (${maxHr()} bpm), então a Zona 5 pode não bater com a do seu relógio. Informe os números do relógio e o app passa a mostrar as mesmas zonas em todas as corridas.</p><button class="b pri full" onclick="closeSheet();openZonasFC()">Igualar às do relógio</button><button class="ciclx" onclick="closeSheet()">Agora não</button>`)}catch(e){lgErro(e)}},9000); // sobe de nível: a comemoração aparece também ao abrir o app
 /* ================= resumo do ano (estilo stories) ================= */
 // aparece a partir de 15/12 (e até o fim de janeiro, referente ao ano que passou). window.RECAP_TESTE força um ano nos testes
-const recapAno=()=>{if(window.RECAP_TESTE)return window.RECAP_TESTE;const t=TODAY(),m=t.getMonth();return (m===11&&t.getDate()>=15)?t.getFullYear():m===0?t.getFullYear()-1:null};
+const recapAno=()=>{if(window.RECAP_TESTE)return window.RECAP_TESTE;const t=TODAY(),m=t.getMonth();if(isIgor()&&m===11)return t.getFullYear(); /* administrador vê o Recap StepOn antes (14/12/2026), para avaliar; os outros só a partir de 15/12 */ return (m===11&&t.getDate()>=15)?t.getFullYear():m===0?t.getFullYear()-1:null};
 // resumo de cada mês fechado, guardado para sempre (o app só lê ~400 dias de corridas): permite comparar com o ano anterior
 function histMensal(){try{const H=LS.get('histM',{}),runs=D.acts.filter(isRun);if(!runs.length)return;
   const ini=ymd(addD(TODAY(),-400)).slice(0,7)+'-01',mk=ymd(TODAY()).slice(0,7),by={};
@@ -7529,7 +7529,7 @@ const rcN=(v,fmt)=>`<span class="rcn" data-v="${v}" data-f="${fmt||''}">0</span>
 function recapSlides(d){
   const nm=((D.athlete||{}).name||'').split(' ')[0],N=nivelXp(d.xp),pic=D.athlete&&D.athlete.pic,S=[];
   const h2=t=>`<h2 class="rch">${t}</h2>`,sub=t=>`<p class="rcs">${t}</p>`;
-  S.push({bg:['#1b6fe0','#04060c'],dur:5500,html:`<div class="rcav">${pic?`<img src="${esc(pic)}" alt="">`:`<b>${esc((nm||'S').charAt(0))}</b>`}</div><div class="rck">SEU ANO NA CORRIDA</div><div class="rcbig">${d.ano}</div>${sub(nm?`${esc(nm)}, vem ver o que você fez.`:'Vem ver o que você fez.')}`});
+  S.push({bg:['#1b6fe0','#04060c'],dur:5500,html:`<div class="rcav">${pic?`<img src="${esc(pic)}" alt="">`:`<b>${esc((nm||'S').charAt(0))}</b>`}</div><div class="rck">RECAP STEPON</div><div class="rcbig">${d.ano}</div>${sub(nm?`${esc(nm)}, vem ver o que você fez.`:'Vem ver o que você fez.')}`});
   const pil=k=>{const v=d.cmp&&d.cmp[k];if(v==null||!isFinite(v)||v===0)return '';return `<span class="rcp ${v>0?'up':'dn'}"><svg viewBox="0 0 24 24"><path d="${v>0?'M12 6l7 11H5z':'M12 18L5 7h14z'}"/></svg>${Math.abs(v)}%<small>vs. ${d.cmp.ano}</small></span>`};
   S.push({bg:['#2a62ff','#05070f'],dur:7000,html:`<div class="rck">NO TOTAL</div><div class="rcgl">
     <div><span><small>Dias correndo</small><b>${rcN(d.dias)}</b></span>${pil('dias')}</div>
@@ -7583,12 +7583,12 @@ window.openRecap=(ano,cu)=>{let d,S;if(cu){d=cu.d;S=cu.S}else{ano=ano||recapAno(
   const o=document.createElement('div');o.id='rcp';o.innerHTML=`<div class="rcbg"></div><div class="rcz"><i></i><i></i></div><div class="rctop"><div class="rcbs"></div><div class="rchd"><span>STEPON</span><button onclick="closeRecap()" aria-label="Fechar">✕</button></div></div><div class="rcst"></div>`;
   document.body.appendChild(o);
   o.querySelectorAll('.rcz i').forEach((z,k)=>{z.addEventListener('pointerdown',()=>rcPausa(1));['pointerup','pointercancel','pointerleave'].forEach(ev=>z.addEventListener(ev,()=>{if(RC&&RC.hold)rcPausa(0)}));z.addEventListener('click',()=>rcGo(k?1:-1))});
-  if(cu){if(cu.marca)cu.marca()}else{LS.set('rcpVisto'+ano,1);try{const i=NT.items.find(x=>x.id==='rcp:'+ano);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}}catch(e){lgErro(e)}}
+  if(cu){if(cu.marca)cu.marca()}else{LS.set('rcrVisto'+ano,1);try{const i=NT.items.find(x=>x.id==='rcr:'+ano);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}}catch(e){lgErro(e)}}
   rcShow(0)};
 // cartão no Início: antes de ver ele chama atenção; depois de visto desce para o fim da página
-function recapCard(visto){const ano=recapAno();if(!ano||!!LS.get('rcpVisto'+ano)!==!!visto)return '';const d=recapDados(ano);if(!d)return '';
-  return visto?`<div class="card tap" onclick="openRecap(${ano})"><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="font-size:22px">🏁</span><div style="flex:1;min-width:0"><b style="color:var(--hi)">Rever o seu ${ano} na corrida</b></div><span class="dim" style="font-size:18px">›</span></div></div>`
-  :`<div class="card rcc" onclick="openRecap(${ano})"><div class="rccg"></div><div class="rck">NOVIDADE</div><h2>Seu ${ano} na corrida chegou</h2><p>${dkF1(d.dist/1000)} km, ${d.n} corridas e muita história. Toque para ver o seu ano.</p><span class="rccb">Ver meu resumo</span></div>`}
+function recapCard(visto){const ano=recapAno();if(!ano||!!LS.get('rcrVisto'+ano)!==!!visto)return '';const d=recapDados(ano);if(!d)return '';
+  return visto?`<div class="card tap" onclick="openRecap(${ano})"><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="font-size:22px">🏁</span><div style="flex:1;min-width:0"><b style="color:var(--hi)">Rever o seu Recap StepOn ${ano}</b></div><span class="dim" style="font-size:18px">›</span></div></div>`
+  :`<div class="card rcc" onclick="openRecap(${ano})"><div class="rccg"></div><div class="rck">NOVIDADE</div><h2>Seu Recap StepOn ${ano} chegou</h2><p>${dkF1(d.dist/1000)} km, ${d.n} corridas e muita história. Toque para ver o seu ano.</p><span class="rccb">Ver meu resumo</span></div>`}
 /*SEMANA*/
 /* ================= Resumo da semana (do domingo às 18h até a segunda à noite) ================= */
 function semanaIni(){if(window.SEMANA_TESTE)return window.SEMANA_TESTE;const t=new Date(),dw=t.getDay(),h=t.getHours();if(dw===0&&h>=18)return ymd(monday(TODAY()));if(dw===1)return ymd(addD(monday(TODAY()),-7));return null}
@@ -7629,7 +7629,7 @@ window.semCompartilha=async()=>{if(!RC||!RC.semana)return;const c=semanaImagem(R
 function semanaCard(){const d=semanaDados();if(!d||LS.get('wkVisto'+d.ini))return '';
   return `<div class="card rcc" onclick="openSemana()"><div class="rccg"></div><div class="rck">SUA SEMANA</div><h2>Sua semana chegou</h2><p>${dkF1(d.dist/1000)} km em ${d.n} ${d.n===1?'corrida':'corridas'}. Toque para ver como foi.</p><span class="rccb">Ver minha semana</span></div>`}
 function semanaAviso(){try{const d=semanaDados();if(!d||!D.acts||!D.acts.length)return;if(ntAdd('wk:'+d.ini,'conquista','Sua semana na corrida chegou',dkF1(d.dist/1000)+' km em '+d.n+(d.n===1?' corrida':' corridas')+'. Veja o resumo.',{go:{k:'semana'},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){lgErro(e)}}
-function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length||!recapDados(ano))return;if(ntAdd('rcp:'+ano,'conquista','Seu '+ano+' na corrida chegou','Veja o resumo do seu ano em corrida',{go:{k:'recap',a:ano},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){lgErro(e)}}
+function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length||!recapDados(ano))return;if(ntAdd('rcr:'+ano,'conquista','Seu Recap StepOn '+ano+' chegou','Veja o resumo do seu ano em corrida',{go:{k:'recap',a:ano},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){lgErro(e)}}
 
 // rede de segurança de formatação: número com ponto decimal junto de unidade (km, min, bpm, %, "/ 18.5") vira vírgula no texto visível (pt-BR)
 (()=>{const re=/(\d)\.(\d+)(?=\s*(?:km|m\b|min\b|h\b|s\b|bpm|%|pts|ha\b|spm|°|kcal)|\s*\/\s*\d)/g,
@@ -7640,7 +7640,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-14b'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-14c'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
