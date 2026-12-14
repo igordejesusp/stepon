@@ -1039,6 +1039,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .tzt{font-size:19px}
 .esc.tint .cql{fill:color-mix(in srgb,var(--cq2) 55%,#0c0e11);stroke:color-mix(in srgb,var(--cq1) 55%,#1a1d22)}.esc.tint .cqlt{fill:color-mix(in srgb,var(--cq1) 62%,#2a2f37)}.esc.tint .cqlz{fill:var(--cq1);opacity:.25}
 .dkmk{position:absolute;top:50px;bottom:24px;left:calc((100% - 46px)*var(--f));width:2px;margin-left:-1px;background:rgba(255,255,255,.75);border-radius:1px;pointer-events:none}.dksel{cursor:pointer}
+.rcc.rcn{background:linear-gradient(135deg,#4a9eff 0%,#1f5fd0 42%,#0a1c4d 100%);border:0;border-radius:22px;padding:22px 20px 20px}.rcc.rcn h2{margin:0 0 10px;font-size:23px;line-height:1.2;font-weight:800;letter-spacing:-.01em}.rcc.rcn p{margin:0;color:rgba(255,255,255,.88);font-size:16px;line-height:1.4;max-width:92%}.rcc.rcn .rccb{display:block;margin-top:26px;text-transform:uppercase;padding:0;background:none;border-radius:0;color:#fff;font-weight:800;font-size:15px;letter-spacing:.06em}.rcc.rcn .rccl{position:absolute;right:20px;bottom:20px;width:58px;height:58px}
 .calleg{text-align:center;margin:16px 0 4px;font-size:12px}.calleg a{color:var(--dim);cursor:pointer;opacity:.8}
 #sheet .kc svg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (min-width:760px){.week .day{border-left:1px solid var(--line);border-top:4px solid var(--k,transparent)}}
@@ -7588,7 +7589,7 @@ window.openRecap=(ano,cu)=>{let d,S;if(cu){d=cu.d;S=cu.S}else{ano=ano||recapAno(
 // cartão no Início: antes de ver ele chama atenção; depois de visto desce para o fim da página
 function recapCard(visto){const ano=recapAno();if(!ano||!!LS.get('rcrVisto'+ano)!==!!visto)return '';const d=recapDados(ano);if(!d)return '';
   return visto?`<div class="card tap" onclick="openRecap(${ano})"><div class="row" style="flex-wrap:nowrap;gap:12px"><span style="font-size:22px">🏁</span><div style="flex:1;min-width:0"><b style="color:var(--hi)">Rever o seu Recap StepOn ${ano}</b></div><span class="dim" style="font-size:18px">›</span></div></div>`
-  :`<div class="card rcc" onclick="openRecap(${ano})"><div class="rccg"></div><div class="rck">NOVIDADE</div><h2>Seu Recap StepOn ${ano} chegou</h2><p>${dkF1(d.dist/1000)} km, ${d.n} corridas e muita história. Toque para ver o seu ano.</p><span class="rccb">Ver meu resumo</span></div>`}
+  :`<div class="card rcc rcn" onclick="openRecap(${ano})"><h2>Confira seu Recap de ${ano}</h2><p>${dkF1(d.dist/1000)} km, ${d.n} corridas e muita história. Toque para ver o seu ano.</p><span class="rccb">VER MEU RESUMO</span><svg class="rccl" viewBox="0 0 100 100" aria-hidden="true"><path d="M66 24 L27 35 L73 65 L14 79" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="butt" stroke-linejoin="round"/><circle cx="87" cy="18.5" r="8.5" fill="#fff"/></svg></div>`}
 /*SEMANA*/
 /* ================= Resumo da semana (do domingo às 18h até a segunda à noite) ================= */
 function semanaIni(){if(window.SEMANA_TESTE)return window.SEMANA_TESTE;const t=new Date(),dw=t.getDay(),h=t.getHours();if(dw===0&&h>=18)return ymd(monday(TODAY()));if(dw===1)return ymd(addD(monday(TODAY()),-7));return null}
@@ -7629,7 +7630,7 @@ window.semCompartilha=async()=>{if(!RC||!RC.semana)return;const c=semanaImagem(R
 function semanaCard(){const d=semanaDados();if(!d||LS.get('wkVisto'+d.ini))return '';
   return `<div class="card rcc" onclick="openSemana()"><div class="rccg"></div><div class="rck">SUA SEMANA</div><h2>Sua semana chegou</h2><p>${dkF1(d.dist/1000)} km em ${d.n} ${d.n===1?'corrida':'corridas'}. Toque para ver como foi.</p><span class="rccb">Ver minha semana</span></div>`}
 function semanaAviso(){try{const d=semanaDados();if(!d||!D.acts||!D.acts.length)return;if(ntAdd('wk:'+d.ini,'conquista','Sua semana na corrida chegou',dkF1(d.dist/1000)+' km em '+d.n+(d.n===1?' corrida':' corridas')+'. Veja o resumo.',{go:{k:'semana'},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){lgErro(e)}}
-function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length||!recapDados(ano))return;if(ntAdd('rcr:'+ano,'conquista','Seu Recap StepOn '+ano+' chegou','Veja o resumo do seu ano em corrida',{go:{k:'recap',a:ano},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){lgErro(e)}}
+function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length||!recapDados(ano))return;if(ntAdd('rcr:'+ano,'conquista','Confira seu Recap de '+ano,'Veja o resumo do seu ano em corrida',{go:{k:'recap',a:ano},av:{k:'me'}})){ntSave();sinoIcone()}}catch(e){lgErro(e)}}
 
 // rede de segurança de formatação: número com ponto decimal junto de unidade (km, min, bpm, %, "/ 18.5") vira vírgula no texto visível (pt-BR)
 (()=>{const re=/(\d)\.(\d+)(?=\s*(?:km|m\b|min\b|h\b|s\b|bpm|%|pts|ha\b|spm|°|kcal)|\s*\/\s*\d)/g,
@@ -7640,7 +7641,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-14c'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-14d'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
