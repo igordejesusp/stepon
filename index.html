@@ -2724,22 +2724,23 @@ function agrupaPassos(steps){const out=[];let i=0;
 const DIAL=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
 // ---------- Preparação e combustível: regras do arquivo 08 da memória do treinador (15/12/2026) ----------
 // bloco recolhido no detalhe do treino; só aparece quando a regra pede. Orientação geral, em faixas, sem dose individual.
-// ---------- figuras do bloco "Preparação": bonecos de traços, cinza/branco com as setas em azul (desenhados aqui, sem imagens de terceiros) ----------
+// ---------- figuras do bloco "Preparação": pictogramas cheios (cabeça redonda, tronco e membros grossos), brancos/cinza, com as setas em azul ----------
+// padrão para qualquer exercício novo: pfC(cabeça x,y, tronco, membros, extra) e as setas com pfSeta(caminho, ponta x,y, ângulo)
 const PF_A='#4a9eff';
-const pfL=d=>`<path d="${d}"/>`,pfH=(x,y)=>`<circle cx="${x}" cy="${y}" r="7" fill="none"/>`;
-const pfAh=(x,y,g)=>`<path d="M0 0L-8 -4.5L-8 4.5Z" transform="translate(${x} ${y}) rotate(${g})" fill="${PF_A}" stroke="none"/>`;
-const pfSeta=(d,x,y,g)=>`<path d="${d}" stroke="${PF_A}" stroke-width="3.2" fill="none"/>${pfAh(x,y,g)}`;
-const pfPose=(o,ox)=>`<g transform="translate(${ox} 0)"><path d="M16 93H84" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/>${o}</g>`;
+const pfC=(hx,hy,tr,mb,ex)=>`<circle cx="${hx}" cy="${hy}" r="8.5" fill="currentColor" stroke="none"/><path d="${tr}" stroke-width="12"/><path d="${mb}" stroke-width="9"/>${ex||''}`;
+const pfSeta=(d,x,y,g)=>`<path d="${d}" stroke="${PF_A}" stroke-width="4.2" fill="none"/><path d="M0 0L-11 -6.5L-11 6.5Z" transform="translate(${x} ${y}) rotate(${g})" fill="${PF_A}" stroke="${PF_A}" stroke-width="1.5"/>`;
+const pfPose=(o,ox)=>`<g transform="translate(${ox} 0)"><path d="M14 94H86" stroke="currentColor" stroke-opacity=".25" stroke-width="2.5"/>${o}</g>`;
+const PF_PE='M50 54L58 72V90H67M50 54L42 72L40 90H49'; // pernas em pé
 const PF_FIG={
-  balanco:[`${pfH(50,13)}${pfL('M50 22V52M50 52V72V92H58M50 26L64 34L82 33')}${pfL('M50 52L40 70L30 86')}<path d="M88 14V93" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>${pfSeta('M32 62Q56 36 74 56',74,56,60)}`,
-           `${pfH(50,13)}${pfL('M50 22V52M50 52V72V92H58M50 26L64 34L82 33')}${pfL('M50 52L64 64L77 73')}<path d="M88 14V93" stroke="currentColor" stroke-opacity=".35" stroke-width="3"/>`],
-  agacha:[`${pfH(50,13)}${pfL('M50 22V52M50 52L47 72V92H56M50 26L44 42L45 56')}${pfSeta('M80 30V62',80,66,90)}`,
-          `${pfH(61,29)}${pfL('M56 38L45 63M45 63L71 67L65 92H75M56 40L84 42')}`],
-  afundo:[`${pfH(50,13)}${pfL('M50 22V52M50 52L47 72V92H56M50 26L58 40L64 32')}${pfSeta('M80 34V68',80,72,90)}`,
-          `${pfH(58,14)}${pfL('M58 23V56M58 56L80 66V92H89M58 56L40 80L22 90M58 28L86 30M58 28L30 28')}${pfSeta('M34 44Q58 62 82 44',82,44,-55)}`],
-  joelho:[`${pfH(50,13)}${pfL('M50 22V52M50 52V72V92H58M50 26L44 42L46 54')}${pfSeta('M78 74V48',78,44,-90)}`,
-          `${pfH(50,13)}${pfL('M50 22V52M50 52V72V92H58M50 52L70 54V74H78M50 26L62 38L74 30M50 26L40 38L34 28')}`]};
-const pfFig=k=>{const f=PF_FIG[k];return `<svg viewBox="0 0 200 100" class="pfg" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true">${pfPose(f[0],0)}${pfPose(f[1],100)}</svg>`};
+  balanco:[pfC(50,13,'M50 29V52',`M50 54L51 72V90H60M50 54L40 72L29 86M50 33L68 40L84 38`,`<path d="M91 12V94" stroke="currentColor" stroke-opacity=".4" stroke-width="4"/>${pfSeta('M30 64Q56 34 76 58',76,58,62)}`),
+           pfC(50,13,'M50 29V52',`M50 54L51 72V90H60M50 54L65 66L80 76M50 33L68 40L84 38`,`<path d="M91 12V94" stroke="currentColor" stroke-opacity=".4" stroke-width="4"/>`)],
+  agacha:[pfC(50,13,'M50 29V52',`${PF_PE}M50 33L36 45L34 58M50 33L64 45L66 58`,pfSeta('M82 30V62',82,70,90)),
+          pfC(62,25,'M57 36L45 59',`M45 61L73 64L67 90H78M57 38L86 40`)],
+  afundo:[pfC(50,13,'M50 29V52',`${PF_PE}M50 33L57 43L65 36`,pfSeta('M82 30V62',82,70,90)),
+          pfC(58,13,'M58 29V52',`M58 54L81 66V90H90M58 54L42 78L24 88M58 34L86 36M58 34L30 32`,pfSeta('M34 48Q58 64 84 46',84,46,-40))],
+  joelho:[pfC(50,13,'M50 29V52',`${PF_PE}M50 33L36 45L34 58M50 33L64 45L66 58`,pfSeta('M80 76V50',80,42,-90)),
+          pfC(50,13,'M50 29V52',`M50 54V72V90H59M50 54L72 56V77H82M50 33L63 44L75 35M50 33L38 44L32 33`)]};
+const pfFig=k=>{const f=PF_FIG[k];return `<svg viewBox="0 0 200 100" class="pfg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="true">${pfPose(f[0],0)}${pfPose(f[1],100)}</svg>`};
 const PF_EX=[['balanco','Balanço de pernas','10 para cada lado, apoiado em uma parede'],['agacha','Agachamento livre','10 repetições, descendo com o peito aberto'],['afundo','Afundo com giro','6 para cada lado: desça no afundo e gire o tronco para o lado da perna da frente'],['joelho','Elevação de joelhos / skipping leve','2 × 20 m, de forma leve']];
 function prepRegras(nx){
   if(!nx||nx.off)return null;const kd=tipoKind(nx);if(kd==='desc'||kd==='prova'||kd==='cam')return null;
@@ -7771,7 +7772,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-15d'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-15e'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
