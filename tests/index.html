@@ -74,6 +74,15 @@ async function rodar(){
   teste('nenhum passo do longão passa de 4 km nem de 33% (fora o primeiro com histórico forte)',()=>{const L=longos(base27).slice(0,4);for(let i=1;i<L.length;i++){ok(L[i]-L[i-1]<=4.01,'passo de '+(L[i]-L[i-1])+' km');ok((L[i]-L[i-1])/L[i-1]<=.33,'passo de '+((L[i]-L[i-1])/L[i-1]*100).toFixed(0)+'%')}});
   teste('classe da carga: exigente para o Igor, acima do recomendado para quem corre 6 km',()=>{igual(E("genPlan("+base27+").via.classe"),'exigente');igual(E("genPlan({...("+base27+"),Lb:6,L0:6,L12:6,cons:4,risco:'limite'}).via.classe"),'alem')});
   teste('em "além do limite" o plano é montado no máximo de 33% e o pico fica abaixo do ideal',()=>{const v=E("genPlan({...("+base27+"),Lb:6,L0:6,L12:6,cons:4,risco:'limite'}).via");ok(v.Lreach<v.Lp,'deveria ficar abaixo do pico ideal');const L=E("genPlan({...("+base27+"),Lb:6,L0:6,L12:6,cons:4,risco:'limite'}).filter(p=>p.tipo==='longo').map(p=>p.km)");ok(Math.max(...L)===v.Lreach,'plano e aviso devem concordar')});
+  teste('termo de responsabilidade: carga acima do recomendado pede aceite; confortável e exigente não',()=>{
+    const alem="{...("+base27+"),Lb:6,L0:6,L12:6,cons:4,risco:'limite'}",conf="{...("+base27+"),obj:{tipo:'prova',rotulo:'27 km',d:27,alvo:null,data:'2027-03-21'},risco:'conforto'}";
+    igual(E("termoFalta("+alem+")"),true);
+    igual(E("termoFalta({...("+alem+"),termo:{em:'2026-12-15',cl:'alem',v:1}})"),false);
+    igual(E("termoFalta("+conf+")"),false);
+    igual(E("termoFalta("+base27+")"),false) /* o ciclo do Igor é 'exigente': dentro do recomendado, sem termo */;
+    igual(E("viaHtml({viaOk:true,termoKey:''},"+alem+",'X()').includes('TERMO DE RESPONSABILIDADE')"),true);
+    igual(E("viaHtml({},"+conf+",'X()').includes('TERMO DE RESPONSABILIDADE')"),false);
+    ok(!E("viaCampos({viaOk:true,termoKey:'x'},"+alem+").termo"),'chave errada não pode gravar o aceite')});
   teste('mais prazo deixa a carga confortável e entram semanas leves',()=>{const pf="{...("+base27+"),obj:{tipo:'prova',rotulo:'27 km',d:27,alvo:null,data:'2027-03-21'},risco:'conforto'}";igual(E("genPlan("+pf+").via.classe"),'conforto');const P=E("genPlan("+pf+").filter(p=>p.tipo==='longo').map(p=>p.titulo)");ok(P.length>=12,'ciclo longo')});
   teste('plano antigo (sem regras novas): longão sobe devagar, no máximo ~12% por semana',()=>{const L=E("genPlan({...("+base27+"),rg:undefined}).filter(p=>p.tipo==='longo'||p.tipo==='prova').map(p=>p.km)");igual(L,[8,9,10,9,11,27]) /* 13/12/2026: no plano antigo o longão sobe no máximo ~12% por semana (antes +1,5 km fixo) */});
   teste('a maior corrida do Intervals vale mais que a digitada, e só confirmada passa dela',()=>{const H="{L30:8,L12:21,cons:12,n:30}";igual(E("l12Efetivo('15',false,"+H+")"),21);igual(E("l12Efetivo('30',false,"+H+")"),21);igual(E("l12Efetivo('30',true,"+H+")"),30);igual(E("l12Efetivo('',false,"+H+")"),21)});

@@ -1920,18 +1920,29 @@ function viaHtml(a,pf,cont){
   const sug=datas.exigente?`<p class="empty" style="margin-top:8px">Para ficar na faixa <b>exigente</b>, a prova precisaria ser em <b style="color:var(--hi)">${fmtD(datas.exigente)}</b>${datas.conforto&&datas.conforto!==datas.exigente?` (e em ${fmtD(datas.conforto)} seria confortável)`:''}.</p><button class="b" style="margin-top:6px" onclick="viaData('${datas.exigente}')">Usar a data ${fmtD(datas.exigente)}</button>`:'';
   if(lg[0]&&lg[0].km>V.Lb*1.34&&V.ext>V.Lb)msg+=` Como você já correu ${kt(H.L12)} km antes e vem constante, o primeiro longão sobe mais (${kt(lg[0].km)} km); os seguintes seguem com os aumentos acima.`;
   const nut=M.d>21?`<p class="empty" style="margin-top:10px">Acima de 21 km a prova costuma passar de 2 horas: o plano marca um <b style="color:var(--hi)">longão de ensaio</b> para treinar hidratação e alimentação, e um lembrete para combinar o apoio da equipe.</p>`:'';
+  const tk=viaTermoKey(V),pedeTermo=cl==='limite'||cl==='alem',termoOk=a.termoKey===tk;
+  const pct=cl==='alem'?'mais de 33%':'até 33%';
+  const termo=pedeTermo&&(!ac||a.viaOk)?`<div class="card alert" style="margin-top:10px"><div class="lbl" style="color:var(--red)">TERMO DE RESPONSABILIDADE</div>
+    <p class="empty" style="margin-top:6px;color:var(--txt);line-height:1.5">Este plano pede aumentos de longão de ${pct} por semana, acima do que o StepOn recomenda. A gente monta o treino com base no objetivo que você escolheu, mas esta carga não é aconselhável para qualquer pessoa e aumenta o risco de dor, lesão e sobrecarga.</p>
+    <p class="empty" style="margin-top:8px;color:var(--txt);line-height:1.5">Ao continuar, eu declaro que:</p>
+    <ul class="empty" style="margin:6px 0 0 18px;color:var(--txt);line-height:1.5"><li>escolhi este objetivo e este prazo por minha conta e risco;</li><li>sei que o plano é uma orientação geral e não substitui um médico nem um profissional de educação física;</li><li>vou diminuir o ritmo ou parar e procurar um profissional se sentir dor ou mal-estar;</li><li>assumo a responsabilidade por esta escolha e o StepOn não responde por lesões ou problemas de saúde que venham dela.</li></ul>
+    <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin-top:14px"><input type="checkbox" ${termoOk?'checked':''} onchange="viaSet('termoKey',this.checked?'${tk}':'')" style="width:22px;height:22px;flex:none;margin:0"><span style="color:var(--txt);line-height:1.4;font-size:15px"><b>Li e concordo.</b> Quero montar o plano assim mesmo.</span></label></div>`:'';
   let fim;
   if(ac&&!a.viaOk)fim=`<button class="b pri full" style="margin-top:14px" onclick="viaSet('viaOk',true)">Montar assim mesmo, no limite de 33%</button><button class="b full" style="margin-top:8px" onclick="${a===OB.a?'obGo(-1)':'ciGo(-1)'}">Voltar e mudar o objetivo</button>`;
-  else fim=`<button class="b pri full" style="margin-top:14px" onclick="${cont}">${ac?'Continuar com a carga no limite':'Continuar'}</button>`;
+  else fim=`<button class="b pri full" style="margin-top:14px" ${pedeTermo&&!termoOk?'disabled':''} onclick="${cont}">${ac?'Continuar com a carga no limite':pedeTermo?'Aceitar e continuar':'Continuar'}</button>${pedeTermo&&!termoOk?'<p class="empty" style="margin-top:8px;text-align:center">Marque o termo acima para continuar.</p>':''}`;
   return `<div class="obh">Sua carga até a prova</div><p class="obp">${esc(M.n)}${M.data?' · prova em '+fmtD(M.data):''} · ${V.N} semanas</p>
   <div class="card"><div class="lbl">Qual foi a sua maior corrida nos últimos 12 meses? (km)</div><input id="via-l12" class="inp" inputmode="decimal" placeholder="Ex.: 21" value="${esc(a.l12txt||'')}" onchange="viaSet('l12txt',this.value)" style="margin-top:6px"><p class="empty" style="margin-top:8px">${chk}</p>${nota}</div>
   <div class="card ${ac?'alert':'cur'}" style="margin-top:10px"><div class="lbl" style="color:${ac?'var(--red)':'var(--blue)'}">${VIA_TXT[cl].toUpperCase()}</div><p class="empty" style="margin-top:6px;color:var(--txt);line-height:1.5">${msg}</p>${ac&&a.viaOk?'<p class="empty" style="margin-top:8px"><b style="color:var(--hi)">Combinado.</b> O plano será montado no limite de 33% por semana.</p>':''}${ac&&!a.viaOk?sug:''}</div>
-  <div class="sec">LONGÕES ATÉ A PROVA</div>${bars}${nut}${fim}`}
+  <div class="sec">LONGÕES ATÉ A PROVA</div>${bars}${nut}${termo}${fim}`}
+const viaTermoKey=V=>V?V.Lp+'|'+V.N:'';
+const termoFalta=p=>{try{const g=genPlan({...p,risco:'limite'}).via;return !!g&&(g.classe==='limite'||g.classe==='alem')&&!p.termo}catch(e){lgErro(e);return false}};
 window.viaSet=(k,v)=>{const a=window._viaA;if(!a)return;a[k]=v;if(k==='l12txt')a.l12conf=false;(window._viaRe||rOB)()};
-window.viaData=iso=>{const a=window._viaA;if(!a)return;if(a===OB.a){const o={...(OB.obj||a.obj),data:iso};OB.obj=o;a.obj=o}else{const base=a.meta==='same'&&PF&&PF.obj?PF.obj:a.obj;a.obj={...base,data:iso};if(a.meta==='same')a.meta='x'}a.viaOk=false;(window._viaRe||rOB)()};
+window.viaData=iso=>{const a=window._viaA;if(!a)return;if(a===OB.a){const o={...(OB.obj||a.obj),data:iso};OB.obj=o;a.obj=o}else{const base=a.meta==='same'&&PF&&PF.obj?PF.obj:a.obj;a.obj={...base,data:iso};if(a.meta==='same')a.meta='x'}a.viaOk=false;a.termoKey='';(window._viaRe||rOB)()};
 // campos das regras novas de longão que o questionário e o ciclo gravam no plano
 function viaCampos(a,pf){const H=histLongao(),o={rg:2,Lb:H.L30>0?H.L30:(pf.L0||0),L12:l12Efetivo(a&&a.l12txt,a&&a.l12conf,H),cons:H.cons};
-  const g=genPlan({...pf,...o,risco:'limite'}).via;o.risco=g?(g.classe==='alem'?'limite':g.classe):'limite';return o}
+  const g=genPlan({...pf,...o,risco:'limite'}).via;o.risco=g?(g.classe==='alem'?'limite':g.classe):'limite';
+  if(g&&(g.classe==='limite'||g.classe==='alem')&&a&&a.termoKey&&a.termoKey===viaTermoKey(g))o.termo={em:ymd(TODAY()),cl:g.classe,v:1}; // aceite do termo de responsabilidade (carga acima do recomendado)
+  return o}
 const viaOn=pf=>{try{return !!genPlan({...pf,rg:2,risco:'limite'}).via}catch(e){lgErro(e);return false}};
 const q0=(resto,k)=>clamp(resto/Math.max(1,k)*1.15,3,10);
 function genPlan(pf){
@@ -3239,7 +3250,7 @@ function rMais(soTres){
   <div class="row" style="margin-top:10px;gap:8px"><button class="b sm pri" onclick="sync(1)">Sincronizar tudo</button><button class="b sm" onclick="diagRelogio()">Testar envio ao relógio</button></div>${trocaRel(mc)}</div>`;
   if(PF){const M=metaDe(PF),P=baseTemplate(),Z=zonesFor(PF.V),ld=PF.dias.includes(PF.longo)?PF.longo:PF.dias[0];
     const kv=(t,v)=>`<div class="kv"><span>${t}</span><b>${v}</b></div>`;
-    h+=`<div class="sec">MEU PLANO</div><div class="lst" style="margin-top:4px">${kv('Meta',M.n)}${kv('Duração',P.length?fmtD(P[0].date)+' a '+fmtD(P[P.length-1].date):'--')}${kv('Dias de treino',ORD.filter(d=>PF.dias.includes(d)).map(d=>DOW[d]).join(' · '))}${kv('Dia do longão',DNOME[ld])}${kv('Ritmo leve',fmtP(Z.E[0])+'–'+fmtP(Z.E[1])+'/km')}${kv('Nível do plano',['Iniciante','Intermediário','Avançado'][nivelDe(PF)])}${M.alvo&&M.d?kv('Ritmo-alvo da prova',fmtP(M.alvo/M.d)+'/km'):''}</div>
+    h+=`<div class="sec">MEU PLANO</div><div class="lst" style="margin-top:4px">${kv('Meta',M.n)}${kv('Duração',P.length?fmtD(P[0].date)+' a '+fmtD(P[P.length-1].date):'--')}${kv('Dias de treino',ORD.filter(d=>PF.dias.includes(d)).map(d=>DOW[d]).join(' · '))}${kv('Dia do longão',DNOME[ld])}${kv('Ritmo leve',fmtP(Z.E[0])+'–'+fmtP(Z.E[1])+'/km')}${kv('Nível do plano',['Iniciante','Intermediário','Avançado'][nivelDe(PF)])}${M.alvo&&M.d?kv('Ritmo-alvo da prova',fmtP(M.alvo/M.d)+'/km'):''}${PF.termo?kv('Termo de carga','aceito em '+fmtD(PF.termo.em)):''}</div>
     ${M.alvo&&M.d?`<p class="empty" style="margin-top:14px;color:var(--txt);line-height:1.55">${kmTxt(M.d)} km em ${fmtT(M.alvo)}${M.data?' · dia '+fmtD(M.data):''}.${PF.Vsrc==='chute'&&!Object.keys(PF.tests||{}).length?' O teste de 1 km do plano vai medir o seu ritmo atual.':` Hoje a sua previsão é ${fmtP(predict(PF.V,M.dist)/M.d)}/km.`}</p>`:''}
     <p class="empty" style="margin-top:12px;line-height:1.55">O volume sobe no máximo 8% por semana e, a cada 4 semanas, vem uma semana mais leve para o corpo assimilar. Cada treino de qualidade se repete por 2 semanas antes de subir de degrau, e a cada 8 semanas o app marca um teste de 1 km para recalibrar os seus ritmos.</p>
     <button class="b full" style="margin-top:16px" onclick="redoPlan()">Mudar meu objetivo</button>`}
@@ -4986,7 +4997,7 @@ window.obUsaObj=()=>{const o={...(OB.obj||{})},v=id=>($('#'+id)||{}).value||'';
 window.obSet=(k,v)=>{if(OB.a)OB.a[k]=v;else OB[k]=v;obGo(1)};
 window.obDia=d=>{const a=OB.a;a.dias=a.dias.includes(d)?a.dias.filter(x=>x!==d):a.dias.concat(d);a.longo=ORD.filter(x=>a.dias.includes(x)).pop(); rOB()}; // o longão fica no último dia escolhido da semana (ex.: ter, qui e dom → domingo)
 window.obConn=async()=>{const a=await connTry();if(!a)return;saveCfg();LS.set('recria',Date.now());toast('CONECTADO // '+(a.name||''),2500);OB={i:0,a:null};await sync(0)};
-window.obDone=()=>{OBT='';srvPost('/onb',{passo:'pronto'}).catch(()=>{});PF=obPF();LS.set('pf',PF);OB={i:0,a:null};
+window.obDone=()=>{const pn=obPF();if(termoFalta(pn))return toast('Aceite o termo de responsabilidade para continuar',3500);OBT='';srvPost('/onb',{passo:'pronto'}).catch(()=>{});PF=pn;LS.set('pf',PF);OB={i:0,a:null};
   // a meta do objetivo entra (ou é atualizada) nos Desafios
   const M=metaDe(PF),P=genPlan(PF);
   if(M&&M.d){const L=metas().filter(x=>x.id!=='plano');L.push({id:'plano',tipo:'corrida',nome:M.n.toUpperCase(),dist:M.dist,...(M.alvo?{tempo:M.alvo}:{}),ini:PF.inicio,fim:P.length?P[P.length-1].date:PF.inicio});L.sort((a,b)=>a.fim<b.fim?-1:1);LS.set('metas',L)}
@@ -5224,7 +5235,7 @@ function ciRender(){
       <button class="b pri full" style="margin-top:14px" onclick="ciDone()">${CIC.meio?'Começar o novo ciclo':'Criar meu próximo ciclo'}</button>`}}
   openSheet(h,1);
   const b=$('#sbox .shfx button');if(b){b.removeAttribute('onclick');b.onclick=e=>{e.preventDefault();ciGo(-1)}}}
-window.ciDone=()=>{const pf=cicloPF(CIC.a);delete pf.notas;const c=CIC.a.c||{};PF=pf;LS.set('pf',PF);if(c.fim)LS.set('ciclo',{fim:c.fim,feito:1,ate:'9999'});
+window.ciDone=()=>{const pf=cicloPF(CIC.a);if(termoFalta(pf))return toast('Aceite o termo de responsabilidade para continuar',3500);delete pf.notas;const c=CIC.a.c||{};PF=pf;LS.set('pf',PF);if(c.fim)LS.set('ciclo',{fim:c.fim,feito:1,ate:'9999'});
   const M=metaDe(PF),P=genPlan(PF);
   if(M&&M.d){const L=metas().filter(x=>x.id!=='plano');L.push({id:'plano',tipo:'corrida',nome:M.n.toUpperCase(),dist:M.dist,...(M.alvo?{tempo:M.alvo}:{}),ini:PF.inicio,fim:P.length?P[P.length-1].date:PF.inicio});L.sort((a,b)=>a.fim<b.fim?-1:1);LS.set('metas',L)}
   _pk='';closeSheet();toast('PRÓXIMO CICLO CRIADO');go('ini');render()};
@@ -7717,7 +7728,7 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-14j'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-15a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
