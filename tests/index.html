@@ -83,6 +83,14 @@ async function rodar(){
     igual(E("viaHtml({viaOk:true,termoKey:''},"+alem+",'X()').includes('TERMO DE RESPONSABILIDADE')"),true);
     igual(E("viaHtml({},"+conf+",'X()').includes('TERMO DE RESPONSABILIDADE')"),false);
     ok(!E("viaCampos({viaOk:true,termoKey:'x'},"+alem+").termo"),'chave errada não pode gravar o aceite')});
+  teste('preparação: aparece só quando a regra pede (intensidade, longo, 14 km ou mais) e vem recolhida',()=>{
+    const it=t=>"prepBloco({date:'2026-12-20',tipo:'"+t[0]+"',titulo:'"+t[1]+"',km:"+t[2]+",steps:"+t[3]+"})",E1="[390,420]";
+    const leve=E(it(['leve','Rodagem leve',5,"[['Contínuo','5km',"+E1+"]]"])),tiros=E(it(['q','Tiros 6×400 m',7,"[['Aquecer','1.5km',"+E1+"],['Tiro','400m',[205,215],6],['Desaquecer','1.5km',"+E1+"]]"])),longo=E(it(['longo','Longão 16 km',16,"[['Contínuo','16km',"+E1+"]]"])),curto=E(it(['longo','Longão 8 km',8,"[['Contínuo','8km',"+E1+"]]"]));
+    igual(leve,'');igual(curto,'');
+    ok(tiros.includes('Antes de sair')&&!tiros.includes('Hidratação'),'tiros: só mobilidade');
+    ok(longo.includes('Hidratação')&&longo.includes('Combustível')&&longo.includes('Depois do treino')&&!longo.includes('Antes de sair'),'longão: hidratação, combustível e depois');
+    ok(longo.includes('<details class="prep">')&&!longo.includes('<details class="prep" open'),'deve vir recolhido');
+    ok(longo.includes('Não substitui nutricionista nem médico'),'falta a linha de aviso')});
   teste('mais prazo deixa a carga confortável e entram semanas leves',()=>{const pf="{...("+base27+"),obj:{tipo:'prova',rotulo:'27 km',d:27,alvo:null,data:'2027-03-21'},risco:'conforto'}";igual(E("genPlan("+pf+").via.classe"),'conforto');const P=E("genPlan("+pf+").filter(p=>p.tipo==='longo').map(p=>p.titulo)");ok(P.length>=12,'ciclo longo')});
   teste('plano antigo (sem regras novas): longão sobe devagar, no máximo ~12% por semana',()=>{const L=E("genPlan({...("+base27+"),rg:undefined}).filter(p=>p.tipo==='longo'||p.tipo==='prova').map(p=>p.km)");igual(L,[8,9,10,9,11,27]) /* 13/12/2026: no plano antigo o longão sobe no máximo ~12% por semana (antes +1,5 km fixo) */});
   teste('a maior corrida do Intervals vale mais que a digitada, e só confirmada passa dela',()=>{const H="{L30:8,L12:21,cons:12,n:30}";igual(E("l12Efetivo('15',false,"+H+")"),21);igual(E("l12Efetivo('30',false,"+H+")"),21);igual(E("l12Efetivo('30',true,"+H+")"),30);igual(E("l12Efetivo('',false,"+H+")"),21)});
