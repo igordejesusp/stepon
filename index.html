@@ -4831,12 +4831,54 @@ const ehIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platfor
 async function salvaPelaFolha(b,nome,msg){try{const f=new File([b],nome,{type:b.type});if(ehIOS()&&navigator.canShare&&navigator.canShare({files:[f]})){toast(msg||'TOQUE EM "SALVAR IMAGEM"',2500);await navigator.share({files:[f]});return true}}catch(e){if(e&&e.name==='AbortError')return true}return false}
 // ---------- vídeo da rota (MP4): o percurso se desenha sozinho, com distância e tempo subindo, e a logo no fim (Igor, 14/12/2026) ----------
 let _vidOcupado=false;
+/* codifica o vídeo quadro a quadro (H.264 pelo WebCodecs) e monta o MP4 à mão: a duração fica exata (9 s, 30 quadros/s) mesmo que o aparelho desenhe devagar.
+   O gravador de tela (MediaRecorder) dependia da velocidade do aparelho e no Android saía com poucos segundos. */
+function mp4Monta(ch,desc,W,H,FPS){
+  const u32=n=>[n>>>24&255,n>>>16&255,n>>>8&255,n&255],u16=n=>[n>>8&255,n&255],tx=t=>[...t].map(c=>c.charCodeAt(0)),z=n=>new Array(n).fill(0);
+  const bx=(t,...p)=>{const b=[].concat(...p);return [...u32(b.length+8),...tx(t),...b]},fb=(t,v,fl,...p)=>bx(t,[v,fl>>16&255,fl>>8&255,fl&255],...p);
+  const N=ch.length,TS=FPS*1000,dur=N*1000,mx=[...u32(65536),...z(12),...u32(65536),...z(12),...u32(1073741824)];
+  const ftyp=bx('ftyp',tx('isom'),u32(512),tx('isom'),tx('iso2'),tx('avc1'),tx('mp41'));
+  const stss=ch.map((c,i)=>c.k?i+1:0).filter(Boolean);
+  const moov=off=>bx('moov',
+    fb('mvhd',0,0,u32(0),u32(0),u32(1000),u32(Math.round(N/FPS*1000)),u32(65536),u16(256),z(10),mx,z(24),u32(2)),
+    bx('trak',fb('tkhd',0,3,u32(0),u32(0),u32(1),z(4),u32(Math.round(N/FPS*1000)),z(8),z(4),u16(0),z(2),mx,u32(W*65536),u32(H*65536)),
+      bx('mdia',fb('mdhd',0,0,u32(0),u32(0),u32(TS),u32(N*1000),u16(0x55c4),u16(0)),
+        fb('hdlr',0,0,z(4),tx('vide'),z(12),[86,105,100,101,111,0]),
+        bx('minf',fb('vmhd',0,1,z(8)),bx('dinf',fb('dref',0,0,u32(1),fb('url ',0,1))),
+          bx('stbl',fb('stsd',0,0,u32(1),bx('avc1',z(6),u16(1),z(16),u16(W),u16(H),u32(4718592),u32(4718592),z(4),u16(1),z(32),u16(24),u16(65535),bx('avcC',Array.from(desc)))),
+            fb('stts',0,0,u32(1),u32(N),u32(1000)),fb('stss',0,0,u32(stss.length),...stss.map(u32)),fb('stsc',0,0,u32(1),u32(1),u32(N),u32(1)),
+            fb('stsz',0,0,u32(0),u32(N),...ch.map(c=>u32(c.d.length))),fb('stco',0,0,u32(1),u32(off)))))));
+  const m0=moov(0),off=ftyp.length+m0.length+8,m=moov(off),tam=ch.reduce((t,c)=>t+c.d.length,0);
+  return new Blob([new Uint8Array(ftyp),new Uint8Array(m),new Uint8Array([...u32(tam+8),...tx('mdat')]),...ch.map(c=>c.d)],{type:'video/mp4'});
+}
+async function cartVideoWC(cv,draw,W,H){
+  const FPS=30,N=FPS*9,SUB=FPS*7;let cfg=null;
+  for(const c of ['avc1.42002a','avc1.4d002a','avc1.64002a','avc1.42001f']){try{const r=await VideoEncoder.isConfigSupported({codec:c,width:W,height:H,bitrate:6e6,framerate:FPS,avc:{format:'avc'}});if(r&&r.supported){cfg=r.config;break}}catch(e){}}
+  if(!cfg)throw new Error('sem H.264');
+  const out=[];let desc=null,erro=null;
+  const enc=new VideoEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);out.push({d,k:c.type==='key'});const x=m&&m.decoderConfig&&m.decoderConfig.description;if(x&&!desc)desc=new Uint8Array(x.buffer?x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength):x)},error:e=>{erro=e}});
+  enc.configure(cfg);
+  for(let i=0;i<N;i++){
+    draw(Math.min(1,i/SUB),0);
+    const fr=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});
+    enc.encode(fr,{keyFrame:i%FPS===0});fr.close();
+    while(enc.encodeQueueSize>5&&!erro)await new Promise(r=>setTimeout(r,4));
+    if(i%2===0)await new Promise(r=>setTimeout(r,0));
+    if(erro)throw erro;
+  }
+  await enc.flush();enc.close();
+  if(erro)throw erro;
+  if(!desc||out.length!==N||!out[0].k)throw new Error('codificação incompleta '+out.length);
+  return mp4Monta(out,desc,W,H,FPS);
+}
+
 window.cartVideo=async()=>{
   if(_vidOcupado)return;const a=D.acts.find(x=>x.id===CART.id),tr=cartTrack(CART.id,CART.corta);
   if(!a||tr.length<2)return toast('ESTE TREINO NÃO TEM PERCURSO');
-  if(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream)return toast('ESTE APARELHO NÃO GRAVA VÍDEO AQUI',3200);
+  const wc=!ehIOS()&&typeof VideoEncoder!=='undefined'&&typeof VideoFrame!=='undefined'; // Android e computador: cada quadro é codificado com o tempo exato, sem depender da velocidade do aparelho
+  if(!wc&&(typeof MediaRecorder==='undefined'||!HTMLCanvasElement.prototype.captureStream))return toast('ESTE APARELHO NÃO GRAVA VÍDEO AQUI',3200);
   const tipos=['video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'],mime=tipos.find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}});
-  if(!mime)return toast('ESTE APARELHO NÃO GRAVA VÍDEO AQUI',3200);
+  if(!mime&&!wc)return toast('ESTE APARELHO NÃO GRAVA VÍDEO AQUI',3200);
   _vidOcupado=true;toast('GERANDO O VÍDEO COM O MAPA… ~20 SEGUNDOS',24000);
   try{
     const light=TEMA()==='light',img=await cartMapaFazer(true);
@@ -4871,15 +4913,20 @@ window.cartVideo=async()=>{
       cartNome(ctx,W-x0-lgw,1488,logoFs,'l',light?0:1);
       [['Distância',km(a.dist*p).replace('.',',')+' km',x0],['Ritmo',pace?fmtP(pace)+' /km':'--',x0+330],['Tempo',tempoCart(a.mov*p),x0+660]].forEach(([l,v,x])=>{ctx.fillStyle=mu;ctx.font=`600 32px ${F}`;ctx.fillText(l,x,1590);ctx.fillStyle=tx;ctx.font=`800 62px ${F}`;ctx.fillText(v,x,1662)})};
     draw(0,0);
-    const stream=cv.captureStream(30),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}),parts=[];
-    rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
-    const parou=new Promise(r=>{rec.onstop=r});
-    const DUR=7000,HOLD=2000;rec.start(250);const t0=performance.now();
-    await new Promise(res=>{const f=now=>{const t=now-t0,p=Math.min(1,t/DUR);draw(p,t);if(t<DUR+HOLD)requestAnimationFrame(f);else res()};requestAnimationFrame(f)});
-    rec.stop();await parou;
-    const mp4=/mp4/.test(mime),b=new Blob(parts,{type:mime.split(';')[0]}),nome='stepon-rota.'+(mp4?'mp4':'webm');
+    let b=null,mp4=true,nome='stepon-rota.mp4';
+    if(wc){try{b=await cartVideoWC(cv,draw,W,H)}catch(e){lgErro(e);b=null}}
+    if(!b){
+      if(!mime)throw new Error('sem gravador');
+      const stream=cv.captureStream(30),rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6000000}),parts=[];
+      rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+      const parou=new Promise(r=>{rec.onstop=r});
+      const DUR=7000,HOLD=2000;rec.start(250);const t0=performance.now();
+      await new Promise(res=>{const f=now=>{const t=now-t0,p=Math.min(1,t/DUR);draw(p,t);if(t<DUR+HOLD)requestAnimationFrame(f);else res()};requestAnimationFrame(f)});
+      rec.stop();await parou;
+      mp4=/mp4/.test(mime);b=new Blob(parts,{type:mime.split(';')[0]});nome='stepon-rota.'+(mp4?'mp4':'webm');
+    }
     if(!b.size)throw new Error('vídeo vazio');
-    if(!await salvaPelaFolha(b,nome,'TOQUE EM "SALVAR VÍDEO"')){const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);toast(mp4?'VÍDEO MP4 SALVO':'VÍDEO SALVO COMO WEBM (ESTE NAVEGADOR NÃO GRAVA MP4)',3600)}
+    if(!await salvaPelaFolha(b,nome,'TOQUE EM "SALVAR VÍDEO"')){const u=URL.createObjectURL(b),l=document.createElement('a');l.href=u;l.download=nome;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),120000);toast(mp4?'VÍDEO MP4 SALVO':'VÍDEO SALVO COMO WEBM (ESTE NAVEGADOR NÃO GRAVA MP4)',3600)}
   }catch(e){lgErro(e);toast('NÃO FOI POSSÍVEL GERAR O VÍDEO',3200)}
   _vidOcupado=false};
 window.cartSave=async()=>{const b=await cartBlob();if(!b)return toast('NÃO FOI POSSÍVEL GERAR A IMAGEM');if(await salvaPelaFolha(b,'stepon.'+(b.type==='image/jpeg'?'jpg':'png')))return;const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='stepon.'+(b.type==='image/jpeg'?'jpg':'png');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('IMAGEM SALVA')};
@@ -7923,14 +7970,25 @@ CART_DB.forEach((c,i)=>{c.id='k'+(i+1);c[1]=CART_FK[i]});
 const cartFig=k=>{const f=CART_FIG[k];return f?`<svg viewBox="0 -24 ${f[0]} 280" aria-hidden="true">${f[1]}</svg>`:''};
 const CART_O=c=>({id:c.id,g:c[0],ic:c[1],t:c[2],x:c[3],b:c[4],it:c[5],sa:c[6]});
 /* estado guardado: vis = já passou (id→dia), pend = cartões na tela até a pessoa tocar no X, ign = vezes que apareceu sem ação, gp = interesse por grupo, ab = aberturas por dia */
-const cartEst=()=>{const e=LS.get('cart',null)||{};return {vis:e.vis||{},pend:e.pend||[],ign:e.ign||{},gp:e.gp||{},ab:e.ab||{},n:e.n||0}};
+const cartEst=()=>{const e=LS.get('cart',null)||{};return {vis:e.vis||{},pend:e.pend||[],ign:e.ign||{},gp:e.gp||{},ab:e.ab||{},n:e.n||0,est:e.est||{},lido:e.lido||{}}};
 let CARTE=null;const cartSalva=()=>LS.set('cart',CARTE);
 let CARTFILA=[],CARTSIG='';
+/* o que a pessoa faz com cada tipo de cartão ensina o app: abrir e ler com calma aumenta o interesse no grupo, fechar no X sem abrir diminui */
+function cartNota(g,campo,v,gpd){CARTE=cartEst();const e=CARTE.est[g]=CARTE.est[g]||{m:0,o:0,x:0,s:0};e[campo]=(e[campo]||0)+v;if(gpd)CARTE.gp[g]=Math.max(-2,Math.min(4,(CARTE.gp[g]||0)+gpd));cartSalva()}
+let CARTLEIT=null;
+function cartLeitura(){ // chamada quando a folha de detalhes fecha: mede o tempo de leitura
+  const l=CARTLEIT;if(!l)return;CARTLEIT=null;
+  const sg=Math.min(90,Math.round((Date.now()-l.t)/1000)),g=l.g;
+  cartNota(g,'s',sg,sg>=8?Math.min(1.5,sg/20):sg<3?-.3:0);
+}
+try{const sh=document.getElementById('sheet');if(sh)new MutationObserver(()=>{if(!sh.classList.contains('on'))cartLeitura()}).observe(sh,{attributes:true,attributeFilter:['class']})}catch(e){}
+window.cartEntendi=()=>{if(CARTLEIT)cartNota(CARTLEIT.g,'e',1,.3);closeSheet()};
 function cartMedia(){const ds=Object.keys(CARTE.ab).sort().slice(-7);return ds.length?ds.reduce((a,d)=>a+CARTE.ab[d],0)/ds.length:1}
 function cartCada(){const m=cartMedia();return m>=15?4:m>=8?3:m>=5?2:1} // quem abre muito vê com mais intervalo
 function cartSorteia(){
   const livres=()=>CART_DB.filter(c=>!CARTE.vis[c.id]&&!CARTE.pend.includes(c.id));
   let L=livres();if(L.length<3){CARTE.vis={};L=livres()} // viu todos: recomeça o ciclo
+  Object.keys(CARTE.gp).forEach(g=>{CARTE.gp[g]=Math.round(CARTE.gp[g]*.95*100)/100}); // o interesse velho vai esmaecendo: o gosto muda
   const peso=c=>(CART_G[c[0]]||1)*Math.max(.25,1+(CARTE.gp[c[0]]||0)*.5),sai=[];
   for(let k=0;k<3&&L.length;k++){
     let P=L.filter(c=>!sai.some(x=>x[0]===c[0]));if(!P.length)P=L;
@@ -7946,7 +8004,7 @@ function cartAbre(){ // chamada a cada entrada no app
   Object.keys(CARTE.ab).sort().slice(0,-14).forEach(d=>delete CARTE.ab[d]);
   // cartão que a pessoa não fechou no X fica na tela em toda abertura, mesmo depois de ler; só o X tira.
   // A frequência (a cada 1, 2, 3 ou 4 aberturas) vale só para chegarem cartões NOVOS.
-  if(!CARTE.pend.length&&(CARTE.ab[hj]-1)%cartCada()===0)CARTE.pend=cartSorteia();
+  if(!CARTE.pend.length&&(CARTE.ab[hj]-1)%cartCada()===0){CARTE.pend=cartSorteia();CARTE.pend.forEach(id=>{const c=CART_DB.find(x=>x.id===id);if(c){const e=CARTE.est[c[0]]=CARTE.est[c[0]]||{m:0,o:0,x:0,s:0};e.m++}})}
   CARTFILA=CARTE.pend.slice();
   cartSalva();
 }
@@ -7969,7 +8027,8 @@ function cartPontos(){
 }
 function cartFecha(id){ // X: o cartão sai e o próximo ocupa o lugar; no último o bloco inteiro some
   const el=document.querySelector(`#cartoes .ctc[data-id="${id}"]`);
-  CARTE=cartEst();CARTE.vis[id]=ymd(TODAY());CARTE.pend=CARTE.pend.filter(x=>x!==id);delete CARTE.ign[id];cartSalva();
+  CARTE=cartEst();{const c=CART_DB.find(x=>x.id===id),e=c&&(CARTE.est[c[0]]||{}),lido=CARTE.lido&&CARTE.lido[id];if(c&&!lido)cartNota(c[0],'x',1,-.5)}
+  CARTE=cartEst();CARTE.vis[id]=ymd(TODAY());CARTE.pend=CARTE.pend.filter(x=>x!==id);delete CARTE.ign[id];if(CARTE.lido)delete CARTE.lido[id];cartSalva();
   CARTFILA=CARTFILA.filter(x=>x!==id);CARTSIG=CARTFILA.join(',');
   const fim=()=>{if(el)el.remove();const pt=document.querySelector('#cartoes .ctp');
     if(!CARTFILA.length){const b=$('#cartoes');if(b)b.innerHTML='';return}
@@ -7980,8 +8039,8 @@ function cartFecha(id){ // X: o cartão sai e o próximo ocupa o lugar; no últi
 }
 function cartAbrir(id){
   const c=CART_DB.find(x=>x.id===id);if(!c)return;
-  CARTE=cartEst();CARTE.gp[c[0]]=Math.min(3,(CARTE.gp[c[0]]||0)+1);cartSalva();
-  openSheet(`<div class="hd"><b>${esc(c[2])}</b><button class="b sm" onclick="closeSheet()">✕</button></div><div class="ctd"><div class="ctg">${cartFig(c[1])}</div><p class="ctl">${esc(c[3])}</p><ul>${c[5].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${c[6]?`<p class="cta">${CART_AVISO}</p>`:''}<button class="sgb pri" onclick="closeSheet()">Entendi</button></div>`,1);
+  CARTE=cartEst();CARTE.lido[id]=1;cartSalva();cartNota(c[0],'o',1,1);CARTLEIT={g:c[0],t:Date.now()};
+  openSheet(`<div class="hd"><b>${esc(c[2])}</b><button class="b sm" onclick="closeSheet()">✕</button></div><div class="ctd"><div class="ctg">${cartFig(c[1])}</div><p class="ctl">${esc(c[3])}</p><ul>${c[5].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${c[6]?`<p class="cta">${CART_AVISO}</p>`:''}<button class="sgb pri" onclick="cartEntendi()">Entendi</button></div>`,1);
 }
 let CARTOCULTO=0;
 document.addEventListener('visibilitychange',()=>{
@@ -7991,7 +8050,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-16d'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-16e'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
