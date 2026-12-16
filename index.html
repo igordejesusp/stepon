@@ -805,6 +805,17 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 /* bloquinho do treino na página inicial (estilo Garmin Connect) */
 .tmini{cursor:pointer;padding:12px 14px}.tmd{display:block;font-size:12px;color:var(--dim);margin-bottom:2px}.tmt{display:flex;align-items:center;justify-content:space-between}.tchip{background:var(--cell);border:1px solid var(--line2);border-radius:8px;padding:4px 10px;font-size:11px;letter-spacing:.1em;color:var(--txt);font-weight:600}.tdia{font-size:12px;color:var(--dim)}
 .rcv{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;margin-top:22px;padding:20px 16px;cursor:pointer;border:1px solid rgba(74,158,255,.38);background:linear-gradient(135deg,#1f5fd0 0%,#123a8c 42%,#0a1230 100%)}.rcv .rcvf{position:absolute;right:30px;bottom:-4px;width:130px;height:86px;fill:rgba(255,255,255,.10);pointer-events:none}.rcvi{position:relative;flex:none;width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.16);display:grid;place-items:center}.rcvi svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round}.rcvn{position:relative;flex:1;min-width:0}.rcvn b{display:block;font-size:17px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rcvn small{display:block;margin-top:3px;font-size:13px;color:rgba(255,255,255,.78)}.rcvn span{display:block;margin-top:5px;font-size:13px;font-weight:700;color:#9ed0ff}.rcv em{position:relative;font-style:normal;font-size:24px;color:rgba(255,255,255,.7);flex:none}
+
+/* cartões de conhecimento (carrossel da tela inicial) */
+#cartoes{max-width:480px;margin:0 auto;padding:12px 12px 0}@media(min-width:1100px) and (hover:hover) and (pointer:fine){#cartoes{max-width:1200px}}
+#cartoes .ctr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}#cartoes .ctr::-webkit-scrollbar{display:none}
+.ctc{position:relative;flex:0 0 90%;scroll-snap-align:start;box-sizing:border-box;min-height:168px;padding:22px 20px 18px;border-radius:26px;background:var(--k1);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between}
+.ctc:only-child{flex-basis:100%}
+.ctn h3{margin:0 40px 8px 0;font-size:20px;line-height:1.2;font-weight:800;color:var(--hi);letter-spacing:-.2px}.ctn p{margin:0;padding-right:66px;font-size:15px;line-height:1.4;color:var(--kt)}.ctn span{display:block;margin-top:14px;text-transform:uppercase;font-size:14px;font-weight:800;letter-spacing:.2px;color:var(--hi)}
+.ctx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:var(--kt);display:grid;place-items:center;cursor:pointer;padding:0}.ctx svg{width:18px;height:18px;fill:none;stroke:var(--k1);stroke-width:2.6;stroke-linecap:round}
+.cti{position:absolute;right:20px;bottom:22px;width:56px;height:56px;fill:none;stroke:var(--kt);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+#cartoes .ctp{display:flex;justify-content:center;gap:8px;margin-top:10px}#cartoes .ctp:empty{display:none}.ctp i{width:9px;height:9px;border-radius:50%;background:var(--k3);transition:background .2s,transform .2s}.ctp i.on{background:var(--hi);transform:scale(1.15)}
+.ctd{padding:4px 16px 24px}.ctd .ctl{font-size:16px;line-height:1.45;color:var(--hi);font-weight:600;margin:6px 0 12px}.ctd ul{margin:0 0 14px;padding-left:20px}.ctd li{font-size:15px;line-height:1.5;color:var(--txt);margin-bottom:9px}.ctd .cta{font-size:13px;line-height:1.4;color:var(--dim);border-left:3px solid var(--amber);padding-left:10px;margin:0 0 16px}
 .tmr{position:relative;overflow:hidden;padding:16px 16px 16px 30px;background:var(--k1);border:1px solid var(--k2)}:root[data-theme="light"] .tmr{background:var(--panel);border-color:var(--line)}.tmbar{position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 70%,#000))}.tmr .tmn{display:flex;flex-direction:column;gap:3px;min-width:0}.tmr .tmn b{font-size:17px;color:var(--hi);letter-spacing:-.01em;line-height:1.15}.tmr .tmn small{font-size:13.5px;color:var(--dim)}.tmr .tmn span{font-size:15px;color:var(--txt);margin-top:6px}
 .tmb{display:flex;align-items:center;gap:14px}.tmic{width:44px;height:44px;border-radius:50%;background:var(--cell);border:1px solid var(--line2);display:grid;place-items:center;flex:none}.tmic svg{width:24px;height:24px;fill:currentColor}
 .tmn{flex:1;min-width:0}.tmn b{display:block;font-size:17px;color:var(--hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tmn small{display:block;font-size:13px;color:var(--dim);margin-top:3px}.tmg{color:var(--dim);font-size:22px;line-height:1;flex:none}
@@ -1339,7 +1350,7 @@ body:not(.desk) #top .gb{-webkit-backdrop-filter:none!important;backdrop-filter:
 </header>
 
 <main>
-  <section class="view on" id="v-ini"><div class="wrap" id="ini"></div></section>
+  <section class="view on" id="v-ini"><div id="cartoes"></div><div class="wrap" id="ini"></div></section>
   <section class="view" id="v-cal"><div class="wrap" id="cal"></div></section>
   <section class="view" id="v-des"><div class="wrap" id="des"></div></section>
   <section class="view" id="v-feed"><div class="wrap" id="feed"></div></section>
@@ -2844,6 +2855,7 @@ const mkLinha=s=>{const m=/^([\d.]+)(km|m|min|s)$/.exec(s[1])||[],v=parseFloat(m
 window.abreTreino=date=>{const nx=plan().find(p=>p.date===date);if(!nx)return;
   openSheet(`<div class="hd"><b>${date===ymd(TODAY())?'Treino de hoje':'Próximo treino'}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`+treinoDet(nx),1)};
 function rIni(){
+  try{cartRender()}catch(e){lgErro(e)}
   const el=$('#ini');
   if(!temConta()){el.innerHTML=`<div class="sec">CONFIGURAÇÃO</div><div class="card alert"><h2>Sem conexão com o Intervals.icu</h2><p class="empty">Toque no botão abaixo para entrar com a sua conta.</p>${btnEntrar('margin-top:10px')}</div>`;return}
   const t=TODAY(),ds=ymd(t),r=readiness(t),last=D.acts.find(isRun),S=pmc(),cur=S[S.length-1];
@@ -7834,7 +7846,169 @@ function recapAviso(){try{const ano=recapAno();if(!ano||!D.acts||!D.acts.length|
   addEventListener('load',()=>{try{walk(document.body)}catch(e){lgErro(e)}})})();
 // abre sem internet: o service worker guarda o app e responde com a cópia quando a rede falha
 if('serviceWorker' in navigator)addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){lgErro(e)}});
-const BUILD='2026-12-15k'; // troque a cada publicação: o app confere sozinho se há versão nova
+/* ================= cartões de conhecimento da tela inicial (carrossel) ================= */
+/* [grupo, ícone, título, texto, botão, itens, saúde?]  grupos: D lesões, A antes, B durante, F cabeça, C depois, E plano, G dados, H corpo */
+const CART_IC={
+  fogo:'M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 1-9z',
+  escudo:'M12 3l8 3v6c0 4.500-3.200 8-8 9-4.800-1-8-4.500-8-9V6z',
+  relogio:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',
+  coracao:'M12 20s-7-4.400-7-10a4 4 0 017-2.600A4 4 0 0119 10c0 5.600-7 10-7 10z',
+  agua:'M12 3s6 6.500 6 11a6 6 0 01-12 0c0-4.500 6-11 6-11z',
+  lua:'M20 14.500A8 8 0 019.500 4a8 8 0 1010.500 10.500z',
+  agenda:'M4 7a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2zM4 10h16M9 3v4M15 3v4',
+  alvo:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7a5 5 0 100 10 5 5 0 000-10zM12 11a1 1 0 100 2 1 1 0 000-2z',
+  grafico:'M5 20V12M12 20V5M19 20V9',
+  pe:'M3 17h18v3H3zM5 17c0-4 2-7 5-7l3 3h4a4 4 0 014 4',
+  ideia:'M9 18h6M10 21h4M12 3a6 6 0 00-3.500 10.900c.6.500 1 1.300 1 2.100h5c0-.800.400-1.600 1-2.100A6 6 0 0012 3z',
+  grupo:'M16 11a3 3 0 100-6 3 3 0 000 6zM8 12a3 3 0 100-6 3 3 0 000 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5',
+  prato:'M6 3v8a2 2 0 004 0V3M8 11v10M17 3c-2 2-3 4.500-3 8h3v10',
+  mais:'M12 5v14M5 12h14'
+};
+const CART_G={D:5,A:5,B:5,F:4,C:3,E:3,G:2,H:2}; // peso de cada grupo no sorteio (lesões, antes e durante primeiro)
+const CART_AVISO='Se a dor persistir ou piorar, procure um médico ou fisioterapeuta. Este cartão não substitui uma avaliação.';
+const CART_DB=[
+/* D. lesões e prevenção */
+['D','escudo','Canelite: o que é e como tratar','Dor na frente da canela costuma vir de aumentar o treino rápido demais. Dá para resolver.','ENTENDER A CANELITE',['É a sobrecarga da tíbia e dos músculos ao redor. A dor aparece no começo do treino e alivia com o aquecimento.','Causas comuns: aumento rápido de volume, piso duro, tênis gasto, panturrilha fraca.','O que fazer: reduza volume e impacto por 1 a 2 semanas, gelo 15 min depois do esforço, fortaleça panturrilha e tibial anterior.','Volte aos poucos, sem aumentar mais de 10% por semana.','Alerta: dor em um ponto só do osso, que incomoda em repouso ou à noite, pode ser fratura por estresse. Vá ao médico.'],1],
+['D','escudo','Dor ou desconforto? Saiba quando parar','Nem toda sensação ruim pede descanso. Aprenda a separar o que é normal do que é alerta.','VER A DIFERENÇA',['Desconforto: difuso, nos dois lados, melhora quando o corpo esquenta.','Dor de alerta: aguda, num ponto, de um lado só, piora ao correr ou aparece em repouso.','Teste simples: se a dor muda a sua forma de correr, pare.','Nota de 0 a 10: até 3 dá para treinar mais leve; 4 ou mais, pare e descanse.','Correr com dor costuma transformar 1 semana de pausa em 2 meses.'],1],
+['D','escudo','Joelho do corredor: sinais e prevenção','Dor ao redor da patela que piora na descida e na escada é muito comum. Quase sempre melhora com força.','ENTENDER',['Sinais: dor na frente do joelho, pior em descidas, escadas e ao ficar sentado muito tempo.','Fortaleça glúteo e quadríceps (agachamento, afundo, ponte) 2 vezes por semana.','Aumente um pouco a cadência: passos mais curtos aliviam o joelho.','Evite descidas longas enquanto doer.','Joelho que trava, estala com dor ou incha: procure um médico.'],1],
+['D','escudo','Fascite plantar: dor no calcanhar','Os primeiros passos do dia doem no calcanhar? Pode ser a fáscia plantar pedindo ajuda.','VER O QUE FAZER',['Sinal clássico: dor no calcanhar nos primeiros passos da manhã, que alivia depois de andar.','Alongue a panturrilha e puxe os dedos do pé para cima por 30 s, 3 vezes.','Role uma bolinha sob o pé por 2 minutos.','Fortaleça o pé: junte uma toalha no chão com os dedos.','Reduza o volume e use tênis com amortecimento. Mais de 2 semanas sem melhora: procure um profissional.'],1],
+['D','escudo','Tendão de Aquiles: como cuidar','Rigidez e dor logo acima do calcanhar pedem calma, não repouso total.','ENTENDER',['Sinais: rigidez de manhã e dor acima do calcanhar no começo da corrida.','O exercício mais estudado: descer devagar na ponta do pé (elevação excêntrica), 3 séries de 15, todos os dias.','Reduza subidas e tiros por algumas semanas.','Não alongue com força: o tendão não gosta de puxão.','Dor forte, inchaço ou estalo: procure um médico.'],1],
+['D','escudo','Fortalecimento: 20 minutos que evitam lesão','Quem fortalece corre mais forte e se machuca menos. Duas vezes por semana bastam.','VER O TREINO',['Agachamento: 3 x 10.','Afundo: 3 x 8 por perna.','Elevação de panturrilha: 3 x 15.','Prancha: 3 x 30 a 45 s.','Ponte de glúteo: 3 x 12.','Faça em dia fácil de corrida ou em dia de descanso, nunca antes do tiro.'],0],
+['D','pe','Tênis: quando trocar e como escolher','Tênis gasto é uma das causas mais simples de lesão. E dá para evitar.','VER COMO ESCOLHER',['Troque entre 500 e 800 km de uso. Anote a quilometragem de cada par.','Sinais de fim de vida: sola lisa, entressola amassada, dor nova sem motivo.','Ter dois pares e alternar reduz a sobrecarga.','Compre no fim do dia (o pé incha) e deixe cerca de 1 cm de folga na frente.','O melhor tênis é o mais confortável para você, não o mais caro.'],0],
+['D','escudo','Descanso ativo: o que fazer nos dias sem correr','Descansar não é ficar parado. Nesses dias o corpo se adapta ao treino.','VER IDEIAS',['Caminhada leve de 20 a 40 minutos.','Bicicleta ou natação em esforço fácil.','Mobilidade e alongamento suave.','Yoga ou pilates uma vez por semana.','Um dia de descanso total por semana também faz parte do plano.'],0],
+/* A. antes de correr */
+['A','fogo','Aquecimento: 5 minutos que protegem','Esquentar o corpo prepara músculos e articulações e deixa o começo do treino mais leve.','VER O ROTEIRO',['Caminhe 2 minutos em passo firme.','Trote bem leve por 3 minutos.','Faça 2 ou 3 educativos de 20 m (skipping, calcanhar no glúteo).','Comece o treino principal devagar e deixe o ritmo subir aos poucos.','Treino forte ou tiro: aumente o aquecimento para 10 minutos.'],0],
+['A','agenda','5 exercícios de mobilidade de tornozelo','Tornozelo que dobra bem alivia joelho, canela e panturrilha. Leva 4 minutos.','VER OS 5 EXERCÍCIOS',['Círculos com o pé: 10 para cada lado.','Joelho à parede: pé a 10 cm da parede, empurre o joelho até tocar sem tirar o calcanhar do chão. 10 por perna.','Agachamento profundo apoiado: segure 10 s embaixo.','Elevação lenta de panturrilha: 10 repetições.','Caminhe 20 passos na ponta dos pés e 20 nos calcanhares.'],0],
+['A','agenda','5 exercícios de mobilidade de quadril','Quadril travado faz a passada encurtar e o joelho sofrer. Solte antes de correr.','VER OS 5 EXERCÍCIOS',['Círculos de quadril em pé: 10 para cada lado.','Afundo com o quadril para frente: 30 s por perna.','Posição 90/90 sentado: 8 trocas de lado.','Balanço de perna para frente e para o lado: 10 de cada.','Ponte de glúteo com pausa de 2 s no alto: 10 repetições.'],0],
+['A','fogo','Ativação de glúteo antes do treino','Glúteo “dormindo” joga a carga para o joelho e a lombar. Acorde ele em 3 minutos.','VER OS EXERCÍCIOS',['Ponte de glúteo: 2 x 12.','“Concha” deitado de lado, com elástico: 2 x 12 por lado.','Caminhada lateral com mini-band: 10 passos para cada lado.','Elevação de perna em quatro apoios: 10 por lado.','Sinta o glúteo trabalhar: se for só a coxa, diminua o movimento.'],0],
+['A','pe','Educativos de corrida: para que servem','Skipping, calcanhar no glúteo e joelho alto melhoram a postura e deixam a passada mais eficiente.','VER OS EDUCATIVOS',['Skipping: saltitos curtos e rápidos, apoiando na ponta do pé.','Calcanhar no glúteo: leve o calcanhar até o bumbum com o tronco alto.','Elevação de joelho: joelho na altura do quadril, sem inclinar o corpo para trás.','Passada larga: passos longos e elásticos.','Faça 2 séries de 20 m cada, antes de treinos de qualidade.'],0],
+['A','fogo','Alongar antes de correr ajuda?','Alongar parado por muito tempo antes do treino pode tirar força. O ideal é esquentar com movimento.','ENTENDER',['Antes: alongamento dinâmico, com movimento (balanços, educativos, trote leve).','Depois: alongamento estático de 20 a 30 s é opcional e relaxa.','Alongamento estático longo antes do esforço pode reduzir a força e a explosão por alguns minutos.','Alongar não é obrigatório para prevenir lesão: força e boa progressão pesam mais.'],0],
+['A','prato','O que comer antes de correr','Comer na hora certa dá energia e evita desconforto. O segredo é testar nos treinos.','VER POR HORÁRIO',['3 horas antes: refeição completa com carboidrato (arroz, macarrão, pão) e pouca gordura e fibra.','1 hora antes: lanche leve, como banana, pão com mel ou tapioca.','30 minutos antes: só um pouco de algo simples, se tiver fome.','Treino leve e curto de manhã: muita gente corre bem em jejum. Vá se sentir bem.','Nunca teste comida nova no dia da prova.'],0],
+['A','agua','Hidratação começa na véspera','Quem chega desidratado ao treino sente o corpo pesado e a frequência cardíaca subir.','VER COMO FAZER',['Beba água ao longo do dia, não tudo de uma vez perto do treino.','A urina de cor amarelo-claro mostra que você está bem hidratado.','Evite álcool na véspera de treino longo ou prova.','Em dia de calor ou treino longo, inclua sal na refeição.'],0],
+/* B. durante a corrida */
+['B','coracao','Como respirar na corrida','Respirar no compasso certo faz o ritmo parecer mais fácil e evita ficar sem ar.','VER A TÉCNICA',['Ritmo fácil: inspire por 3 passos e solte em 2 (3-2).','Ritmo forte: inspire 2 e solte 2 (2-2).','Respire pelo nariz e pela boca juntos, usando a barriga (diafragma).','Sem ar? Diminua o ritmo, não force.','Se consegue falar frases curtas, o ritmo está certo para um treino fácil.'],0],
+['B','pe','Postura e passada: 5 ajustes simples','Pequenos ajustes economizam energia e diminuem o impacto.','VER OS AJUSTES',['Olhe de 20 a 30 m à frente, não para os pés.','Ombros soltos e mãos relaxadas, como se segurasse um ovo.','Cotovelos a 90 graus, balançando para frente e para trás.','Incline o corpo todo levemente à frente, sem curvar a cintura.','Apoie o pé perto do corpo, sob o quadril, não esticado à frente.'],0],
+['B','relogio','Cadência: passos por minuto','Muita gente corre com passos longos demais. Passos mais curtos pesam menos nas articulações.','ENTENDER A CADÊNCIA',['A maioria dos corredores fica entre 160 e 180 passos por minuto. Não existe número mágico.','Veja a sua no relógio ou nos detalhes da corrida.','Se estiver baixa e a passada longa, suba cerca de 5% por 2 semanas.','Use música com a batida certa ou um metrônomo para treinar.'],0],
+['B','relogio','Por que começar devagar rende mais','Quem sai rápido demais paga caro nos últimos quilômetros.','VER A ESTRATÉGIA',['Faça os primeiros 10 minutos bem leves, mesmo sentindo disposição.','Ritmo constante rende mais do que arrancada e fadiga.','O melhor é terminar mais rápido do que começou.','Sair forte gasta o combustível do corpo cedo e provoca a “quebra” no fim.','Regra de ouro: no treino fácil, você precisa conseguir conversar.'],0],
+['B','grafico','Subidas e descidas: técnica','Subida pede esforço, não ritmo. Descida pede cuidado com o joelho.','VER A TÉCNICA',['Subida: passos curtos, tronco levemente à frente, braços ativos. Mantenha o esforço, aceite o ritmo mais lento.','Descida: passos curtos e rápidos, sem frear com o calcanhar, olhar adiante.','Descidas longas cansam muito as coxas. Aumente aos poucos.','Treino de subida deixa a perna mais forte e a passada mais econômica.'],0],
+['B','agua','Corrida no calor: como se proteger','Calor eleva a frequência cardíaca e o cansaço. Ajustar é inteligente, não é fraqueza.','VER OS CUIDADOS',['Reduza o ritmo de 20 a 30 s por km nos dias muito quentes.','Prefira o início da manhã ou o fim da tarde.','Beba antes e leve água em treinos de mais de 40 minutos.','Roupa leve, clara, com boné.','Tontura, calafrio, náusea ou parar de suar: pare, procure sombra e beba água.'],0],
+['B','agua','Frio e chuva: roupa certa','Correr no frio ou na chuva é seguro quando você se veste bem.','VER AS DICAS',['Vista-se como se estivesse 10 graus mais quente. Você esquenta correndo.','Use camadas: uma que sai suor e outra que protege do vento.','Aqueça dentro de casa antes de sair.','Chuva: boné com aba, meias que secam rápido e atenção no piso molhado.','Passe vaselina nos pontos de atrito (axilas, virilha, mamilos).'],0],
+['B','prato','Gel e combustível em prova longa','Acima de 1 hora de corrida, o corpo precisa de carboidrato no caminho.','VER QUANTO E QUANDO',['Para esforços acima de 60 a 75 minutos, o comum é de 30 a 60 g de carboidrato por hora.','Comece entre 30 e 45 minutos de corrida e repita a cada 30 a 40 minutos.','Tome o gel com um gole de água.','Teste nos seus longões. Nunca use um gel novo no dia da prova.','Se der enjoo, diminua a dose e tente de novo.'],0],
+['B','coracao','Dor de lado: o que fazer','Aquele “ponto” que aperta na lateral é comum e passa.','VER COMO ALIVIAR',['Diminua o ritmo e respire fundo, soltando o ar devagar.','Expire forte quando o pé do lado oposto à dor tocar o chão.','Pressione o local com os dedos enquanto respira.','Evite refeição pesada e bebidas muito doces perto do treino.','Fortalecer o abdômen e respirar com a barriga ajuda a evitar.'],0],
+/* F. cabeça e rotina */
+['F','ideia','Como criar o hábito de correr','Hábito não depende de força de vontade. Depende de deixar o começo fácil.','VER A ESTRATÉGIA',['Regra dos 2 minutos: o objetivo é só calçar o tênis e sair por 2 minutos. Quase sempre você continua.','Mesmo dia e mesmo horário, todo treino.','Deixe a roupa separada na véspera.','Marque no calendário como compromisso.','Comemore cada treino feito, não só a distância.'],0],
+['F','ideia','Sem vontade de correr? 5 jeitos de voltar','A motivação costuma chegar depois de começar, não antes.','VER OS 5 JEITOS',['Diminua a meta do dia: 10 minutos já valem.','Chame alguém para correr junto.','Mude o percurso ou o horário.','Crie um objetivo curto: um desafio do mês ou uma prova.','Lembre por que você começou.'],0],
+['F','grupo','Por que correr com alguém mantém a rotina','Quem tem companhia falta menos e treina mais forte.','VER COMO COMEÇAR',['Compromisso marcado com alguém é difícil de furar.','Ritmo de conversa é o ritmo certo do treino fácil.','Corrida em grupo é mais segura, principalmente à noite.','No StepOn, siga seus amigos e comente os treinos deles no Feed.'],0],
+['F','grafico','Como medir seu progresso sem se frustrar','O ritmo de um dia diz pouco. A tendência de semanas diz tudo.','ENTENDER',['Compare médias de 4 semanas, não um treino contra o outro.','Olhe também a frequência cardíaca no mesmo ritmo: se baixou, você melhorou.','Constância vale mais do que treino perfeito.','Semana ruim existe e não apaga o que você construiu.'],0],
+['F','ideia','Nervoso antes da prova? Acalme assim','Ansiedade pré-prova é normal. Dá para usá-la a seu favor.','VER AS TÉCNICAS',['Respire inspirando por 4 segundos e soltando por 6, por 2 minutos.','Visualize o percurso e a chegada.','Deixe tudo separado na véspera: roupa, número, gel, tênis.','Dormir mal na véspera é comum. O que importa é a noite de 2 dias antes.','Frio na barriga é energia: aceite e comece devagar.'],0],
+['F','ideia','Treinar cansado ou sem dormir: o que fazer','Dormiu mal, está estressado ou resfriado? Ajustar o treino é parte do plano.','VER A REGRA',['Sono ruim ou estresse alto: troque o treino forte por um leve ou descanse.','Regra do pescoço: sintoma só acima do pescoço (nariz entupido) permite correr leve. Febre, dor no corpo ou no peito: não corra.','No treino de hoje, o botão “Não estou bem para este treino” gera uma versão mais leve.','Perder um treino não estraga o plano. Insistir quando o corpo pede pausa, sim.'],1],
+/* C. depois do treino */
+['C','prato','Pós-treino: os primeiros 30 minutos','É a janela em que o corpo mais aproveita comida e líquido para recuperar.','VER O QUE COMER',['Combine carboidrato e proteína: leite com chocolate, iogurte com fruta, sanduíche.','Beba líquido: para cada quilo perdido no treino, cerca de 1,5 litro.','Pese-se antes e depois de treinos longos no calor para saber o quanto repor.','Faça uma refeição completa em até 2 horas.'],0],
+['C','coracao','Desaquecimento: vale a pena?','Cinco minutos de calma depois do treino ajudam o corpo a voltar ao normal.','ENTENDER',['Caminhe ou trote bem leve por 5 minutos.','Isso baixa a frequência cardíaca aos poucos e evita tontura.','Alongamentos suaves depois são opcionais e relaxam.','Depois de treino forte, vale o desaquecimento completo.'],0],
+['C','lua','Sono: é lá que o treino vira resultado','O corpo se adapta ao treino durante o sono, não durante a corrida.','VER COMO DORMIR MELHOR',['Mire em 7 a 9 horas por noite.','Dormir mal reduz a disposição e aumenta o risco de lesão.','Horário fixo para deitar e acordar.','Quarto escuro e fresco, sem tela 30 minutos antes.','Evite cafeína depois do meio-dia.'],0],
+['C','escudo','Banho gelado, massagem e pistola: ajudam?','Alguns ajudam a sentir menos dor, mas nada substitui sono, comida e descanso.','ENTENDER',['Sono, alimentação e hidratação são o que mais recupera.','Banho gelado alivia a dor percebida, mas usado todo dia pode atrapalhar os ganhos de força.','Massagem e pistola de massagem aliviam a sensação de peso. Não substituem descanso.','Use como bônus, não como base.'],0],
+['C','escudo','Dor muscular depois do treino: é normal?','A dor que aparece 1 ou 2 dias depois é comum e mostra que o corpo se adaptou.','ENTENDER',['Dor muscular tardia aparece entre 24 e 72 horas depois de um treino novo ou de descidas.','Alivia com caminhada leve, sono e boa alimentação.','Melhora sozinha em poucos dias.','Procure um médico se houver dor aguda num ponto, inchaço ou urina escura.'],1],
+/* E. planejamento */
+['E','agenda','Como planejar um longão','O longão constrói a resistência. Planeje o dia e ele fica mais fácil.','VER O PASSO A PASSO',['Faça 1 por semana, de 20 a 30% do volume semanal.','Ritmo bem confortável: você deve conseguir conversar.','Aumente 1 a 2 km por semana e reduza a cada 3 ou 4 semanas.','Planeje o percurso com pontos de água.','Leve água e, passando de 1 hora, algo para comer.','No dia seguinte, descanse ou faça algo bem leve.'],0],
+['E','agenda','Regra dos 10%: aumente sem se machucar','Subir o volume rápido demais é a causa número 1 de lesão.','ENTENDER',['Aumente o volume semanal em até 10%.','A cada 3 ou 4 semanas, tenha uma semana mais leve.','Não aumente distância e intensidade na mesma semana.','Mudou de tênis ou de piso? Reduza um pouco para se adaptar.'],0],
+['E','relogio','Treinar devagar para correr mais rápido','A maior parte dos treinos deve ser fácil. Parece contraditório e funciona.','ENTENDER A REGRA 80/20',['Cerca de 80% dos treinos em ritmo fácil e 20% forte.','Treino fácil constrói base e permite correr mais vezes sem se machucar.','Todo dia forte leva ao cansaço, à estagnação e à lesão.','Se você nunca consegue conversar enquanto corre, está rápido demais.'],0],
+['E','alvo','Tiros: para que servem e como fazer','Os tiros ensinam o corpo a sustentar um ritmo forte.','VER COMO FAZER',['Exemplo: 6 x 400 m em esforço forte, com 1 a 2 minutos de trote entre eles.','Sempre com aquecimento de 10 minutos antes e desaquecimento depois.','1 vez por semana é suficiente.','O último tiro deve ser igual ao primeiro, não mais lento.','Esforço forte, mas não de “morrer”.'],0],
+['E','alvo','Treino de limiar: o ritmo “confortavelmente difícil”','É o ritmo mais forte que você segura por cerca de 1 hora. Treinar nele melhora provas de 5 km a meia maratona.','ENTENDER',['Sensação: dá para falar só frases curtas.','Exemplo: 2 x 10 minutos nesse ritmo, com 2 minutos de trote entre eles.','1 vez por semana, no máximo.','Mantenha o ritmo constante, sem começar forte demais.'],0],
+['E','agenda','Semana leve: por que reduzir de propósito','Recuar um pouco é o que permite o corpo absorver o treino.','ENTENDER',['A cada 3 ou 4 semanas, corte de 20 a 30% do volume.','É nessa semana que o corpo se fortalece.','Sinais de que você precisa: cansaço que não passa, frequência de repouso mais alta, treinos pesados.','Quem pula a semana leve costuma pagar depois.'],0],
+['E','alvo','Qual meta escolher: 5 km, 10 km, meia ou maratona','A meta certa cabe na sua rotina e na sua base atual.','VER COMO ESCOLHER',['5 km: de 8 a 12 semanas para quem está começando.','10 km: com base de 5 km e 3 a 4 treinos por semana.','Meia maratona: 12 a 16 semanas, com uns 3 meses de base.','Maratona: de 1 ano de base e de 16 a 20 semanas de preparo.','Escolha pela rotina que você consegue manter, não pelo que impressiona.'],0],
+['E','agenda','Como montar a semana de treino','Quantos dias correr e como distribuir.','VER MODELOS',['3 dias: 2 treinos fáceis e 1 longo, com descanso entre eles.','4 dias: some um treino de qualidade (tiros ou limiar).','5 dias ou mais: só com base sólida e dias bem fáceis.','Não faça dois treinos fortes seguidos.','Inclua 2 dias de fortalecimento.'],0],
+['E','alvo','Dia da prova: estratégia que funciona','O dia da prova é o dia de executar o que você já treinou.','VER O ROTEIRO',['Acorde 3 horas antes e tome o café da manhã que já testou.','Nada novo: tênis, roupa, gel ou comida.','O primeiro quilômetro deve ser o mais lento.','Divida a prova em 3 partes: controle, ritmo, entrega.','Hidrate nos postos, mesmo sem sede.'],0],
+['E','agenda','Polimento: como reduzir antes da prova','Chegar descansado vale mais do que treinar forte na última semana.','VER QUANTO REDUZIR',['5 km: reduza na última semana.','10 km: reduza nas últimas 1 a 2 semanas.','Meia maratona: reduza por 2 semanas.','Maratona: reduza por 2 a 3 semanas.','Corte o volume, mas mantenha alguns trechos de ritmo de prova.','Perna pesada nesses dias é normal.'],0],
+/* G. dados e relógio */
+['G','coracao','Zonas de frequência cardíaca','Elas dizem a intensidade do treino melhor do que o ritmo.','ENTENDER AS 5 ZONAS',['Z1: muito leve, recuperação.','Z2: fácil, é a base do treino e onde ficam a maioria das corridas.','Z3: moderada, “meio forte”.','Z4: limiar, desconfortável mas sustentável.','Z5: máxima, só em tiros curtos.','A fórmula 220 menos a idade é só uma estimativa: use as zonas do seu relógio.'],0],
+['G','grafico','Disposição: o que ela mede','A nota de 0 a 100 mostra como seu corpo está para treinar hoje.','ENTENDER A NOTA',['Ela combina o sono, a variabilidade da frequência cardíaca (VFC), a frequência de repouso, a carga recente de treino e como você acordou.','75 ou mais: ótimo para treinar forte.','50 a 74: bom, mas treine com cuidado.','Abaixo de 50: o corpo pede um treino leve ou descanso.','Para subir: durma mais, hidrate e alterne treino forte com fácil.'],0],
+['G','relogio','Cadência, passada e contato com o solo','O relógio mostra números além de ritmo e distância. Veja o que cada um diz.','ENTENDER',['Cadência: passos por minuto.','Tempo de contato: quanto tempo o pé fica no chão. Menor costuma ser mais econômico.','Oscilação vertical: quanto você “pula” para cima a cada passo.','Não persiga todos os números. Compare o seu com o seu mês passado.'],0],
+['G','grafico','VO2 máx.: o que é e se vale perseguir','É a capacidade de o corpo usar oxigênio no esforço máximo.','ENTENDER',['O relógio estima o VO2 máx. e o valor varia de um aparelho para outro.','Sobe com treino consistente, principalmente com tiros e limiar.','Ajuda a acompanhar tendência, mas não prevê o seu tempo de prova.','Foque na constância e a nota acompanha.'],0],
+['G','grafico','Carga de treino: como o app sabe que você está pronto','O StepOn compara o que você fez nas últimas semanas com o que seu corpo aguenta.','ENTENDER',['Carga é volume somado à intensidade do treino.','O app compara a carga dos últimos dias com a das últimas semanas.','Subir devagar é seguro. Dar um salto grande aumenta o risco de lesão.','Por isso o plano alterna semanas mais fortes e mais leves.'],0],
+/* H. corpo e saúde */
+['H','prato','Peso, saúde e desempenho','Emagrecer rápido demais derruba o desempenho e aumenta o risco de lesão.','ENTENDER',['Falta de energia no dia a dia prejudica ossos, hormônios e treino.','Coma de forma regular e não corte carboidrato antes dos treinos.','Meta de perda pequena e lenta funciona melhor.','Procure um nutricionista esportivo para ajustar ao seu plano.'],1],
+['H','coracao','Exames que o corredor deveria fazer','Um check-up antes de aumentar o treino evita sustos.','VER A LISTA',['Avaliação cardiológica com eletrocardiograma e teste de esforço, principalmente após os 35 anos ou com histórico familiar.','Hemograma e ferritina (ferro).','Vitamina D, TSH (tireoide) e glicemia.','Repita 1 vez por ano. Quem interpreta os exames é o médico.'],1],
+['H','coracao','Mulheres corredoras: ciclo e treino','O ciclo menstrual muda energia, calor e recuperação. Conhecer ajuda a treinar melhor.','ENTENDER',['Cada pessoa sente de um jeito. Observe o seu padrão.','Na segunda metade do ciclo, a frequência cardíaca tende a subir e o calor pesa mais.','Durante a menstruação, correr é seguro se você se sente bem.','Ferro baixo causa cansaço: vale checar nos exames.','No StepOn, registre o ciclo para o app mostrar o que muda nos seus treinos.'],0],
+['H','agenda','Correr depois dos 40: o que muda','A idade não impede ninguém de correr, mas pede alguns ajustes.','VER OS AJUSTES',['A recuperação é um pouco mais lenta: inclua mais um dia de descanso.','Fortalecimento 2 vezes por semana protege músculos e articulações.','Aqueça por mais tempo.','Faça check-up anual.'],0],
+['H','agenda','Voltando depois de uma pausa ou lesão','Voltar com pressa é o jeito mais rápido de se machucar de novo.','VER O PASSO A PASSO',['Pausa de 2 semanas ou mais: retome com 70 a 80% do volume.','Comece alternando 1 minuto de corrida com 2 de caminhada.','Depois de lesão, volte só com liberação do profissional e sem dor.','Aumente até 10% por semana.','Tenha paciência: a base volta mais rápido do que foi construída.'],1]
+];
+CART_DB.forEach((c,i)=>{c.id='k'+(i+1)});
+const CART_O=c=>({id:c.id,g:c[0],ic:c[1],t:c[2],x:c[3],b:c[4],it:c[5],sa:c[6]});
+/* estado guardado: vis = já passou (id→dia), pend = cartões na tela até a pessoa tocar no X, ign = vezes que apareceu sem ação, gp = interesse por grupo, ab = aberturas por dia */
+const cartEst=()=>{const e=LS.get('cart',null)||{};return {vis:e.vis||{},pend:e.pend||[],ign:e.ign||{},gp:e.gp||{},ab:e.ab||{},n:e.n||0}};
+let CARTE=null;const cartSalva=()=>LS.set('cart',CARTE);
+let CARTFILA=[],CARTSIG='';
+function cartMedia(){const ds=Object.keys(CARTE.ab).sort().slice(-7);return ds.length?ds.reduce((a,d)=>a+CARTE.ab[d],0)/ds.length:1}
+function cartCada(){const m=cartMedia();return m>=15?4:m>=8?3:m>=5?2:1} // quem abre muito vê com mais intervalo
+function cartSorteia(){
+  const livres=()=>CART_DB.filter(c=>!CARTE.vis[c.id]&&!CARTE.pend.includes(c.id));
+  let L=livres();if(L.length<2){CARTE.vis={};L=livres()} // viu todos: recomeça o ciclo
+  const peso=c=>(CART_G[c[0]]||1)*Math.max(.25,1+(CARTE.gp[c[0]]||0)*.5),sai=[];
+  for(let k=0;k<2&&L.length;k++){
+    let P=L.filter(c=>!sai.length||c[0]!==sai[0][0]);if(!P.length)P=L;
+    let r=Math.random()*P.reduce((a,c)=>a+peso(c),0),esc=P[P.length-1];
+    for(const c of P){r-=peso(c);if(r<=0){esc=c;break}}
+    sai.push(esc);L=L.filter(c=>c!==esc);
+  }
+  return sai.map(c=>c.id);
+}
+function cartAbre(){ // chamada a cada entrada no app
+  CARTE=cartEst();const hj=ymd(TODAY());
+  CARTE.ab[hj]=(CARTE.ab[hj]||0)+1;CARTE.n++;
+  Object.keys(CARTE.ab).sort().slice(0,-14).forEach(d=>delete CARTE.ab[d]);
+  const mostra=(CARTE.ab[hj]-1)%cartCada()===0;
+  if(mostra){
+    // quem foi ignorado várias vezes sai e o grupo perde interesse
+    CARTE.pend=CARTE.pend.filter(id=>{const c=CART_DB.find(x=>x.id===id);if(!c)return false;
+      if((CARTE.ign[id]||0)>=4){CARTE.gp[c[0]]=Math.max(-1.5,(CARTE.gp[c[0]]||0)-1);CARTE.vis[id]=hj;return false}return true});
+    if(!CARTE.pend.length)CARTE.pend=cartSorteia();
+    CARTE.pend.forEach(id=>CARTE.ign[id]=(CARTE.ign[id]||0)+1);
+    CARTFILA=CARTE.pend.slice();
+  }else if(!CARTFILA.length)CARTFILA=[];
+  cartSalva();
+}
+function cartHtml(){
+  return CARTFILA.map(id=>{const c=CART_DB.find(x=>x.id===id);if(!c)return '';
+    return `<div class="ctc" data-id="${id}" onclick="cartAbrir('${id}')"><button class="ctx" aria-label="Fechar cartão" onclick="event.stopPropagation();cartFecha('${id}')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="ctn"><h3>${esc(c[2])}</h3><p>${esc(c[3])}</p><span>${esc(c[4])}</span></div><svg class="cti" viewBox="0 0 24 24" aria-hidden="true"><path d="${CART_IC[c[1]]||CART_IC.ideia}"/></svg></div>`}).join('')+'';
+}
+function cartRender(){
+  const el=$('#cartoes');if(!el)return;
+  if(document.body.classList.contains('ob')||!temConta()||!CARTFILA.length){if(el.innerHTML)el.innerHTML='';CARTSIG='';return}
+  const sig=CARTFILA.join(',');if(sig===CARTSIG&&el.firstChild)return;CARTSIG=sig;
+  el.innerHTML=`<div class="ctr" onscroll="cartPontos()">${cartHtml()}</div><div class="ctp">${CARTFILA.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`;
+}
+function cartPontos(){
+  const r=document.querySelector('#cartoes .ctr');if(!r)return;
+  const cs=r.querySelectorAll('.ctc'),pt=document.querySelectorAll('#cartoes .ctp i');if(!cs.length)return;
+  const max=r.scrollWidth-r.clientWidth,larg=cs[0].offsetWidth+10;
+  const i=cs.length>1&&r.scrollLeft>=max-6?cs.length-1:Math.min(cs.length-1,Math.round(r.scrollLeft/larg));
+  pt.forEach((p,k)=>p.classList.toggle('on',k===i));
+}
+function cartFecha(id){ // X: o cartão sai e o próximo ocupa o lugar; no último o bloco inteiro some
+  const el=document.querySelector(`#cartoes .ctc[data-id="${id}"]`);
+  CARTE=cartEst();CARTE.vis[id]=ymd(TODAY());CARTE.pend=CARTE.pend.filter(x=>x!==id);delete CARTE.ign[id];cartSalva();
+  CARTFILA=CARTFILA.filter(x=>x!==id);CARTSIG=CARTFILA.join(',');
+  const fim=()=>{if(el)el.remove();const pt=document.querySelector('#cartoes .ctp');
+    if(!CARTFILA.length){const b=$('#cartoes');if(b)b.innerHTML='';return}
+    if(pt)pt.innerHTML=CARTFILA.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');cartPontos()};
+  if(!el){fim();return}
+  if(CARTFILA.length){el.style.transition='flex-basis .28s ease,opacity .2s ease,margin .28s ease';el.style.flexBasis='0px';el.style.minWidth='0';el.style.padding='0';el.style.marginRight='-10px';el.style.opacity='0';setTimeout(fim,290)}
+  else{const b=$('#cartoes');b.style.transition='opacity .25s ease';b.style.opacity='0';setTimeout(()=>{b.style.opacity='';fim()},260)}
+}
+function cartAbrir(id){
+  const c=CART_DB.find(x=>x.id===id);if(!c)return;
+  CARTE=cartEst();CARTE.gp[c[0]]=Math.min(3,(CARTE.gp[c[0]]||0)+1);CARTE.vis[id]=ymd(TODAY());CARTE.pend=CARTE.pend.filter(x=>x!==id);delete CARTE.ign[id];cartSalva();
+  openSheet(`<div class="hd"><b>${esc(c[2])}</b><button class="b sm" onclick="closeSheet()">✕</button></div><div class="ctd"><p class="ctl">${esc(c[3])}</p><ul>${c[5].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${c[6]?`<p class="cta">${CART_AVISO}</p>`:''}<button class="sgb pri" onclick="closeSheet()">Entendi</button></div>`,1);
+}
+let CARTOCULTO=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){CARTOCULTO=Date.now();return}
+  if(CARTOCULTO&&Date.now()-CARTOCULTO>60e3&&typeof temConta==='function'&&temConta()){try{cartAbre();CARTSIG='';cartRender()}catch(e){lgErro(e)}}
+  CARTOCULTO=0;
+});
+try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
+
+const BUILD='2026-12-16a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
