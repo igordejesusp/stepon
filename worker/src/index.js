@@ -176,7 +176,11 @@ function perfilLimpo(b) {
           const img = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(m.img || '')) && String(m.img).length <= 23000 ? String(m.img) : undefined;
           // formato da medalha: 'c' redonda, 'r' quadrada ou um contorno (até 90 pontos em milésimos da imagem)
           const s = m.s === 'r' ? 'r' : Array.isArray(m.s) && m.s.length >= 6 && m.s.length <= 180 && m.s.length % 2 === 0 && m.s.every((v) => Number.isFinite(+v)) ? m.s.map((v) => Math.max(0, Math.min(1000, Math.round(+v)))) : 'c';
+          const rr = (Array.isArray(m.r) ? m.r : []).slice(0, 5).map((l) => (l && /^(na|ci|co|ou)$/.test(String(l.s)) && typeof l.p === 'string' && l.p.length >= 4 && l.p.length <= 3200 && /^[?-~]+$/.test(l.p) ? { s: String(l.s), p: l.p } : null)).filter(Boolean);
+          const et = (Array.isArray(m.et) ? m.et : []).slice(0, 7).map((e) => (Array.isArray(e) && /^(na|ci|co|ou|tz)$/.test(String(e[0])) && Number.isFinite(+e[1]) && +e[1] >= 0 && +e[1] <= 864000 ? [String(e[0]), Math.round(+e[1]), Number.isFinite(+e[2]) && +e[2] >= 0 && +e[2] <= 1e6 ? Math.round(+e[2]) : 0] : null)).filter(Boolean);
+          const ph = (Array.isArray(m.ph) ? m.ph : []).slice(0, 3).filter((x) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(String(x)) && String(x).length <= 14000).map(String);
           return {
+            r: rr.length ? rr : undefined, et: et.length > 1 ? et : undefined, ph: ph.length ? ph : undefined,
             u: MP_ID.test(String(m.u || '')) ? String(m.u) : undefined,
             id: /^[a-z0-9]{3,16}$/i.test(String(m.id || '')) ? String(m.id) : undefined, n,
             d: /^\d{4}-\d{2}-\d{2}$/.test(String(m.d || '')) ? String(m.d) : '', k, t, l: limpa(m.l, 40), o: limpa(m.o, 140),
