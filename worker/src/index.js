@@ -201,6 +201,10 @@ async function quemLe(req) {
 }
 async function restritaPara(env, dono, act, viewer, cache) {
   if (viewer === dono) return false;
+  // medalha: act = 'med-<id>'; só passa se a medalha está publicada no perfil do dono e não é "só eu"
+  if (String(act).startsWith('med-')) {
+    try { const u0 = await env.BR.get('a:' + dono, 'json'), id0 = String(act).slice(4); return !((u0 && u0.perfil && u0.perfil.meds) || []).some((m) => m && m.id === id0 && m.v !== 'x'); } catch (e) { return true; }
+  }
   if (!cache.has(dono)) {
     let u = null, falhou = false;
     try { u = await env.BR.get('a:' + dono, 'json'); } catch (e) { falhou = true; }
