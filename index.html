@@ -645,7 +645,7 @@ body.desk .fcard{padding:18px}body.desk .card.blc{cursor:pointer}body.desk .card
 .mpg-p{text-align:center}.mpg-sec{margin-top:20px}.mpg-sec>h3{font-size:15px;margin:0 0 8px}
 .mpg-bar{display:flex;gap:2px;height:10px;border-radius:6px;overflow:hidden}.mpg-bar i{display:block;min-width:3px}
 .mpg-et{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.mpg-et div{display:flex;flex-direction:column;gap:2px}.mpg-et span{font-size:12px;color:var(--dim);display:flex;align-items:center;gap:5px}.mpg-et span i{width:8px;height:8px;border-radius:50%;display:inline-block}.mpg-et b{font-size:17px;color:var(--hi)}.mpg-et small{font-size:11px;color:var(--dim)}
-.mpg-mw{position:relative}.mpg-map{position:relative;border-radius:16px;overflow:hidden;background:#0e1522;cursor:pointer}.mpg-map.real{cursor:grab;touch-action:none}.mpg-dica{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;padding:5px 10px;border-radius:99px;pointer-events:none}.mpg-map.real+.mpg-dica{display:none}:root[data-theme=light] .mpg-map:not(.real){background:#dfe7ee}.mpg-map svg{display:block;width:100%;height:auto}
+.mpg-mw{position:relative}.mpg-map{position:relative;border-radius:16px;overflow:hidden;background:#0e1522;cursor:pointer}.mpg-map.real{cursor:grab;touch-action:none}.mpg-dica{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.62);color:#fff;font-size:12px;padding:5px 10px;border-radius:99px;pointer-events:none}.mpg-map.real+.mpg-dica{display:none}:root[data-theme=light] .mpg-map:not(.real){background:#dfe7ee}.mpg-map.fundo{background-size:cover;background-position:center}.mpg-map.fundo::after{content:'© OpenStreetMap';position:absolute;left:8px;bottom:6px;font-size:9px;color:rgba(255,255,255,.6)}:root[data-theme=light] .mpg-map.fundo::after{color:rgba(0,0,0,.5)}.mpg-map svg{display:block;width:100%;height:auto}
 @keyframes mpgdraw{to{stroke-dashoffset:0}}@keyframes mpgfade{to{opacity:1}}
 .mpg-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.mpg-chip{border:1px solid var(--line);background:var(--panel);color:var(--txt);border-radius:99px;padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px}.mpg-chip i{width:8px;height:8px;border-radius:50%;display:inline-block}.mpg-chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .mpg-fotos{display:flex;gap:8px}.mpg-fotos button{flex:1;aspect-ratio:1;border:0;padding:0;border-radius:14px;overflow:hidden;background:var(--panel)}.mpg-fotos img{width:100%;height:100%;object-fit:cover;display:block}
@@ -7184,20 +7184,21 @@ window.medFoto=(k,i,j)=>{const m=((window._medL||{})[k]||[])[i],s=m&&m.ph&&m.ph[
   const d=document.createElement('div');d.className='mpg-lb';d.innerHTML=`<img alt="" src="${s}"><div class="mpg-lbb"><button class="b" id="lb-x">Fechar</button>${k==='eu'?`<button class="b" style="color:#e0442f" onclick="medTiraFoto('${sid(m.id)}',${j})">Remover foto</button>`:''}</div>`;
   d.onclick=e=>{if(e.target===d||e.target.tagName==='IMG'||e.target.id==='lb-x')d.remove()};document.body.appendChild(d)};
 // mapa do percurso: desenha o trajeto se desenhando; tocar numa etapa aproxima nela
-function medMapa(r,foco){
+function medMapa(r,foco,PJ){
   const L=(r||[]).map(l=>({s:l.s,q:plDec(l.p)})).filter(l=>l.q.length>1);if(!L.length)return '';
   const base=foco>=0&&L[foco]?[L[foco]]:L;let la0=0,n=0;base.forEach(l=>l.q.forEach(p=>{la0+=p[0];n++}));la0/=n;const kx=Math.cos(la0*Math.PI/180);
   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;base.forEach(l=>l.q.forEach(p=>{const x=p[1]*kx,y=-p[0];x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}));
-  const W=320,H=220,P=18,sc=Math.min((W-2*P)/Math.max(x1-x0,1e-6),(H-2*P)/Math.max(y1-y0,1e-6)),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
-  const X=p=>(ox+(p[1]*kx-x0)*sc).toFixed(1),Y=p=>(oy+(-p[0]-y0)*sc).toFixed(1);
+  const E=PJ?PJ.W/320:1,W=PJ?PJ.W:320,H=PJ?PJ.H:220,P=18,sc=Math.min((W-2*P)/Math.max(x1-x0,1e-6),(H-2*P)/Math.max(y1-y0,1e-6)),ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+  const X=PJ?(p=>PJ.pt(p)[0].toFixed(1)):(p=>(ox+(p[1]*kx-x0)*sc).toFixed(1)),Y=PJ?(p=>PJ.pt(p)[1].toFixed(1)):(p=>(oy+(-p[0]-y0)*sc).toFixed(1)),sob=TM[TEMA()].sob;
   const dsp={na:4.5,ci:11,co:9,ou:9},ntot=base.reduce((q,x)=>q+x.q.length,0),dsel=l=>foco>=0?(dsp[l.s]||9):Math.max(1.8,15*l.q.length/ntot);let del=0,svg='',pt='';
   L.forEach((l,i)=>{const d='M'+l.q.map(p=>X(p)+' '+Y(p)).join(' L'),cor=MPG_COR[l.s]||MPG_COR.ou,ativo=foco<0||foco===i;
-    if(!ativo){svg+=`<path d="${d}" fill="none" stroke="${cor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/>`;return}
+    if(!ativo){svg+=`<path d="${d}" fill="none" stroke="${cor}" stroke-width="${(2.4*E).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/>`;return}
     const dur=dsel(l),ult=base[base.length-1]===l;
-    svg+=`<path class="mpg-pa" data-dur="${dur.toFixed(2)}" data-del="${del.toFixed(2)}" d="${d}" pathLength="1" fill="none" stroke="${cor}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1 1;stroke-dashoffset:1"/>`;
-    pt+=`<circle class="mpg-dot" data-ult="${ult?1:0}" r="6" cx="-20" cy="-20" fill="#4a9eff" stroke="#fff" stroke-width="2.5" opacity="0"/>`;del+=dur});
+    if(PJ)svg+=`<path d="${d}" fill="none" stroke="${sob}" stroke-opacity=".55" stroke-width="${(7*E).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    svg+=`<path class="mpg-pa" data-dur="${dur.toFixed(2)}" data-del="${del.toFixed(2)}" d="${d}" pathLength="1" fill="none" stroke="${cor}" stroke-width="${(3.4*E).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" style="stroke-dasharray:1 1;stroke-dashoffset:1"/>`;
+    pt+=`<circle class="mpg-dot" data-ult="${ult?1:0}" r="${(6*E).toFixed(1)}" cx="-20" cy="-20" fill="#4a9eff" stroke="#fff" stroke-width="${(2.5*E).toFixed(1)}" opacity="0"/>`;del+=dur});
   const a=base[0].q[0];
-  svg+=`<circle cx="${X(a)}" cy="${Y(a)}" r="4.5" fill="#fff" stroke="#0e1522" stroke-width="1.5"/>`+pt;
+  svg+=`<circle cx="${X(a)}" cy="${Y(a)}" r="${(4.5*E).toFixed(1)}" fill="#fff" stroke="#0e1522" stroke-width="${(1.5*E).toFixed(1)}"/>`+pt;
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Percurso da prova">${svg}</svg>`}
 // mapa de verdade (ruas, no tema do app): abre ao tocar no desenho; zoom com pinça, arrastar e botões
 const mpgBnd=ls=>{const b=new maplibregl.LngLatBounds(ls[0].q[0],ls[0].q[0]);ls.forEach(l=>l.q.forEach(p=>b.extend(p)));return b};
@@ -7233,10 +7234,22 @@ function mpgRealAnim(i){const o=window._mpgM;if(!o||!o.m.getSource('dot'))return
       if(t>=del){o.m.getSource('l'+j).setData({type:'Feature',geometry:{type:'LineString',coordinates:pr>=1?q:[...q.slice(0,k),pt]}});if(pr<1||j===ativos[ativos.length-1])ponta=pt}});
     if(ponta)o.m.getSource('dot').setData({type:'Feature',geometry:{type:'Point',coordinates:ponta}});
     if(t<del+.1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+// fundo do desenho: tira uma "foto" do mapa (sem interação) e desenha o trajeto em cima, alinhado
+async function medFundo(){const el=$('#mpg-map'),r=window._medRt;if(!el||!r||window._mpgM||el.classList.contains('real')||el.dataset.fundo)return;
+  const tk=window._medAbreTk;let st;try{st=await mlLoad()}catch(e){return}
+  if(!el.isConnected||tk!==window._medAbreTk||el.classList.contains('real'))return;
+  const W=Math.round(el.clientWidth)||320,H=Math.round(W*220/320),legs=r.map(l=>({s:l.s,q:plDec(l.p).map(p=>[p[1],p[0]])})).filter(l=>l.q.length>1);if(!legs.length)return;
+  const box=document.createElement('div');box.style.cssText=`position:fixed;left:-9999px;top:0;width:${W}px;height:${H}px`;document.body.appendChild(box);let m;
+  const fim=()=>{try{m&&m.remove()}catch(e){}box.remove()};
+  try{m=new maplibregl.Map({...optMapa(),pixelRatio:Math.min(devicePixelRatio||1,2),container:box,style:clonaSt(aliviaEstilo(clonaSt(st))),interactive:false,pitch:0,maxPitch:0,attributionControl:false,preserveDrawingBuffer:true,fadeDuration:0,bounds:mpgBnd(legs),fitBoundsOptions:{padding:{top:26,bottom:26,left:26,right:26},maxZoom:17}})}catch(e){return fim()}
+  const tmo=setTimeout(fim,10000);
+  m.once('idle',()=>{clearTimeout(tmo);try{if(!el.isConnected||tk!==window._medAbreTk||el.classList.contains('real'))return fim();const cv=m.getCanvas();if(mapaPreto(cv))return fim();
+    const url=cv.toDataURL('image/jpeg',.82),pj={W,H,pt:p=>{const q=m.project([p[1],p[0]]);return [q.x,q.y]}};
+    el.style.height=H+'px';el.style.backgroundImage=`url(${url})`;el.dataset.fundo=1;el.classList.add('fundo');el.innerHTML=medMapa(r,-1,pj);fim();mpgAnima()}catch(e){lgErro(e);fim()}})}
 window.mpgAnima=()=>{const el=$('#mpg-map');if(!el)return;const tk=window._mpgTk=(window._mpgTk||0)+1,ps=[...el.querySelectorAll('.mpg-pa')],ds=[...el.querySelectorAll('.mpg-dot')];if(!ps.length)return;const lens=ps.map(p=>p.getTotalLength()),t0=performance.now(),fim=Math.max(...ps.map(p=>+p.dataset.del+ +p.dataset.dur));
   const f=now=>{if(window._mpgTk!==tk||!el.isConnected)return;const t=(now-t0)/1000;ps.forEach((p,i)=>{const dl=+p.dataset.del,du=+p.dataset.dur,pr=Math.max(0,Math.min(1,(t-dl)/du));p.style.strokeDashoffset=String(1-pr);const d=ds[i];if(!d)return;if(t<dl||(pr>=1&&d.dataset.ult!=='1')){d.setAttribute('opacity','0')}else{const q=p.getPointAtLength(pr*lens[i]);d.setAttribute('cx',q.x.toFixed(1));d.setAttribute('cy',q.y.toFixed(1));d.setAttribute('opacity','1')}});if(t<fim+.1)requestAnimationFrame(f)};requestAnimationFrame(f)};
-window.medFoco=i=>{window._medFc=i;const r=window._medRt;if(!r)return;const b=$('#mpg-map');if(b){if(b.classList.contains('real')&&window._mpgM){mpgRealFoco(i);mpgRealAnim(i)}else{b.innerHTML=medMapa(r,i);mpgAnima()}}document.querySelectorAll('.mpg-chip').forEach(c=>c.classList.toggle('on',+c.dataset.i===i))};
-window.medReplay=()=>medFoco(window._medFc==null?-1:window._medFc);
+window.medFoco=i=>{window._medFc=i;const r=window._medRt;if(!r)return;const b=$('#mpg-map');if(b){if(b.classList.contains('real')&&window._mpgM){mpgRealFoco(i);mpgRealAnim(i)}else if(b.dataset.fundo){medMapaTap()}else{b.innerHTML=medMapa(r,i);mpgAnima()}}document.querySelectorAll('.mpg-chip').forEach(c=>c.classList.toggle('on',+c.dataset.i===i))};
+window.medReplay=()=>{const b=$('#mpg-map');if(b&&!b.classList.contains('real')&&b.dataset.fundo)mpgAnima();else medFoco(window._medFc==null?-1:window._medFc)};
 // selos automáticos, calculados com as medalhas que já existem
 function medSelos(m,L){
   const s=[],mesmo=L.filter(x=>x.id!==m.id&&(x.sp||'co')===(m.sp||'co')&&x.st!=='pend'&&x.st!=='rej'),agora=new Date();
@@ -7283,7 +7296,7 @@ window.medAbre=(k,i)=>{
     :eu?`<div class="mpg-vazio"><b>Fotos</b><span>Guarde até 3 fotos da prova. A primeira vira o fundo desta página.</span><button class="b sm" onclick="medSobeFotos('${id}')">Adicionar fotos</button></div>`:''}
   ${outras.length?`<div class="mpg-sec"><h3>${eu?'Suas outras medalhas':'Outras medalhas'+(pn?' de '+esc(pn):'')}</h3><div class="mpg-outras">${outras.map(o=>`<button onclick="medAbre('${k}',${o.j})">${medIcon(o.x,56)}<span>${esc(o.x.n)}</span></button>`).join('')}</div></div>`:''}
   <div style="text-align:center;margin-top:16px"><button class="lk" style="text-align:center;font-size:15px" onclick="medLista('${k}')">Ver todas as medalhas</button></div>`,1,'med:'+k+':'+i);
-  if(temR)setTimeout(mpgAnima,60);
+  window._medAbreTk=(window._medAbreTk||0)+1;if(temR){setTimeout(mpgAnima,60);setTimeout(medFundo,120)}
   if(soc&&temConta())socLoad([dono+':'+act]).then(()=>medSocPaint(dono+':'+act));
 };
 // muda a posição de uma medalha entre as que ficam no perfil
@@ -8231,7 +8244,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-17d'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-17e'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
