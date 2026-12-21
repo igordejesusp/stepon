@@ -1599,14 +1599,14 @@ async function sync(full){
   try{
     if(await bkRestaura())toast('Seu plano e os treinos editados foram recuperados',3500);
     const t=TODAY(),old=ymd(addD(t,-400)),nw=ymd(addD(t,1));
-    const [ath,acts,well,evs]=await Promise.all([api('/athlete/'+CFG.athlete),api(`/athlete/${CFG.athlete}/activities?oldest=${old}&newest=${nw}`),api(`/athlete/${CFG.athlete}/wellness?oldest=${old}&newest=${nw}`),api(`/athlete/${CFG.athlete}/events?oldest=${ymd(addD(t,-60))}&newest=${ymd(addD(t,120))}&category=WORKOUT`)]);
+    const [ath,acts,well,evs]=await Promise.all([api('/athlete/'+CFG.athlete),api(`/athlete/${CFG.athlete}/activities?oldest=${old}&newest=${nw}`),api(`/athlete/${CFG.athlete}/wellness?oldest=${old}&newest=${nw}`).catch(e=>{lgErro(e);return null}),api(`/athlete/${CFG.athlete}/events?oldest=${ymd(addD(t,-60))}&newest=${ymd(addD(t,120))}&category=WORKOUT`).catch(e=>{lgErro(e);return null})]); // sono e treinos agendados são extras: se falharem, as corridas entram mesmo assim
     D={athlete:{name:ath.name,pic:ath.profile_medium,rhr:ath.icu_resting_hr,weight:ath.icu_weight,city:ath.city,state:ath.state,
         sex:ath.sex,gAct:ath.icu_garmin_sync_activities,gWell:ath.icu_garmin_download_wellness,gUp:ath.icu_garmin_upload_workouts,
         run:(ath.sportSettings||[]).find(s=>(s.types||[]).includes('Run'))||null},
       acts:withMan((acts||[]).filter(a=>a.type).map(slim)),
       strava:(acts||[]).filter(a=>!a.type&&String(a.source||'').toUpperCase()==='STRAVA').length, // o Strava não deixa outros apps lerem essas corridas
-      well:(well||[]).map(w=>({d:w.id,rhr:w.restingHR,sleep:w.sleepSecs,ss:w.sleepScore,hrv:w.hrv,vo2:w.vo2max,steps:w.steps,feel:w.fatigue,shr:w.avgSleepingHR,sq:w.sleepQuality})),
-      ev:(evs||[]).filter(e=>e.category==='WORKOUT').map(e=>({id:e.id,d:e.start_date_local.slice(0,10),name:e.name})),
+      well:well==null?(D.well||[]):well.map(w=>({d:w.id,rhr:w.restingHR,sleep:w.sleepSecs,ss:w.sleepScore,hrv:w.hrv,vo2:w.vo2max,steps:w.steps,feel:w.fatigue,shr:w.avgSleepingHR,sq:w.sleepQuality})),
+      ev:evs==null?(D.ev||[]):evs.filter(e=>e.category==='WORKOUT').map(e=>({id:e.id,d:e.start_date_local.slice(0,10),name:e.name})),
       at:Date.now()};
     LS.set('data',D);LS.set('authRuim',0);fbDoIntervals();
     await analyzeRuns(full);
@@ -5386,7 +5386,9 @@ function ciHeroAtual(c,x){
 const CIC={i:0,a:null};
 const CIPASSOS=['res','sent','dor','obj','dias','vol','fim'],CIPASSOS_M=['res','obj','dias','vol','fim'];
 const ciPS=()=>{const b=(CIC.meio?CIPASSOS_M:CIPASSOS).slice(),i=b.indexOf('fim');try{if(CIC.a&&CIC.i>=b.indexOf('vol')&&viaOn(cicloPF0(CIC.a)))b.splice(i,0,'via')}catch(e){lgErro(e)}return b};
-window.openCiclo=meio=>{meio=meio===1;const c=(meio?(ciclosLista().find(x=>x.atual)):null)||cicloFim()||{};
+window.openCiclo=meio=>{meio=meio===1;let c=(meio?(ciclosLista().find(x=>x.atual)):null)||cicloFim();
+  if(!c&&!meio){const at=ciclosLista().find(x=>x.atual);if(at){c=at;meio=true}} // sem ciclo fechado (adiado ou curto): mostra o balanço do ciclo atual em vez de travar
+  if(!c||!c.ini){toast('Ainda não há um ciclo para fazer o balanço');return}
   // dias de treino do ciclo que acabou (para sugerir os mesmos) e o dia do longão
   const B=plan().filter(p=>!p.off&&p.date>=(c.ini||'')&&p.date<=(c.fim||'9')),ds=[...new Set(B.map(p=>parseD(p.date).getDay()))],lg=B.filter(p=>p.tipo==='longo').map(p=>parseD(p.date).getDay()).pop();
   const dias=PF&&PF.dias?PF.dias.slice():ds.length>=2?ds:[2,4,0];
@@ -5814,10 +5816,11 @@ function trimTrack(tr,full){
 const feedAbertoOn=()=>LS.get('feedAberto',1)!==0; // aberto = quem não me segue vê as minhas corridas no Feed
 async function publishMine(force,entrar){
   if(LS.get('comp',null)!=='sim'||!temConta())return;
+  if((!D||!D.at)&&!entrar)return; // aparelho novo ainda sem as corridas do Intervals: não publica um registro vazio por cima do que já está no ranking
   if(!LS.get('restOk',0)){try{await pullAll()}catch(e){return}} // antes de enviar, confere o que já existe no servidor
   const mxHr=maxHr(),runs=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).map((a,i)=>{const x=AX[a.id]||{};return {id:a.id,...(i<20?{x:xDe(a,x,mxHr)}:{}),date:a.date.slice(0,16),name:String(a.name||'').slice(0,60),dist:Math.round(a.dist||0),mov:a.mov,best:bestsOf(a,x.best),map:x.map?trimTrack(x.map):null,dev:devNome(a).slice(0,40),...(PRIV[a.id]==='a'?{v:'a'}:{})}});
   const foto=await fotoMini();
-  const terr=meusLacos(true).slice(0,160).map(({id,...z})=>z),cor=minhaCor(),xp=meuXp(),sig='dv8|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
+  const terr=meusLacos(true).slice(0,160).map(({id,...z})=>z),cor=minhaCor(),xp=meuXp(),sig='dv8|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
   if(!force&&sig===LS.get('pubh',''))return;
   while(terr.length&&JSON.stringify({runs,terr,foto,m:medsPub()}).length>640000)terr.pop();
   const r=await fetch(PUBURL+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),runs,foto,xp,terr,cor,perfil:(p=>({fd:feedAbertoOn()?undefined:0,loc:locTxt(D.athlete)||undefined,bio:p.bio,link:p.link,capa:p.capa,capaImg:p.capa==='foto'?p.capaImg:undefined,meds:medsPub(),seg:(FR.seg||[]).length,sgd:(FR.fol||[]).length}))(LS.get('perfil',null)||{}),...(entrar?{entrar:true}:{})})});
@@ -5838,10 +5841,12 @@ async function subirGrandes(){
 function pubFalha(e){const novo=!LS.get('pubErr',null);LS.set('pubErr',String((e&&e.message)||e||'erro').slice(0,60));if(novo)toast('Suas corridas não chegaram ao ranking. Toque em sincronizar para tentar de novo.',5000)}
 // envia as minhas corridas e puxa as dos amigos (no máximo uma vez por minuto, a não ser que force)
 let REDE=null;
+let REDE2=false; // pedido que chegou com um envio em andamento (ex.: corrida nova no fim da sincronização): roda de novo ao terminar, para não publicar dados velhos
 function rede(force){
+  if(REDE&&LS.get('comp',null)==='sim'&&(force||Date.now()-LS.get('redeAt',0)>=60e3))REDE2=true;
   if(REDE||LS.get('comp',null)!=='sim'||!temConta()||(!force&&Date.now()-LS.get('redeAt',0)<60e3))return REDE||Promise.resolve();
   LS.set('redeAt',Date.now());
-  REDE=publishMine(force).then(()=>pullAll()).then(()=>frCall('lista').catch(()=>{})).catch(pubFalha).then(()=>{REDE=null;LS.set('pubAt',Date.now());notifRefresh();if(typeof VIEW!=='undefined'&&VIEW==='comp')rComp()});
+  REDE=publishMine(force).catch(pubFalha).then(()=>pullAll().catch(lgErro)).then(()=>frCall('lista').catch(()=>{})).then(()=>{REDE=null;LS.set('pubAt',Date.now());notifRefresh();if(typeof VIEW!=='undefined'&&VIEW==='comp')rComp();if(REDE2){REDE2=false;setTimeout(()=>rede(1),300)}});
   return REDE}
 async function pullAll(){
   let r=null;
@@ -5856,6 +5861,9 @@ async function pullAll(){
       if(!pf.bio&&!pf.link&&!pf.capa&&!pf.capaImg&&(sp.bio||sp.link||sp.capa||sp.capaImg))LS.set('perfil',{bio:sp.bio||'',link:sp.link||'',capa:sp.capa||'azul',...(sp.capa==='foto'&&sp.capaImg?{capaImg:sp.capaImg}:{})});
       if(!medsGet().length&&Array.isArray(sp.meds)&&sp.meds.length){LS.set('meds',sp.meds.map((m,i)=>({...m,id:m.id||('r'+i+Date.now().toString(36))})));window._medL=undefined}}
     LS.set('restOk',1)}catch(e){lgErro(e)}
+  // autocorreção: se o servidor tem menos corridas minhas do que este aparelho (outro aparelho publicou vazio), reenvia na hora em vez de esperar a próxima corrida
+  try{const eu=L.find(u=>u.id===CFG.athlete);if(eu&&D&&D.at&&LS.get('comp',null)==='sim'&&!window._curaPub){const loc=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).length;
+    if(loc>(eu.runs||[]).length){window._curaPub=1;LS.set('pubh','');REDE2=true}}}catch(e){lgErro(e)}
   L.forEach(u=>(u.runs||[]).forEach(r=>{if(r.name&&NOME_GEN.test(r.name))r.name=nomeTraduz(r.name,r.date)}));
   await bloqSync();
   PUBL=L.filter(u=>u.id!==CFG.athlete&&!ehBloq(u.id));LS.set('pub',pubEnxuto(PUBL));LS.set('pubAt',Date.now());
@@ -8437,7 +8445,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-21c'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-21d'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
