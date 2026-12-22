@@ -5944,8 +5944,9 @@ function rede(force){
   return REDE}
 async function pullAll(){
   let r=null;
-  if(temConta()){try{r=await fetch(PUBURL+'/all',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(credSrv())});if(!r.ok)r=null}catch(e){r=null}} // logado: vem também o "só amigos" dos amigos
-  if(!r)r=await fetch(PUBURL+'/all');if(!r.ok)throw new Error('HTTP '+r.status);
+  if(!temConta())return; // sem conta o servidor não entrega dados de ninguém (segurança, 22/12/2026)
+  {try{r=await fetch(PUBURL+'/all',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(credSrv())});if(!r.ok)r=null}catch(e){r=null}} // logado: vem também o "só amigos" dos amigos
+  if(!r)r=await fetch(PUBURL+'/all',{headers:credH()});if(!r.ok)throw new Error('HTTP '+r.status);
   const L=await r.json();
   // regra: quem está publicado no servidor está no ranking, em qualquer aparelho (só sai tocando em "Sair do ranking")
   if(CFG.athlete&&L.some(u=>u.id===CFG.athlete&&!u.nr)&&LS.get('comp',null)!=='sim')LS.set('comp','sim'); // nr: perfil visível, mas fora do ranking
@@ -6555,7 +6556,7 @@ let SEGC={};
 const segN=id=>{const c=SEGC[id];if(c)return c;const u=PUBL.find(x=>x.id===id),p=(u&&u.perfil)||{};return {s:Number.isFinite(p.seg)?p.seg:0,g:Number.isFinite(p.sgd)?p.sgd:0}};
 async function segPede(id,volta){
   const c=SEGC[id];if(c&&Date.now()-c.at<60e3)return;
-  try{const r=await fetch(PUBURL+'/seg?ids='+encodeURIComponent(id));if(!r.ok)return;const j=await r.json(),n=j[id];if(!n)return;
+  try{const r=await fetch(PUBURL+'/seg?ids='+encodeURIComponent(id),{headers:credH()});if(!r.ok)return;const j=await r.json(),n=j[id];if(!n)return;
     const mudou=!c||c.s!==n.s||c.g!==n.g;SEGC[id]={s:n.s,g:n.g,at:Date.now()};if(mudou&&volta&&$('#sheet').classList.contains('on')&&SOCV===volta)(new Function(volta))()}catch(e){lgErro(e)}
 }
 // tela cheia com as duas abas, como no Instagram: Seguidores e Seguindo
@@ -6968,7 +6969,7 @@ function eventoBloco(){
 // lista de inscritos e a minha inscrição (se este aparelho ainda não sabia, o servidor corrige)
 async function evCarrega(id,force){
   const e=evPorId(id);if(!e)return;const S=EVS[id];if(!force&&S&&Date.now()-(S.at||0)<90e3)return;
-  try{const r=await fetch(PUBURL+'/evento?ev='+id);if(!r.ok)return;const j=await r.json();evSet(id,j);
+  try{const r=await fetch(PUBURL+'/evento?ev='+id,{headers:credH()});if(!r.ok)return;const j=await r.json();evSet(id,j);
     if(CFG.athlete&&(j.ins||[]).some(x=>x.id===CFG.athlete)&&!evDentro(id)){const T=LS.get('evt',{});T[id]={in:1,t:Date.now()};LS.set('evt',T);evAplicaPlano(e,1)}
     if(VIEW==='ini'&&!$('#sheet').classList.contains('on'))render();evPaginaAtualiza(id)}catch(x){}
 }
@@ -8570,7 +8571,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-22i'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-22j'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},

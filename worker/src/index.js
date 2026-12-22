@@ -204,6 +204,13 @@ function perfilLimpo(b) {
 
 // ---------- leitura de atividade "só amigos" ----------
 // as leituras por GET aceitam credencial opcional nos cabeçalhos; sem ela (ou sem amizade), atividade "só amigos" fica escondida
+// leitura sem login: nada de dados de pessoas (segurança, 22/12/2026). Devolve o atleta conferido ou a resposta de recusa.
+async function exigeLogin(req) {
+  const tem = req.headers.get('X-Atleta');
+  const eu = await quemLe(req);
+  if (eu) return [eu, null];
+  return [null, json(req, { erro: tem ? 'chave não confere com o atleta' : 'entre no StepOn para ver' }, tem ? 403 : 401, { 'Cache-Control': 'no-store' })];
+}
 async function quemLe(req) {
   const a = req.headers.get('X-Atleta') || '', k = req.headers.get('X-Chave') || '', t = req.headers.get('X-Token') || '';
   if (!/^i\d{1,12}$/.test(a) || (!k && !t)) return null;
@@ -692,6 +699,7 @@ const H = {
     // ranking e mapa. Sem login (GET): só o que é de todos. Com login (POST): quem é amigo do dono também vê o que é "só amigos".
     if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/all') {
       let viewer = null;
+      if (req.method === 'GET') { const [eu, nao] = await exigeLogin(req); if (nao) return nao; viewer = eu; }
       if (req.method === 'POST') {
         let b;
         try { b = JSON.parse(await req.text()); } catch (e) { return json(req, { erro: 'json inválido' }, 400); }
@@ -703,8 +711,7 @@ const H = {
       const velho = !value || !metadata || !metadata.at || Date.now() - metadata.at > SNAPMAX;
       let txt = await visivelPara(env, velho ? await refazSnap(env) : value, viewer);
       // sem login (qualquer pessoa na internet): sem o trajeto das corridas (segurança, 22/12/2026). Só quem tem conta conferida vê o mapa de cada corrida.
-      if (!viewer) { try { const L = JSON.parse(txt); for (const u of L) for (const r of u.runs || []) delete r.map; txt = JSON.stringify(L); } catch (e) { txt = '[]'; } }
-      return new Response(txt, { headers: { 'Content-Type': 'application/json', 'Cache-Control': req.method === 'GET' ? 'public, max-age=30' : 'no-store', ...cors(req) } });
+      return new Response(txt, { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...cors(req) } });
     }
 
     if ((req.method === 'POST' && url.pathname === '/publish') || (req.method === 'DELETE' && url.pathname === '/me')) {
@@ -778,7 +785,8 @@ const H = {
 
     if (req.method === 'GET' && url.pathname === '/social') {
       const ks = [...new Set(String(url.searchParams.get('k') || '').split(',').filter((k) => CHAVE.test(k)))].slice(0, 60);
-      const out = {}, eu = await quemLe(req), cache = new Map();
+      const [eu, nao] = await exigeLogin(req); if (nao) return nao;
+      const out = {}, cache = new Map();
       await Promise.all(ks.map(async (k) => { const [d, ac] = k.split(':'); if (await restritaPara(env, d, ac, eu, cache)) return; const v = await env.BR.get('s:' + k, 'json'); if (v) out[k] = v; }));
       return json(req, out, 200, { 'Cache-Control': 'no-store' });
     }
@@ -797,7 +805,8 @@ const H = {
     if (req.method === 'GET' && url.pathname === '/fotos') {
       const dono = url.searchParams.get('dono') || '';
       if (!/^i\d{1,12}$/.test(dono)) return json(req, { erro: 'atleta inválido' }, 400);
-      const eu = await quemLe(req), cache = new Map(), L = (await env.BR.get('g:' + dono, 'json')) || [], ok = [];
+      const [eu, nao] = await exigeLogin(req); if (nao) return nao;
+      const cache = new Map(), L = (await env.BR.get('g:' + dono, 'json')) || [], ok = [];
       for (const f of L) if (!(await restritaPara(env, dono, f.a, eu, cache))) ok.push(f);
       return json(req, ok, 200, { 'Cache-Control': 'no-store' });
     }
@@ -877,7 +886,8 @@ const H = {
 
     if (req.method === 'GET' && url.pathname === '/juntos') {
       const ks = [...new Set(String(url.searchParams.get('k') || '').split(',').filter((k) => /^i\d{1,12}:[A-Za-z0-9_-]{1,40}$/.test(k)))].slice(0, 60);
-      const out = {}, eu = await quemLe(req), cache = new Map();
+      const [eu, nao] = await exigeLogin(req); if (nao) return nao;
+      const out = {}, cache = new Map();
       await Promise.all(ks.map(async (k) => { const [d, ac] = k.split(':'); if (await restritaPara(env, d, ac, eu, cache)) return; const v = await env.BR.get('mo:' + k, 'json'); if (v && v.amigos && v.amigos.length) out[k] = v.amigos; }));
       return json(req, out, 200, { 'Cache-Control': 'no-store' });
     }
@@ -908,6 +918,7 @@ const H = {
     if (req.method === 'GET' && url.pathname === '/evento') {
       const ev = String(url.searchParams.get('ev') || '');
       if (!EVENTOS_OK.includes(ev)) return json(req, { erro: 'evento inválido' }, 400);
+      { const [, nao] = await exigeLogin(req); if (nao) return nao; }
       return json(req, evLista((await env.BR.get('ev:' + ev, 'json')) || { ins: {} }), 200, { 'Cache-Control': 'no-store' });
     }
 
@@ -951,6 +962,7 @@ const H = {
 
     // contagem de seguidores e de quem a pessoa segue (até 20 de uma vez)
     if (req.method === 'GET' && url.pathname === '/seg') {
+      { const [, nao] = await exigeLogin(req); if (nao) return nao; }
       const ids = String(url.searchParams.get('ids') || '').split(',').filter((x) => /^i\d{1,12}$/.test(x)).slice(0, 20);
       const out = {};
       await Promise.all(ids.map(async (id) => { const f = await lerF(env, id); out[id] = { s: f.seg.length, g: f.fol.length }; }));
@@ -1049,12 +1061,17 @@ const H = {
 };
 
 // Camada de proteção por fora de todas as rotas (22/12/2026; limites na memória do servidor, por região: segura o grosso do abuso sem custo extra)
-const GL = new Map(), GFALHA = new Map();
+const GL = new Map(), GLL = new Map(), GFALHA = new Map();
 const guarda = (m, k, janela, agora) => { const L = (m.get(k) || []).filter((t) => agora - t < janela); m.set(k, L); if (m.size > 2000) m.clear(); return L; };
 export default {
   async fetch(req, env) {
     const agora = Date.now(), ip = req.headers.get('CF-Connecting-IP') || 'x', escreve = req.method !== 'GET' && req.method !== 'OPTIONS' && req.method !== 'HEAD';
     const resp = (st, msg) => new Response(JSON.stringify({ erro: msg }), { status: st, headers: { 'Content-Type': 'application/json', ...cors(req), 'Retry-After': '60' } });
+    if (req.method !== 'OPTIONS') {
+      // leitura: até 600 por minuto por endereço; e quem errou a chave muitas vezes fica parado também nas leituras
+      if (!escreve) { const L = guarda(GLL, ip, 60e3, agora); if (L.length >= 600) return resp(429, 'muitos pedidos, aguarde um minuto'); L.push(agora);
+        if (guarda(GFALHA, ip, 600e3, agora).length >= 40) return resp(429, 'muitas tentativas com chave errada, aguarde 10 minutos'); }
+    }
     if (escreve) {
       // escrita vinda de um site que não é o do StepOn: recusa
       const o = req.headers.get('Origin');
@@ -1068,7 +1085,7 @@ export default {
     }
     const r = await H.fetch(req, env);
     // só conta a recusa de chave (não as recusas normais, como "só o administrador"): na rede do celular muita gente divide o mesmo endereço
-    if (escreve && r.status === 403) { try { const j = await r.clone().json(); if (j && /chave não confere/.test(j.erro || '')) guarda(GFALHA, ip, 600e3, agora).push(agora); } catch (e) {} }
+    if (req.method !== 'OPTIONS' && r.status === 403) { try { const j = await r.clone().json(); if (j && /chave não confere/.test(j.erro || '')) guarda(GFALHA, ip, 600e3, agora).push(agora); } catch (e) {} }
     return r;
   },
 };
