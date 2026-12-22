@@ -159,6 +159,8 @@ function perfilLimpo(b) {
         // fd:0 = a pessoa não quer aparecer no Feed de quem não a segue
         fd: pr.fd === 0 ? 0 : undefined,
         bio: limpa(pr.bio, 160),
+        // objetivo do plano (ex.: Meia maratona), mostrado no perfil
+        obj: limpa(pr.obj, 40) || undefined,
         // cidade e estado (ex.: Uberlândia, Minas Gerais), mostrados no perfil
         loc: limpa(pr.loc, 60) || undefined,
         link: /^https?:\/\/[^\s<>"']{3,118}$/i.test(String(pr.link || '')) ? String(pr.link) : '',
@@ -747,7 +749,7 @@ export default {
       const X = {};
       for (const r of runs) { if (r.x) { const x = limpaX(r.x); if (x && r.id != null) X[String(r.id).slice(0, 40)] = { ...x, v: r.v }; } delete r.x; }
       if (Object.keys(X).length) await env.BR.put('xr:' + b.athlete, JSON.stringify(X)); else await env.BR.delete('xr:' + b.athlete);
-      const reg = { id: b.athlete, name: a.name || b.athlete, pic: foto || doIcu, sex: a.sex || '', cor, terr, runs, perfil, xp: Math.max(0, Math.min(1e6, Math.round(Number(b.xp) || 0))), ...(nr ? { nr: 1 } : {}), at: Date.now() };
+      const reg = { id: b.athlete, name: a.name || b.athlete, pic: foto || doIcu, sex: a.sex || '', cor, terr, runs, perfil, xp: Math.max(0, Math.min(1e6, Math.round(Number(b.xp) || 0))), ...(nr ? { nr: 1 } : {}), desde: await (async () => { try { const p = await env.BR.get('pio:' + b.athlete, 'json'); return p && +p.t > 0 ? +p.t : undefined; } catch (e) { return undefined; } })(), at: Date.now() };
       await env.BR.put('a:' + b.athlete, JSON.stringify(reg));
       await trocaNoSnap(env, b.athlete, reg);
       return json(req, { ok: true, runs: runs.length });

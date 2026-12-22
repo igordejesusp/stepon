@@ -976,6 +976,7 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 /* ===== Jornada v3 ===== */
 /* cartões do Perfil na mesma identidade do Minha jornada / Ciclo atual */
 #perf .card:not(.dk),#perf .blk .card{background:var(--k1)!important;border:0!important;border-radius:26px!important}
+.prsm{margin:14px 0 0;padding:16px 18px}.pobj{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--k2)}.pobj small,.prsg small{font-size:12px;color:var(--txt)}.pobj b{font-size:16px;color:var(--hi);text-align:right}.prsg{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.prsg b{display:block;font-size:17px;color:var(--hi);margin-top:3px}
 .jpc{background:var(--k1);border-radius:26px;padding:18px 18px 16px;margin:14px 0;cursor:pointer}.jpc:active{transform:scale(.99)}
 .jpt{display:block;font-size:19px;color:var(--hi);letter-spacing:-.01em;margin-bottom:12px}
 .jpm{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}.jpm small,.jpr small{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--dim);font-weight:600;text-transform:uppercase}
@@ -3936,12 +3937,20 @@ function semanas(runs){
 }
 const PG={};
 // jornada de outra pessoa: mesmo cartão do meu perfil (semana, ritmo médio, constância, corridas), com os dados públicos
+// perfil de outra pessoa: últimas 4 semanas (a semana atual sozinha quase sempre está zerada e parecia erro, Igor 22/12/2026)
 function jrnAmigo(runs,nome){
-  const W=semanas(runs),sem=W[11],mx=Math.max(...W.slice(-8).map(w=>w.dist),1),a4=W.slice(-5,-1).reduce((s,w)=>({d:s.d+w.dist,m:s.m+w.mov}),{d:0,m:0}),
-    ritmo=a4.d>500?fmtP(a4.m/a4.d*1000)+' /km':'--',m0=ymd(monday(TODAY())),dias=new Set(runs.filter(r=>String(r.date).slice(0,10)>=m0).map(r=>String(r.date).slice(0,10))).size,
-    bars=W.slice(-8).map((w,i,L)=>`<i style="height:${Math.max(4,w.dist/mx*56).toFixed(0)}px" class="${i===L.length-1?'on':''}"></i>`).join('');
-  return `<div class="jpc" style="cursor:default"><b class="jpt">Jornada de ${esc(String(nome||'').split(' ')[0])}</b><div class="jpm"><div><small>Esta semana</small><strong>${dkF1(sem.dist/1000)} <em>km</em></strong></div><div class="jpb">${bars}</div></div>
-    <div class="jpr"><div><small>Ritmo médio</small><b>${ritmo}</b></div><div><small>Constância</small><b>${dias} ${dias===1?'dia':'dias'}</b></div><div><small>Corridas</small><b>${sem.n||0}</b></div></div></div>`}
+  const W=semanas(runs),L4=W.slice(-4),d4=L4.reduce((s,w)=>s+w.dist,0),m4=L4.reduce((s,w)=>s+w.mov,0),n4=L4.reduce((s,w)=>s+(w.n||0),0),sq=seqRuns(runs),
+    mx=Math.max(...W.slice(-8).map(w=>w.dist),1),ritmo=d4>500?fmtP(m4/d4*1000)+' /km':'--',
+    bars=W.slice(-8).map((w,i)=>`<i style="height:${Math.max(4,w.dist/mx*56).toFixed(0)}px" class="${i>=4?'on':''}"></i>`).join('');
+  return `<div class="jpc" style="cursor:default"><b class="jpt">Jornada de ${esc(String(nome||'').split(' ')[0])}</b><div class="jpm"><div><small>Últimas 4 semanas</small><strong>${dkF1(d4/1000)} <em>km</em></strong></div><div class="jpb">${bars}</div></div>
+    <div class="jpr"><div><small>Ritmo médio</small><b>${ritmo}</b></div><div><small>Corridas</small><b>${n4}</b></div><div><small>Sequência</small><b>${sq} ${sq===1?'semana':'semanas'}</b></div></div></div>`}
+// resumo de quem é a pessoa: objetivo, km do mês e do ano, maior distância e desde quando usa o app
+function resumoAmigo(u,runs){
+  const p=(u&&u.perfil)||{},hj=ymd(TODAY()),mes=hj.slice(0,7),ano=hj.slice(0,4),soma=f=>runs.filter(f).reduce((s,r)=>s+(r.dist||0),0);
+  const kmM=soma(r=>String(r.date).slice(0,7)===mes),kmA=soma(r=>String(r.date).slice(0,4)===ano),maior=Math.max(0,...runs.map(r=>r.dist||0));
+  const ds=u&&+u.desde>0?new Date(+u.desde):null,desde=ds?MES3[ds.getMonth()]+'. de '+ds.getFullYear():null;
+  const it=[['Este mês',km(kmM)+' km'],['Em '+ano,km(kmA)+' km'],['Maior distância',km(maior)+' km'],desde?['No StepOn desde',desde]:null].filter(Boolean);
+  return `<div class="card prsm">${p.obj?`<div class="pobj"><small>Objetivo</small><b>${esc(p.obj)}</b></div>`:''}<div class="prsg">${it.map(([a,b])=>`<div><small>${a}</small><b>${b}</b></div>`).join('')}</div></div>`}
 function progBox(id,W){PG[id]=PG[id]||{sel:(W[11]&&!(W[11].dist>0)&&W[10]&&W[10].dist>0)?10:11,met:'dist'};PG[id].W=W;return `<div class="card pg" id="pg-${id}">${progIn(id)}</div>`}
 function progIn(id){
   const g=PG[id],W=g.W,s=W[g.sel],fim=addD(s.ini,6),m=g.met;
@@ -4232,7 +4241,7 @@ function galeria(dono,L){
   if(FOT[dono]===undefined||FOT[dono]===null)return '<p class="empty">Carregando as fotos…</p>';
   const F=[...(FOT[dono]||[])].sort((u,v)=>v.t-u.t);
   if(!F.length)return `<p class="empty">${dono===CFG.athlete?'Ainda não há fotos. Em Atividades, toque em <b>Foto</b> num treino para adicionar a foto que você tirou na hora.':'Ainda não há fotos nos treinos.'}</p>`;
-  return `<div class="gal">${F.map(f=>`<button class="gi" onclick="verFoto('${dono}','${f.a}','${f.p}')"><img src="${fotoUrl(dono,f)}" alt="" loading="lazy"></button>`).join('')}</div>`;
+  return `<div class="gal">${F.map(f=>`<button class="gi" onclick="verFoto('${dono}','${f.a}','${f.p}')"><img src="${fotoUrl(dono,f)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('')}</div>`;
 }
 let SOC={};
 async function socLoad(keys){
@@ -5837,7 +5846,7 @@ async function publishMine(force,entrar){
   const terr=compete?meusLacos(true).slice(0,160).map(({id,...z})=>z):[],cor=minhaCor(),xp=meuXp(),sig='dv8|'+(compete?'c':'p')+'|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
   if(!force&&sig===LS.get('pubh',''))return;
   while(terr.length&&JSON.stringify({runs,terr,foto,m:medsPub()}).length>640000)terr.pop();
-  const r=await fetch(PUBURL+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),runs,foto,xp,terr,cor,perfil:(p=>({fd:feedAbertoOn()?undefined:0,loc:locTxt(D.athlete)||undefined,bio:p.bio,link:p.link,capa:p.capa,capaImg:p.capa==='foto'?p.capaImg:undefined,meds:medsPub(),seg:(FR.seg||[]).length,sgd:(FR.fol||[]).length}))(LS.get('perfil',null)||{}),...(entrar?{entrar:true}:{}),...(compete?{}:{nr:1})})});
+  const r=await fetch(PUBURL+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),runs,foto,xp,terr,cor,perfil:(p=>({obj:PF?metaDe(PF).n:undefined,fd:feedAbertoOn()?undefined:0,loc:locTxt(D.athlete)||undefined,bio:p.bio,link:p.link,capa:p.capa,capaImg:p.capa==='foto'?p.capaImg:undefined,meds:medsPub(),seg:(FR.seg||[]).length,sgd:(FR.fol||[]).length}))(LS.get('perfil',null)||{}),...(entrar?{entrar:true}:{}),...(compete?{}:{nr:1})})});
   if(!r.ok)throw new Error('HTTP '+r.status);
   {const j=await r.clone().json().catch(()=>({}));if(j.excluido){contaExcluidaRemota();return}if(j.fora){LS.set('comp','nao');return}}
   LS.set('pubh',sig);LS.set('pubErr',null);LS.set('pubOk',Date.now());
@@ -6573,7 +6582,7 @@ window.openPerfilAmigo=(id,tab)=>{
     maxd=Math.max(0,...runs.map(r=>r.dist||0)),eAmigo=FR.friends.includes(id),sigo=(FR.fol||[]).includes(id),nv=u?nivelXp(xpDe(u)):null,sn=segN(id);segPede(id,`openPerfilAmigo('${id}')`);
   const rec=CDIST.map(([d,nm])=>{let b=null;for(const r of runs){const t=r.best&&r.best[d];if(t&&(!b||t<b.t))b={t,date:ds(r)}}return [d,nm,b]}).filter(x=>x[2]);
   const med=[],cmd=(k,t,nome)=>med.push({f:'cmd',k,t,nome,on:true,date:null});[1,10,25,50,100,150,200,300,400,500].filter(c=>runs.length>=c).forEach(c=>cmd(c===1?'1ª':String(c),c===1?'corrida':'corridas',c+'ª corrida'));const her=(k,nome)=>med.push({f:'fe2',k,t:'km',nome,on:true,date:null});if(maxd>=5000)her('5','5 km');if(maxd>=10000)her('10','10 km');if(maxd>=21097)her('21','Meia maratona');if(maxd>=42195)her('42','Maratona');
-  if(runs.length>=10)med.push('10 corridas');if(runs.length>=50)med.push('50 corridas');if(tot>=100000)med.push('100 km somados');if(tot>=500000)med.push('500 km somados');
+  // (as conquistas em texto solto, sem escudo, saíram: apareciam como escudo vazio, Igor 22/12/2026)
   const tdo=(TD||[]).find(x=>x.u.id===id),ord=[...runs].sort((a,b)=>String(b.date).localeCompare(String(a.date))),dd=x=>fmtD(x)+'/'+x.slice(2,4);
   let h=`${perfCab({hd:`<b>Perfil</b><button class="sgp" onclick="pessoaMenu('${sid(id)}')" aria-label="Mais opções">${IC_DOTS}</button><button class="b sm" onclick="closeSheet()">✕</button>`,id,nome:frNome(id),pic:frPic(id),perfil:u&&u.perfil,nv,runs:runs.length,tot,sq:seqRuns(runs),sub:u&&u.perfil&&u.perfil.loc?esc(u.perfil.loc):eAmigo?'Amigo':sigo?'Seguindo':'',seg:sn.s,sgd:sn.g})}<div class="sgx">${btnAmizade(id,`openPerfilAmigo('${sid(id)}')`,'sgb big')}</div>`;
   if(!u)h+=`<p class="empty" style="color:var(--txt)">${esc(frNome(id))} ainda não publicou o perfil (ou deixou o perfil fechado). Quando abrir o app atualizado, as corridas aparecem aqui sozinhas.</p>`;
@@ -6581,7 +6590,7 @@ window.openPerfilAmigo=(id,tab)=>{
   else{
     h+=pTabs('FT',FT,`(k=>openPerfilAmigo('${id}',k))`).replace(/onclick="\(k=>openPerfilAmigo\('([^']+)',k\)\)\('(\w+)'\)"/g,`onclick="openPerfilAmigo('$1','$2')"`);
     if(FT==='prog'){
-      h+=jrnAmigo(runs,frNome(id));
+      h+=resumoAmigo(u,runs)+jrnAmigo(runs,frNome(id));
       const MF={};BE.forEach(([d])=>{MF[d]=runs.filter(r=>r.best&&r.best[d]).map(r=>({t:r.best[d],date:String(r.date),name:r.name,dist:r.dist,mov:r.mov,elev:r.elev,map:r.map})).sort((u,v)=>u.t-v.t)});FMARC=MF;
       h+=blocoMarcas(MF,`openMarcas(FMARC,&quot;openPerfilAmigo('${id}')&quot;)`);
       if(med.length)h+=`<div class="card blc"><div class="blh"><b>Conquistas</b><span>${med.length}</span></div><div class="grid g3 bgrid">${[...med].reverse().slice(0,3).map(badgeHtml).join('')}</div></div>`;
@@ -8471,7 +8480,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-22b'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-22c'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
