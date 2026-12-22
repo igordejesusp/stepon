@@ -2391,8 +2391,8 @@ function rotaSimples(el,tr){if(!tr||tr.length<2||!el.isConnected)return;el.query
 function mlLoad(){
   const t=TEMA(),T=TM[t];_ml=_ml||{};
   if(_ml[t])return _ml[t];
-  _mlj=_mlj||new Promise((ok,er)=>{const c=document.createElement('link');c.rel='stylesheet';c.href=ML+'.css';document.head.appendChild(c);
-    const s=document.createElement('script');s.src=ML+'.js';s.onload=ok;s.onerror=er;document.head.appendChild(s)}).catch(e=>{_mlj=null;throw e});
+  _mlj=_mlj||new Promise((ok,er)=>{const c=document.createElement('link');c.rel='stylesheet';c.href=ML+'.css';c.integrity='sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V';c.crossOrigin='anonymous';document.head.appendChild(c);
+    const s=document.createElement('script');s.src=ML+'.js';s.integrity='sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj';s.crossOrigin='anonymous';s.onload=ok;s.onerror=er;document.head.appendChild(s)}).catch(e=>{_mlj=null;throw e});
   return _ml[t]=_mlj.then(()=>sondaMapa()).then(v=>v?fetch('https://tiles.openfreemap.org/styles/dark').then(r=>r.json()).then(st=>{
       for(const l of st.layers){const c=T.cor[l.id],pt=l.paint=l.paint||{},k=l.type==='background'?'background-color':l.type==='fill'?'fill-color':l.type==='line'?'line-color':null;
         if(c&&k)pt[k]=c;else if(t==='light'&&k)pt[k]=l.type==='line'?'#c9d2da':'#dfe6ec';
@@ -4241,7 +4241,7 @@ function galeria(dono,L){
   if(FOT[dono]===undefined||FOT[dono]===null)return '<p class="empty">Carregando as fotos…</p>';
   const F=[...(FOT[dono]||[])].sort((u,v)=>v.t-u.t);
   if(!F.length)return `<p class="empty">${dono===CFG.athlete?'Ainda não há fotos. Em Atividades, toque em <b>Foto</b> num treino para adicionar a foto que você tirou na hora.':'Ainda não há fotos nos treinos.'}</p>`;
-  return `<div class="gal">${F.map(f=>`<button class="gi" onclick="verFoto('${dono}','${f.a}','${f.p}')"><img src="${fotoUrl(dono,f)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('')}</div>`;
+  return `<div class="gal">${F.map(f=>`<button class="gi" onclick="verFoto('${sid(dono)}','${sid(f.a)}','${sid(f.p)}')"><img src="${fotoUrl(dono,f)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></button>`).join('')}</div>`;
 }
 let SOC={};
 async function socLoad(keys){
@@ -5129,7 +5129,7 @@ window.connClip=async()=>{
 window.connEye=()=>{const k=$('#c-key'),on=k.type==='password';k.type=on?'text':'password';$('#c-eye').textContent=on?'Ocultar':'Ver'};
 const connForm=(fn,label)=>`<button class="b full" style="margin-top:4px" onclick="connClip()">📋 Colar o que copiei</button>
   <label class="f">Athlete ID</label><input id="c-ath" value="${esc(CFG.athlete)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Ex.: i123456" oninput="connIn()">
-  <label class="f">Chave de API (fica só neste aparelho)</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="c-key" type="password" value="${esc(CFG.key)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="connIn()" style="flex:1"><button class="b sm" id="c-eye" type="button" onclick="connEye()">Ver</button></div>
+  <label class="f">Chave de API (guardada neste aparelho; o servidor do app só a usa para confirmar que a conta é sua)</label><div class="row" style="flex-wrap:nowrap;gap:8px"><input id="c-key" type="password" value="${esc(CFG.key)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="connIn()" style="flex:1"><button class="b sm" id="c-eye" type="button" onclick="connEye()">Ver</button></div>
   <p class="empty" id="c-st" style="min-height:18px;margin-top:8px"></p><button class="b pri full" id="c-go" onclick="${fn}" disabled>${label}</button>`;
 // confere no Intervals antes de guardar; devolve o atleta ou null (e explica o erro na tela)
 async function connTry(){
@@ -6504,7 +6504,9 @@ window.sgFiltra=v=>{v=(v||'').trim().toLowerCase();let n=0;document.querySelecto
 // página do QR Code: o seu código, escanear o de outra pessoa e seguir pelo ID
 const QRBASE='https://igordejesusp.github.io/stepon/?seg=';
 const idDoQR=t=>{t=String(t||'').trim();let m=t.match(/[?&]seg=(i\d{3,12})/i)||t.match(/^(i\d{3,12})$/i);return m?m[1].toLowerCase():null};
-const carregaJs=src=>new Promise((ok,no)=>{if(document.querySelector('script[data-src="'+src+'"]'))return ok();const e=document.createElement('script');e.src=src;e.dataset.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('sem rede'))};document.head.appendChild(e)});
+// bibliotecas de fora só rodam se o arquivo for exatamente o conferido (se a CDN for invadida, o navegador recusa)
+const SRI_JS={'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js':'sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx','https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js':'sha384-mZT2gIty7ZDdOGkxfP6joZcYdMW1Jvj9dRlfpTmaJAKKXTqzygtB22k7FLe+KZC1'};
+const carregaJs=src=>new Promise((ok,no)=>{if(document.querySelector('script[data-src="'+src+'"]'))return ok();const e=document.createElement('script');e.src=src;if(SRI_JS[src]){e.integrity=SRI_JS[src];e.crossOrigin='anonymous'}e.dataset.src=src;e.onload=ok;e.onerror=()=>{e.remove();no(new Error('sem rede'))};document.head.appendChild(e)});
 window.openQR=async()=>{
   scanPara();const id=CFG.athlete||'';
   openSheet(`<div class="hd"><b>Seguir pessoas</b><button class="b sm" onclick="closeSheet()">✕</button></div>
@@ -6577,7 +6579,7 @@ window.frAdd=async()=>{
 // perfil do amigo, montado com o que ele publicou (corridas com GPS)
 let FT='prog',FMARC=null;
 window.openPerfilAmigo=(id,tab)=>{
-  if(tab)FT=tab;SOCV=`openPerfilAmigo('${id}')`;
+  id=sid(id);if(tab)FT=tab; // id sempre limpo: ele entra em textos que viram código ao clicarSOCV=`openPerfilAmigo('${id}')`;
   const u=PUBL.find(x=>x.id===id),runs=(u&&u.runs)||[],ds=r=>String(r.date).slice(0,10),tot=runs.reduce((t,r)=>t+(r.dist||0),0),
     maxd=Math.max(0,...runs.map(r=>r.dist||0)),eAmigo=FR.friends.includes(id),sigo=(FR.fol||[]).includes(id),nv=u?nivelXp(xpDe(u)):null,sn=segN(id);segPede(id,`openPerfilAmigo('${id}')`);
   const rec=CDIST.map(([d,nm])=>{let b=null;for(const r of runs){const t=r.best&&r.best[d];if(t&&(!b||t<b.t))b={t,date:ds(r)}}return [d,nm,b]}).filter(x=>x[2]);
@@ -8480,7 +8482,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-22c'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-22d'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},

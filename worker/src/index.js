@@ -16,6 +16,10 @@ const cors = (req) => {
     'Access-Control-Allow-Methods': 'GET,POST,DELETE,OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type,X-Atleta,X-Chave,X-Token',
     'Vary': 'Origin',
+    // o navegador não adivinha tipo de arquivo, não vaza o endereço de origem e não deixa a API ser embutida em outra página
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    'X-Frame-Options': 'DENY',
   };
 };
 const json = (req, obj, status = 200, extra = {}) =>
@@ -28,17 +32,20 @@ async function confere(athlete, key, token) {
   if (!/^i\d{1,12}$/.test(athlete || '') || !(key || token)) return null;
   const ck = athlete + '|' + (token ? 'T' + token : 'K' + key), hit = CONF.get(ck);
   if (hit && Date.now() - hit.t < 600e3) return hit.a;
-  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
-  try {
-    const r = await fetch(`https://intervals.icu/api/v1/athlete/${athlete}`, {
-      headers: { Authorization: token ? 'Bearer ' + token : 'Basic ' + btoa('API_KEY:' + key) }, signal: ctl.signal,
-    });
-    if (!r.ok) return null;
-    const a = await r.json();
-    const ok = a && a.id === athlete ? a : null;
-    if (ok) { if (CONF.size > 300) CONF.clear(); CONF.set(ck, { a: ok, t: Date.now() }); }
-    return ok;
-  } catch (e) { return null; } finally { clearTimeout(tm); }
+  const auth = { Authorization: token ? 'Bearer ' + token : 'Basic ' + btoa('API_KEY:' + key) };
+  const pega = async (quem) => {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 9000);
+    try { const r = await fetch('https://intervals.icu/api/v1/athlete/' + quem, { headers: auth, signal: ctl.signal }); return { st: r.status, a: r.ok ? await r.json().catch(() => null) : null }; }
+    catch (e) { return { st: 0, a: null }; } finally { clearTimeout(tm); }
+  };
+  // segurança (22/12/2026): /athlete/0 = o DONO desta chave ou token. Perguntar pelo atleta não basta: a chave de um treinador também lê os atletas dele.
+  let ok = null;
+  const d = await pega('0');
+  if (d.st === 200 && d.a) ok = d.a.id === athlete ? d.a : null; // dono certo entra; outra pessoa (treinador, seguidor) é recusada
+  else if (d.st === 401 || d.st === 403) ok = null; // credencial inválida
+  else { const v = await pega(athlete); ok = v.st === 200 && v.a && v.a.id === athlete ? v.a : null; } // o Intervals não entendeu o "0": volta à conferência antiga em vez de trancar a pessoa
+  if (ok) { if (CONF.size > 300) CONF.clear(); CONF.set(ck, { a: ok, t: Date.now() }); }
+  return ok;
 }
 
 async function todos(env) {
@@ -125,7 +132,8 @@ async function amigos(env, eu, acao, alvo) {
       }
       if (ou.fol.includes(eu)) { me.friends = com(me.friends, alvo); ou.friends = com(ou.friends, eu); if (aviso === 'seguindo') aviso = 'amigos'; }
     } else if (acao === 'deixar' || acao === 'remover') {
-      me.fol = sem(me.fol, alvo); ou.seg = sem(ou.seg, eu);
+      if (acao === 'remover') { me.seg = sem(me.seg, alvo); ou.fol = sem(ou.fol, eu); } // remover seguidor: a outra pessoa deixa de me seguir
+      else { me.fol = sem(me.fol, alvo); ou.seg = sem(ou.seg, eu); }
       me.friends = sem(me.friends, alvo); ou.friends = sem(ou.friends, eu);
     } else if (acao !== 'recusar') return { erro: 'ação inválida' };
     await Promise.all([gravaF(env, eu, me), gravaF(env, alvo, ou)]);
@@ -488,11 +496,11 @@ async function usuarioDetalhe(env, id) {
   const [pio, a, bk, uid, g, f] = await Promise.all([env.BR.get('pio:' + id, 'json'), env.BR.get('a:' + id, 'json'), env.BR.get('u:' + id, 'json'), env.BR.get('prov:intervals:' + id), env.BR.get('g:' + id, 'json'), env.BR.get('f:' + id, 'json')]);
   if (!pio && !a && !bk && !uid) return { erro: 'pessoa não encontrada' };
   const c = uid ? await env.BR.get('acc:' + uid, 'json') : null, d = (bk && bk.dados) || {};
-  const perfil = perfilLimpo((a && a.perfil) || d.perfil || {}), pic = (a && a.pic) || (typeof d.foto === 'string' ? d.foto : '');
+  const perfil = perfilLimpo((a && a.perfil) || d.perfil || {}), pic = (a && a.pic) || (typeof d.foto === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(d.foto) ? d.foto : '');
   const runs = a ? (a.runs || []) : [];
   return { ok: true, id, name: (a && a.name) || (pio && pio.nome) || id, pic, perfil, rank: !!a, t: (pio && pio.t) || null, at: (a && a.at) || null, backupAt: (bk && bk.at) || null,
     corridas: runs.length, dist: runs.reduce((t, r) => t + (r.dist || 0), 0), xp: a ? a.xp : null, email: c && c.email || '', emailOk: !!(c && c.emailOk),
-    plano: d.pf || null, fotos: Array.isArray(g) ? g.length : 0, seguidores: f && Array.isArray(f.fol) ? f.fol.length : 0, seguindo: f && Array.isArray(f.seg) ? f.seg.length : 0, amigos: f && Array.isArray(f.friends) ? f.friends.length : 0 };
+    plano: d.pf || null, fotos: Array.isArray(g) ? g.length : 0, seguidores: f && Array.isArray(f.seg) ? f.seg.length : 0, seguindo: f && Array.isArray(f.fol) ? f.fol.length : 0, amigos: f && Array.isArray(f.friends) ? f.friends.length : 0 };
 }
 // só o administrador lê e encerra as denúncias
 async function denuncias(env, b) {
@@ -669,7 +677,7 @@ async function medalha(env, a, b) {
   return { erro: 'ação inválida' };
 }
 
-export default {
+const H = {
   async fetch(req, env) {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
@@ -693,7 +701,9 @@ export default {
       }
       const { value, metadata } = await env.BR.getWithMetadata(SNAP);
       const velho = !value || !metadata || !metadata.at || Date.now() - metadata.at > SNAPMAX;
-      const txt = await visivelPara(env, velho ? await refazSnap(env) : value, viewer);
+      let txt = await visivelPara(env, velho ? await refazSnap(env) : value, viewer);
+      // sem login (qualquer pessoa na internet): sem o trajeto das corridas (segurança, 22/12/2026). Só quem tem conta conferida vê o mapa de cada corrida.
+      if (!viewer) { try { const L = JSON.parse(txt); for (const u of L) for (const r of u.runs || []) delete r.map; txt = JSON.stringify(L); } catch (e) { txt = '[]'; } }
       return new Response(txt, { headers: { 'Content-Type': 'application/json', 'Cache-Control': req.method === 'GET' ? 'public, max-age=30' : 'no-store', ...cors(req) } });
     }
 
@@ -707,6 +717,7 @@ export default {
 
       if (req.method === 'DELETE') {
         await env.BR.delete('a:' + b.athlete);
+        await env.BR.delete('xr:' + b.athlete); // detalhes das corridas (FC, parciais) não ficam acessíveis depois de fechar o perfil
         await env.BR.put('fora:' + b.athlete, String(Date.now())); // saiu do ranking por vontade própria: nenhum aparelho o recoloca sozinho
         await trocaNoSnap(env, b.athlete, null);
         return json(req, { ok: true });
@@ -1026,7 +1037,7 @@ export default {
       if (url.pathname === '/usuario') { if (b.athlete !== ADMIN_MED) return json(req, { erro: 'só o administrador' }, 403); const r = await usuarioDetalhe(env, String(b.alvo || '')); return json(req, r, r.erro ? 404 : 200); }
       if (url.pathname === '/usuarios') { if (b.athlete !== ADMIN_MED) return json(req, { erro: 'só o administrador' }, 403); return json(req, await usuarios(env)); }
       if (url.pathname === '/conta') { if (await contaExcluida(env, b.athlete, b.novo)) return json(req, { erro: 'conta excluída', excluido: true }, 410); await marcaEntrada(env, b.athlete, a && a.name); const r = await contaStepOn(env, b.athlete, a, b.acao || 'ver', b); return json(req, r, r.erro ? 400 : 200); }
-      if (url.pathname === '/excluir') { if (b.confirmar !== 'EXCLUIR') return json(req, { erro: 'confirmação ausente' }, 400); return json(req, await excluirConta(env, b.athlete)); }
+      if (url.pathname === '/excluir') { if (b.confirmar !== 'EXCLUIR') return json(req, { erro: 'confirmação ausente' }, 400); { const d0 = +(await env.BR.get('del:' + b.athlete)) || 0; if (Date.now() - d0 < 600e3) return json(req, { ok: true, ja: true }); } return json(req, await excluirConta(env, b.athlete)); }
       if (url.pathname === '/bloquear') { const r = await bloquear(env, b.athlete, b.acao || 'lista', b.alvo); return json(req, r, r.erro ? 400 : 200); }
       if (url.pathname === '/denunciar') { const r = await denunciar(env, b.athlete, b); return json(req, r, r.erro ? 400 : 200); }
       if (b.athlete !== ADMIN_MED) return json(req, { erro: 'só o administrador' }, 403);
@@ -1034,5 +1045,30 @@ export default {
     }
 
     return json(req, { app: 'StepOn', rotas: ['GET /all', 'POST /publish', 'DELETE /me', 'POST /rota', 'POST /rotas', 'POST /amigos', 'GET /social', 'POST /social', 'GET /fotos', 'GET /foto', 'POST /foto', 'POST /marcar', 'POST /marcados', 'GET /juntos', 'POST /dados', 'POST /oauth/token'] });
+  },
+};
+
+// Camada de proteção por fora de todas as rotas (22/12/2026; limites na memória do servidor, por região: segura o grosso do abuso sem custo extra)
+const GL = new Map(), GFALHA = new Map();
+const guarda = (m, k, janela, agora) => { const L = (m.get(k) || []).filter((t) => agora - t < janela); m.set(k, L); if (m.size > 2000) m.clear(); return L; };
+export default {
+  async fetch(req, env) {
+    const agora = Date.now(), ip = req.headers.get('CF-Connecting-IP') || 'x', escreve = req.method !== 'GET' && req.method !== 'OPTIONS' && req.method !== 'HEAD';
+    const resp = (st, msg) => new Response(JSON.stringify({ erro: msg }), { status: st, headers: { 'Content-Type': 'application/json', ...cors(req), 'Retry-After': '60' } });
+    if (escreve) {
+      // escrita vinda de um site que não é o do StepOn: recusa
+      const o = req.headers.get('Origin');
+      if (o && !ORIGENS.includes(o)) return resp(403, 'origem não permitida');
+      // até 300 escritas por minuto por endereço (uso normal fica muito abaixo)
+      const L = guarda(GL, ip, 60e3, agora);
+      if (L.length >= 300) return resp(429, 'muitos pedidos, aguarde um minuto');
+      L.push(agora);
+      // quem erra a chave muitas vezes fica 10 minutos parado (impede usar o servidor para testar chaves do Intervals)
+      if (guarda(GFALHA, ip, 600e3, agora).length >= 40) return resp(429, 'muitas tentativas com chave errada, aguarde 10 minutos');
+    }
+    const r = await H.fetch(req, env);
+    // só conta a recusa de chave (não as recusas normais, como "só o administrador"): na rede do celular muita gente divide o mesmo endereço
+    if (escreve && r.status === 403) { try { const j = await r.clone().json(); if (j && /chave não confere/.test(j.erro || '')) guarda(GFALHA, ip, 600e3, agora).push(agora); } catch (e) {} }
+    return r;
   },
 };
