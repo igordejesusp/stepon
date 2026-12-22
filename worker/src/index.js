@@ -350,6 +350,49 @@ async function atividadeIntervals(athlete, key, token, act) {
     return x && (x.icu_athlete_id === athlete || x.athlete_id === athlete) ? x : null;
   } catch (e) { return null; } finally { clearTimeout(tm); }
 }
+// ---------- conferência no Intervals (22/12/2026): o placar só aceita o que existe lá ----------
+// O Intervals é a fonte da verdade: distância, tempo, data e subida vêm dele. Corrida que não existe lá (ou que não é a pé) não entra.
+const ICU_CAMPOS = 'id,start_date_local,type,distance,icu_distance,moving_time,total_elevation_gain,source,trainer';
+async function atividadesIcu(athlete, key, token, oldest, newest, campos) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const u = 'https://intervals.icu/api/v1/athlete/' + athlete + '/activities?oldest=' + oldest + '&newest=' + newest + '&fields=' + (campos || ICU_CAMPOS);
+    const r = await fetch(u, { headers: { Authorization: token ? 'Bearer ' + token : 'Basic ' + btoa('API_KEY:' + key) }, signal: ctl.signal });
+    if (!r.ok) return null;
+    const L = await r.json();
+    return Array.isArray(L) ? L : null;
+  } catch (e) { return null; } finally { clearTimeout(tm); }
+}
+const aPe = (t) => /Run|Walk|Hike/.test(String(t || ''));
+const distIcu = (x) => Math.round(+(x.distance != null ? x.distance : x.icu_distance) || 0);
+const geoM = (p, q) => Math.hypot((p[0] - q[0]) * 111320, (p[1] - q[1]) * 111320 * Math.cos(p[0] * Math.PI / 180));
+const compM = (L) => { let d = 0; for (let i = 1; i < L.length; i++) d += geoM(L[i - 1], L[i]); return d; };
+const areaM2 = (L) => { const k = 111320 * Math.cos(L[0][0] * Math.PI / 180); let s = 0; for (let i = 0; i < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length]; s += (a[1] * k) * (b[0] * 111320) - (b[1] * k) * (a[0] * 111320); } return Math.abs(s) / 2; };
+// limite do XP: tudo o que a pessoa correu no Intervals (1 ponto por km e 3 por treino de 1 km ou mais) + bônus de temporada (até 30 por mês desde 11/2026) + folga para as corridas marcadas à mão no app
+async function tetoXp(env, athlete, key, token) {
+  const k = 'xpb:' + athlete, c = await env.BR.get(k, 'json');
+  if (c && Date.now() - c.t < 864e5) return c.v;
+  const L = await atividadesIcu(athlete, key, token, '2000-01-01', new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10), 'id,type,distance,icu_distance');
+  if (!L) return c ? c.v : null;
+  const run = L.filter((x) => aPe(x.type)), km = run.reduce((t, x) => t + distIcu(x), 0) / 1000, n = run.filter((x) => distIcu(x) >= 1000).length;
+  const meses = Math.max(1, (new Date().getFullYear() - 2026) * 12 + new Date().getMonth() - 9);
+  const v = Math.round((km + 3 * n) * 1.15 + 30 * meses + 50);
+  await env.BR.put(k, JSON.stringify({ t: Date.now(), v }));
+  return v;
+}
+// tempo do trecho mais rápido de 'alvo' metros dentro da atividade (pela gravação de tempo e distância do Intervals)
+async function melhorTrechoIcu(key, token, act, alvo) {
+  const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch('https://intervals.icu/api/v1/activity/' + act + '/streams?types=time,distance', { headers: { Authorization: token ? 'Bearer ' + token : 'Basic ' + btoa('API_KEY:' + key) }, signal: ctl.signal });
+    if (!r.ok) return null;
+    const S = await r.json(), T = (S.find((x) => x.type === 'time') || {}).data, D = (S.find((x) => x.type === 'distance') || {}).data;
+    if (!Array.isArray(T) || !Array.isArray(D) || T.length !== D.length || !(D[D.length - 1] >= alvo)) return null;
+    let best = Infinity, j = 0;
+    for (let i = 0; i < D.length; i++) { while (j < D.length && D[j] - D[i] < alvo) j++; if (j >= D.length) break; best = Math.min(best, T[j] - T[i]); }
+    return Number.isFinite(best) ? Math.round(best) : null;
+  } catch (e) { return null; } finally { clearTimeout(tm); }
+}
 async function evento(env, a, b) {
   const ev = String(b.ev || '');
   if (!EVENTOS_OK.includes(ev)) return { erro: 'evento inválido' };
@@ -367,8 +410,8 @@ async function evento(env, a, b) {
     // o app confere a corrida (horário, a pé, GPS, histórico) e manda o resultado; aqui só se checa o que dá para checar sem o GPS
     if (d.enc) return { erro: 'evento encerrado' };
     if (!d.ins[b.athlete]) return { erro: 'você não está inscrito' };
-    const J = EV_JANELA[ev], t = Math.round(+b.t), ini = Math.round(+b.ini), mov = Math.round(+b.mov);
-    let st = ['ok', 'rev', 'desc'].includes(b.st) ? b.st : 'ok';
+    const J = EV_JANELA[ev], ini = Math.round(+b.ini), mov = Math.round(+b.mov);
+    let t = Math.round(+b.t), st = ['ok', 'rev', 'desc'].includes(b.st) ? b.st : 'ok';
     if (d.perd[b.athlete] && st === 'desc') st = 'rev'; // o administrador já perdoou: continua valendo, só marcado em revisão
     if (!(t >= 720 && t <= 7200)) return { erro: 'tempo fora do possível' }; // 5 km em menos de 12 min ou mais de 2 h não é prova válida
     if (!(ini >= J.ini && ini + mov * 1000 <= J.fim + 5 * 60e3)) return { erro: 'atividade fora do horário do evento' };
@@ -380,6 +423,14 @@ async function evento(env, a, b) {
     if (!(dI >= J.dist * 0.98 && mvI > 0)) return { erro: 'atividade curta demais para o evento' };
     if (!(Math.abs(iniI - ini) <= 10 * 60e3)) return { erro: 'horário não bate com a atividade' };
     if (!(t >= (mvI * J.dist / dI) * 0.8)) return { erro: 'tempo melhor que o possível para essa atividade' };
+    // 22/12/2026: o servidor confere sozinho (antes confiava no resultado do app): tem que ser corrida a pé com GPS, não lançada à mão,
+    // e o tempo que vale é o dos 5 km mais rápidos calculado aqui pela gravação do Intervals
+    if (ia.source === 'MANUAL' || !/Run/.test(String(ia.type || ''))) return { erro: 'só vale corrida a pé gravada pelo relógio ou pelo celular' };
+    const semGps = !(Array.isArray(ia.stream_types) && ia.stream_types.includes('latlng')) || ia.trainer === true;
+    const tS = await melhorTrechoIcu(b.key, b.token, String(b.act), J.dist);
+    if (tS) t = tS; else if (st === 'ok') st = 'rev'; // sem a gravação para conferir: fica em revisão do administrador
+    if (semGps || t < 720) st = 'desc'; // sem GPS, esteira, ou 5 km em menos de 12 min (veículo)
+    if (d.perd[b.athlete] && st === 'desc') st = 'rev';
     const ant = d.res[b.athlete];
     if (ant && ant.st !== 'desc' && st !== 'desc' && ant.t <= t && ant.act !== b.act) return { ok: true, ...evLista(d, b.athlete) }; // vale a mais rápida
     d.res[b.athlete] = { n: String(a.name || b.athlete).slice(0, 60), t, act: String(b.act), ini, st, m: String(b.m || '').slice(0, 160), at: Date.now() };
@@ -529,21 +580,18 @@ async function contaStepOn(env, athlete, a, acao, b) {
   let c = uid ? await env.BR.get('acc:' + uid, 'json') : null;
   if (!c) {
     uid = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    let em = typeof a.email === 'string' && EMAIL_OK.test(a.email.trim()) ? a.email.trim().toLowerCase() : '';
-    if (em) { const dono = await env.BR.get('em:' + em); if (dono && dono !== uid) em = ''; }
+    // e-mail ainda não confirmado não é reservado (22/12/2026): ninguém "toma" o e-mail de outra pessoa nem descobre se ele tem conta.
+    // A reserva ('em:') só vai existir quando o e-mail for confirmado por código (verificação pendente: ainda não há envio de e-mail).
+    const em = typeof a.email === 'string' && EMAIL_OK.test(a.email.trim()) ? a.email.trim().toLowerCase() : '';
     c = { uid, email: em, emailOk: false, origem: em ? 'intervals' : '', provedores: { intervals: athlete }, criado: Date.now() };
-    if (em) await env.BR.put('em:' + em, uid);
     await env.BR.put('acc:' + uid, JSON.stringify(c));
     await env.BR.put(kp, uid);
   }
   if (acao === 'email') {
     const em = String(b.email || '').trim().toLowerCase();
     if (!EMAIL_OK.test(em)) return { erro: 'e-mail inválido' };
-    const dono = await env.BR.get('em:' + em);
-    if (dono && dono !== c.uid) return { erro: 'este e-mail já está em uso em outra conta' };
-    if (c.email && c.email !== em) await env.BR.delete('em:' + c.email);
+    if (c.email && c.email !== em && !c.emailOk) { const d0 = await env.BR.get('em:' + c.email); if (d0 === c.uid) await env.BR.delete('em:' + c.email); }
     c.email = em; c.emailOk = false; c.origem = 'digitado';
-    await env.BR.put('em:' + em, c.uid);
     await env.BR.put('acc:' + c.uid, JSON.stringify(c));
   } else if (acao !== 'ver') return { erro: 'ação inválida' };
   return { ok: true, conta: { uid: c.uid, email: c.email, emailOk: !!c.emailOk, origem: c.origem, provedores: Object.keys(c.provedores || {}), criado: c.criado } };
@@ -746,6 +794,32 @@ const H = {
           const map = Array.isArray(r.map) ? r.map.slice(0, 400).filter((q) => Array.isArray(q) && Number.isFinite(+q[0]) && Number.isFinite(+q[1]) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180).map((q) => [+q[0], +q[1]]) : null;
           return { id: r.id, date: r.date, x: r.x, name: typeof r.name === 'string' && r.name ? r.name.slice(0, 60) : undefined, dist: num(r.dist, 0, 1e6), mov: num(r.mov, 0, 864000), elev: r.elev == null ? null : num(r.elev, -1000, 30000), best, map: map && map.length > 2 ? map : null, dev: typeof r.dev === 'string' && r.dev ? r.dev.slice(0, 40) : undefined, v: r.v === 'a' ? 'a' : undefined };
         });
+      // CONFERÊNCIA NO INTERVALS: cada corrida tem que existir lá, ser a pé, e os números passam a ser os de lá
+      const antes = (await env.BR.get('a:' + b.athlete, 'json')) || {};
+      let conferido = true;
+      if (runs.length) {
+        const dts = runs.map((r) => r.date.slice(0, 10)).sort(), ini = new Date(Date.parse(dts[0]) - 2 * 864e5).toISOString().slice(0, 10), fim = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 10);
+        const L = await atividadesIcu(b.athlete, b.key, b.token, ini, fim);
+        if (L) {
+          const M = new Map(L.map((x) => [String(x.id), x]));
+          for (let i = runs.length - 1; i >= 0; i--) {
+            const r = runs[i], x = M.get(String(r.id)), d = x ? distIcu(x) : 0;
+            if (!x || !aPe(x.type) || !(d > 0) || !(+x.moving_time > 0)) { runs.splice(i, 1); continue; }
+            r.dist = d; r.mov = Math.round(+x.moving_time); r.date = String(x.start_date_local || r.date).slice(0, 16);
+            r.elev = x.total_elevation_gain == null ? null : Math.round(+x.total_elevation_gain);
+            // melhores tempos: não podem passar da distância nem ser mais rápidos que o recorde mundial (~6,6 m/s)
+            for (const k of Object.keys(r.best || {})) { const dk = +k, t = r.best[k]; if (!(dk <= d * 1.02 && t >= dk / 6.6 && t <= r.mov + 120)) delete r.best[k]; }
+            // trajeto: não pode ser bem maior que a distância corrida
+            if (r.map && compM(r.map) > d * 1.15 + 300) r.map = null;
+          }
+        } else {
+          // o Intervals não respondeu: ficam as corridas já conferidas da última vez (com a visibilidade nova) e nada novo entra
+          conferido = false;
+          const V = new Map(runs.map((r) => [r.id, r.v]));
+          runs.length = 0; for (const r of antes.runs || []) runs.push({ ...r, v: V.has(r.id) ? V.get(r.id) : r.v });
+        }
+      }
+      const porDia = {}; for (const r of runs) { const dd = r.date.slice(0, 10); (porDia[dd] = porDia[dd] || []).push(r); }
       // foto: a escolhida no app (JPEG pequeno) ou a do Intervals; "/no-profile-pic.png" (sem foto) vira vazio
       const foto = typeof b.foto === 'string' && b.foto.length < 40000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.foto) ? b.foto : '';
       const doIcu = /^https:\/\//.test(a.profile_medium || '') ? a.profile_medium : '';
@@ -759,18 +833,36 @@ const H = {
         const rl = Number.isFinite(+z.rl) && +z.rl >= 120 && +z.rl <= 1200 ? Math.round(+z.rl) : undefined; // ritmo do trecho que fechou a área
         const k = Number.isFinite(+z.k) && +z.k > 0 && +z.k < 500 ? Math.round(+z.k * 10) / 10 : undefined;
         const n = typeof z.n === 'string' && z.n ? z.n.slice(0, 40) : undefined;
-        return p.length >= 3 ? { d: z.d, h, r, rl, k, n, p, v: z.v === 'a' ? 'a' : undefined } : null;
+        if (p.length < 3) return null;
+        // a área tem que caber numa corrida conferida daquele dia: um circuito de L metros cerca no máximo L²/4π e não passa de L/2 de ponta a ponta
+        const dia = porDia[z.d] || [];
+        if (!dia.length) return null;
+        const L = Math.max(...dia.map((x) => x.dist)), Pm = Math.min(...dia.map((x) => x.mov / x.dist * 1000));
+        if (areaM2(p) > 1.1 * L * L / (4 * Math.PI)) return null;
+        let diam = 0; for (let i = 0; i < p.length; i += 3) for (let j = i + 1; j < p.length; j += 3) diam = Math.max(diam, geoM(p[i], p[j]));
+        if (diam > L * 0.55 + 100) return null;
+        const r2 = r != null ? Math.max(r, Math.round(Pm)) : undefined, rl2 = rl != null ? Math.max(rl, Math.round(Pm * 0.7)) : undefined;
+        return { d: z.d, h, r: r2, rl: rl2, k, n, p, v: z.v === 'a' ? 'a' : undefined };
       }).filter(Boolean);
       // perfil público: bio, link, selos e capa (tudo curto e validado)
       const perfil = perfilLimpo(b.perfil);
       // os detalhes (x) saem do resumo e vão para 'xr:<atleta>', lidos só quando um amigo abre a corrida
       const X = {};
       for (const r of runs) { if (r.x) { const x = limpaX(r.x); if (x && r.id != null) X[String(r.id).slice(0, 40)] = { ...x, v: r.v }; } delete r.x; }
-      if (Object.keys(X).length) await env.BR.put('xr:' + b.athlete, JSON.stringify(X)); else await env.BR.delete('xr:' + b.athlete);
-      const reg = { id: b.athlete, name: a.name || b.athlete, pic: foto || doIcu, sex: a.sex || '', cor, terr, runs, perfil, ...(Number.isFinite(+b.hz) && +b.hz > 0 && !nr ? { hz: Math.min(3, Math.round(+b.hz * 1e4) / 1e4) } : {}), xp: Math.max(0, Math.min(1e6, Math.round(Number(b.xp) || 0))), ...(nr ? { nr: 1 } : {}), desde: await (async () => { try { const p = await env.BR.get('pio:' + b.athlete, 'json'); return p && +p.t > 0 ? +p.t : undefined; } catch (e) { return undefined; } })(), at: Date.now() };
+      // seguidores e seguindo: contados aqui, não o que o app manda
+      if (perfil) { const f = await lerF(env, b.athlete); perfil.seg = (f.seg || []).length; perfil.sgd = (f.fol || []).length; }
+      // XP: no máximo o que as corridas do Intervals justificam; área escondida (zona de privacidade): no máximo o que as corridas conferidas cercariam
+      const xpTeto = await tetoXp(env, b.athlete, b.key, b.token);
+      let xp = Math.max(0, Math.min(1e6, Math.round(Number(b.xp) || 0)));
+      xp = xpTeto != null ? Math.min(xp, xpTeto) : Math.min(xp, antes.xp != null ? antes.xp : xp);
+      const hzTeto = runs.reduce((t, r) => t + (r.dist / 1000) ** 2 / (4 * Math.PI), 0);
+      const hz = Number.isFinite(+b.hz) && +b.hz > 0 && !nr ? Math.min(3, hzTeto, Math.round(+b.hz * 1e4) / 1e4) : 0;
+      for (const id of Object.keys(X)) if (!runs.some((r) => String(r.id) === id)) delete X[id];
+      if (conferido) { if (Object.keys(X).length) await env.BR.put('xr:' + b.athlete, JSON.stringify(X)); else await env.BR.delete('xr:' + b.athlete); } // sem conferência, os detalhes antigos ficam
+      const reg = { id: b.athlete, name: a.name || b.athlete, pic: foto || doIcu, sex: a.sex || '', cor, terr, runs, perfil, ...(hz > 0 ? { hz: Math.round(hz * 1e4) / 1e4 } : {}), xp, ...(nr ? { nr: 1 } : {}), desde: await (async () => { try { const p = await env.BR.get('pio:' + b.athlete, 'json'); return p && +p.t > 0 ? +p.t : undefined; } catch (e) { return undefined; } })(), at: Date.now() };
       await env.BR.put('a:' + b.athlete, JSON.stringify(reg));
       await trocaNoSnap(env, b.athlete, reg);
-      return json(req, { ok: true, runs: runs.length });
+      return json(req, { ok: true, runs: runs.length, conferido });
     }
 
     // reserva do login: só repassa a troca do código ao Intervals (cliente público, sem senha do app)
