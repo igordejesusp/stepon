@@ -1463,7 +1463,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('br.'+k);return v==null?d:JS
   }if(typeof BK_CHAVES!=='undefined'&&BK_CHAVES.includes(k))bkMarca(k)}};
 // o que vai para a cópia de segurança no servidor: o plano, os treinos editados ou movidos, testes, esforço, metas e preferências.
 // Lei do app: o que a pessoa mudou à mão nunca volta ao original, nem depois de reinstalar ou atualizar.
-const BK_CHAVES=['pf','ov','extra','fb','vhist','vt','vtests','metas','cor','relogio','ck','comp','man','foto','fix0711','fix1013','guia','mmode','pbk','priv','cont','nt','nomesLoc','perfil','meds','bonusTemp','evaj','histM','desPart'];
+const BK_CHAVES=['pf','ov','extra','fb','vhist','vt','vtests','metas','cor','relogio','ck','comp','man','foto','fix0711','fix1013','guia','mmode','pbk','priv','cont','nt','nomesLoc','perfil','meds','bonusTemp','evaj','histM','desPart','perfPub'];
 // privacidade de cada treino: 'a' = só amigos, 'e' = só eu (sem marca = todos)
 let PRIV=LS.get('priv',{});
 let CONT=LS.get('cont',{}); // circuitos contestados e aprovados pelo app: o que foi aprovado nunca volta ao cálculo original
@@ -4150,7 +4150,7 @@ window.menuAtiv=id=>{const a=D.acts.find(x=>x.id===id);if(!a)return;const p=PRIV
   <p class="meta" style="margin-top:8px">Apagar remove o treino do StepOn e também do Intervals.icu. Não dá para desfazer.</p>`)};
 window.privSet=(id,v)=>{if(v==='t')delete PRIV[id];else PRIV[id]=v;LS.set('priv',PRIV);menuAtiv(id);render();
   toast(v==='t'?'Treino visível para todos':v==='a'?'Só amigos podem ver este treino':'Só você vê este treino',2600);
-  if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha)};
+  if(pubOn())publishMine(1).catch(pubFalha)};
 // contestação de circuito: o app refaz a conta com o trajeto completo e tolerância maior; aprova sozinho se for um percurso real
 const CONT_NIV=[{prox:30,fecha:50},{prox:40,fecha:90},{prox:50,fecha:130},{prox:60,fecha:170}],CONT_MAXF=170;
 function velMax(la,lo,t){ // maior velocidade média em janelas de ~30 s (carro/moto passam de 9 m/s)
@@ -4182,7 +4182,7 @@ window.contestar=async id=>{
     if(melhor){
       CONT[id]={terr:melhor.T,ha:melhor.ha,em:Date.now(),fecha:melhor.o.fecha};LS.set('cont',CONT);
       AX[id]=Object.assign(AX[id]||{},{terr:melhor.T,tv:TVN,tg:{g:gap,a:melhor.T.length,ha:melhor.ha}});LS.set('ax5',AX);LS.set('terrc',null);
-      render();if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha);
+      render();if(pubOn())publishMine(1).catch(pubFalha);
       return fim(1,'Contestação aprovada','O percurso é real e fecha '+melhor.T.length+(melhor.T.length===1?' circuito':' circuitos')+' ('+String(melhor.ha).replace('.',',')+' ha). '+(melhor.o.raw?'O trajeto se cruza e fecha a volta (a haste da saída fica de fora).':'O começo e o fim ficaram a '+gap+' m um do outro, dentro da tolerância de '+melhor.o.fecha+' m.')+' A área já entrou no seu mapa'+(LS.get('comp',null)==='sim'?' e no ranking.':'.'))}
     if(gap!=null&&gap>CONT_MAXF)return fim(0,'Não aprovado','O começo e o fim do treino ficaram a '+gap+' m um do outro. O app aceita até '+CONT_MAXF+' m de folga do GPS. Se o percurso realmente fechou, o GPS pode ter falhado no começo ou no fim.');
     if(base.length)return fim(0,'Nada a mudar','O app já conta '+base.length+(base.length===1?' circuito':' circuitos')+' neste treino ('+String(ha0).replace('.',',')+' ha) e, mesmo com mais tolerância, não achou área nova.');
@@ -4196,7 +4196,7 @@ window.apagarAtiv=async id=>{const a=D.acts.find(x=>x.id===id);if(!a)return;
     else if(!String(id).startsWith('icu-'))await api('/activity/'+id,{method:'DELETE'});
     D.acts=D.acts.filter(x=>x.id!==id);delete AX[id];delete PRIV[id];delete FB[id];delete CONT[id];LS.set('cont',CONT);
     LS.set('data',D);LS.set('ax5',AX);LS.set('priv',PRIV);LS.set('fb',FB);LS.set('terrc',null);
-    closeSheet();toast('Treino apagado');render();if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha)
+    closeSheet();toast('Treino apagado');render();if(pubOn())publishMine(1).catch(pubFalha)
   }catch(e){toast('Não deu para apagar: '+e.message,4000)}
 };
 const UF_NOME={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
@@ -5797,7 +5797,7 @@ function bestsOf(a,b0){const b={...(b0||{})};for(const [d] of CDIST)if(a.dist>=d
 function people(all){
   const me={id:CFG.athlete,name:((D.athlete||{}).name||'Você'),pic:myPic(),me:1,
     runs:D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').map(a=>{const x=AX[a.id]||{};return {id:a.id,date:a.date,dist:a.dist,mov:a.mov,elev:a.elev!=null?Math.round(a.elev):null,name:String(a.name||'').slice(0,60),best:bestsOf(a,x.best),map:x.map||null}})};
-  return [me,...PUBL.filter(u=>u.id!==CFG.athlete&&u.runs&&(u.runs.length||u.rk)&&(all||MODO()==='g'||(FR.fol||[]).includes(u.id))).map(u=>({id:u.id,name:u.name||u.id,xp:u.xp,pic:okPic(u.pic),runs:u.runs,rk:u.rk,at:u.at}))];
+  return [me,...PUBL.filter(u=>u.id!==CFG.athlete&&!u.nr&&u.runs&&(u.runs.length||u.rk)&&(all||MODO()==='g'||(FR.fol||[]).includes(u.id))).map(u=>({id:u.id,name:u.name||u.id,xp:u.xp,pic:okPic(u.pic),runs:u.runs,rk:u.rk,at:u.at}))];
 }
 const atrasoTxt=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/6e4);return m<2?'atualizado agora':m<60?'atualizado há '+m+' min':m<1440?'atualizado há '+Math.round(m/60)+' h':'atualizado há '+Math.round(m/1440)+' d'};
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
@@ -5824,16 +5824,20 @@ function trimTrack(tr,full){
   return t.filter((_,i)=>i%st===0||i===t.length-1);
 }
 const feedAbertoOn=()=>LS.get('feedAberto',1)!==0; // aberto = quem não me segue vê as minhas corridas no Feed
+// perfil visível x ranking (Igor, 22/12/2026): o perfil (corridas, marcas, conquistas) aparece para os outros mesmo fora do ranking; o ranking só decide se a pessoa disputa (placar e áreas no mapa).
+// perfPub: escolha da pessoa. Sem escolha: visível, a não ser para quem já tinha recusado publicar (comp 'nao' de antes desta versão).
+const perfilPub=()=>{const v=LS.get('perfPub',null);return v==null?LS.get('comp',null)!=='nao':!!v};
+const pubOn=()=>LS.get('comp',null)==='sim'||perfilPub();
 async function publishMine(force,entrar){
-  if(LS.get('comp',null)!=='sim'||!temConta())return;
+  if(!pubOn()||!temConta())return;const compete=LS.get('comp',null)==='sim'||!!entrar;
   if((!D||!D.at)&&!entrar)return; // aparelho novo ainda sem as corridas do Intervals: não publica um registro vazio por cima do que já está no ranking
   if(!LS.get('restOk',0)){try{await pullAll()}catch(e){return}} // antes de enviar, confere o que já existe no servidor
   const mxHr=maxHr(),runs=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).map((a,i)=>{const x=AX[a.id]||{};return {id:a.id,...(i<20?{x:xDe(a,x,mxHr)}:{}),date:a.date.slice(0,16),name:String(a.name||'').slice(0,60),dist:Math.round(a.dist||0),mov:a.mov,best:bestsOf(a,x.best),map:x.map?trimTrack(x.map):null,dev:devNome(a).slice(0,40),...(PRIV[a.id]==='a'?{v:'a'}:{})}});
   const foto=await fotoMini();
-  const terr=meusLacos(true).slice(0,160).map(({id,...z})=>z),cor=minhaCor(),xp=meuXp(),sig='dv8|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
+  const terr=compete?meusLacos(true).slice(0,160).map(({id,...z})=>z):[],cor=minhaCor(),xp=meuXp(),sig='dv8|'+(compete?'c':'p')+'|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
   if(!force&&sig===LS.get('pubh',''))return;
   while(terr.length&&JSON.stringify({runs,terr,foto,m:medsPub()}).length>640000)terr.pop();
-  const r=await fetch(PUBURL+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),runs,foto,xp,terr,cor,perfil:(p=>({fd:feedAbertoOn()?undefined:0,loc:locTxt(D.athlete)||undefined,bio:p.bio,link:p.link,capa:p.capa,capaImg:p.capa==='foto'?p.capaImg:undefined,meds:medsPub(),seg:(FR.seg||[]).length,sgd:(FR.fol||[]).length}))(LS.get('perfil',null)||{}),...(entrar?{entrar:true}:{})})});
+  const r=await fetch(PUBURL+'/publish',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),runs,foto,xp,terr,cor,perfil:(p=>({fd:feedAbertoOn()?undefined:0,loc:locTxt(D.athlete)||undefined,bio:p.bio,link:p.link,capa:p.capa,capaImg:p.capa==='foto'?p.capaImg:undefined,meds:medsPub(),seg:(FR.seg||[]).length,sgd:(FR.fol||[]).length}))(LS.get('perfil',null)||{}),...(entrar?{entrar:true}:{}),...(compete?{}:{nr:1})})});
   if(!r.ok)throw new Error('HTTP '+r.status);
   {const j=await r.clone().json().catch(()=>({}));if(j.excluido){contaExcluidaRemota();return}if(j.fora){LS.set('comp','nao');return}}
   LS.set('pubh',sig);LS.set('pubErr',null);LS.set('pubOk',Date.now());
@@ -5853,8 +5857,8 @@ function pubFalha(e){const novo=!LS.get('pubErr',null);LS.set('pubErr',String((e
 let REDE=null;
 let REDE2=false; // pedido que chegou com um envio em andamento (ex.: corrida nova no fim da sincronização): roda de novo ao terminar, para não publicar dados velhos
 function rede(force){
-  if(REDE&&LS.get('comp',null)==='sim'&&(force||Date.now()-LS.get('redeAt',0)>=60e3))REDE2=true;
-  if(REDE||LS.get('comp',null)!=='sim'||!temConta()||(!force&&Date.now()-LS.get('redeAt',0)<60e3))return REDE||Promise.resolve();
+  if(REDE&&pubOn()&&(force||Date.now()-LS.get('redeAt',0)>=60e3))REDE2=true;
+  if(REDE||!pubOn()||!temConta()||(!force&&Date.now()-LS.get('redeAt',0)<60e3))return REDE||Promise.resolve();
   LS.set('redeAt',Date.now());
   REDE=publishMine(force).catch(pubFalha).then(()=>pullAll().catch(lgErro)).then(()=>frCall('lista').catch(()=>{})).then(()=>{REDE=null;LS.set('pubAt',Date.now());notifRefresh();if(typeof VIEW!=='undefined'&&VIEW==='comp')rComp();if(REDE2){REDE2=false;setTimeout(()=>rede(1),300)}});
   return REDE}
@@ -5864,7 +5868,7 @@ async function pullAll(){
   if(!r)r=await fetch(PUBURL+'/all');if(!r.ok)throw new Error('HTTP '+r.status);
   const L=await r.json();
   // regra: quem está publicado no servidor está no ranking, em qualquer aparelho (só sai tocando em "Sair do ranking")
-  if(CFG.athlete&&L.some(u=>u.id===CFG.athlete)&&LS.get('comp',null)!=='sim')LS.set('comp','sim');
+  if(CFG.athlete&&L.some(u=>u.id===CFG.athlete&&!u.nr)&&LS.get('comp',null)!=='sim')LS.set('comp','sim'); // nr: perfil visível, mas fora do ranking
   // aparelho novo (ex.: o site no computador): traz do servidor o perfil e as medalhas que já estavam publicadas, para não aparecerem vazios nem serem apagados no próximo envio
   try{const eu=L.find(u=>u.id===CFG.athlete),sp=(eu&&eu.perfil)||null;
     if(sp){const pf=LS.get('perfil',null)||{};
@@ -5872,7 +5876,7 @@ async function pullAll(){
       if(!medsGet().length&&Array.isArray(sp.meds)&&sp.meds.length){LS.set('meds',sp.meds.map((m,i)=>({...m,id:m.id||('r'+i+Date.now().toString(36))})));window._medL=undefined}}
     LS.set('restOk',1)}catch(e){lgErro(e)}
   // autocorreção: se o servidor tem menos corridas minhas do que este aparelho (outro aparelho publicou vazio), reenvia na hora em vez de esperar a próxima corrida
-  try{const eu=L.find(u=>u.id===CFG.athlete);if(eu&&D&&D.at&&LS.get('comp',null)==='sim'&&!window._curaPub){const loc=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).length;
+  try{const eu=L.find(u=>u.id===CFG.athlete);if(eu&&D&&D.at&&pubOn()&&!window._curaPub){const loc=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).length;
     if(loc>(eu.runs||[]).length){window._curaPub=1;LS.set('pubh','');REDE2=true}}}catch(e){lgErro(e)}
   L.forEach(u=>(u.runs||[]).forEach(r=>{if(r.name&&NOME_GEN.test(r.name))r.name=nomeTraduz(r.name,r.date)}));
   await bloqSync();
@@ -6572,7 +6576,8 @@ window.openPerfilAmigo=(id,tab)=>{
   if(runs.length>=10)med.push('10 corridas');if(runs.length>=50)med.push('50 corridas');if(tot>=100000)med.push('100 km somados');if(tot>=500000)med.push('500 km somados');
   const tdo=(TD||[]).find(x=>x.u.id===id),ord=[...runs].sort((a,b)=>String(b.date).localeCompare(String(a.date))),dd=x=>fmtD(x)+'/'+x.slice(2,4);
   let h=`${perfCab({hd:`<b>Perfil</b><button class="sgp" onclick="pessoaMenu('${sid(id)}')" aria-label="Mais opções">${IC_DOTS}</button><button class="b sm" onclick="closeSheet()">✕</button>`,id,nome:frNome(id),pic:frPic(id),perfil:u&&u.perfil,nv,runs:runs.length,tot,sq:seqRuns(runs),sub:u&&u.perfil&&u.perfil.loc?esc(u.perfil.loc):eAmigo?'Amigo':sigo?'Seguindo':'',seg:sn.s,sgd:sn.g})}<div class="sgx">${btnAmizade(id,`openPerfilAmigo('${sid(id)}')`,'sgb big')}</div>`;
-  if(!u||!runs.length)h+=`<p class="empty" style="color:var(--txt)">${esc(frNome(id))} ainda não entrou no ranking, então o app não tem as corridas dessa pessoa. Quando ela entrar, o perfil aparece aqui sozinho.</p>`;
+  if(!u)h+=`<p class="empty" style="color:var(--txt)">${esc(frNome(id))} ainda não publicou o perfil (ou deixou o perfil fechado). Quando abrir o app atualizado, as corridas aparecem aqui sozinhas.</p>`;
+  else if(!runs.length)h+=`<p class="empty" style="color:var(--txt)">${esc(frNome(id))} ainda não tem corridas no app. Assim que registrar a primeira, ela aparece aqui.</p>`;
   else{
     h+=pTabs('FT',FT,`(k=>openPerfilAmigo('${id}',k))`).replace(/onclick="\(k=>openPerfilAmigo\('([^']+)',k\)\)\('(\w+)'\)"/g,`onclick="openPerfilAmigo('$1','$2')"`);
     if(FT==='prog'){
@@ -6586,7 +6591,7 @@ window.openPerfilAmigo=(id,tab)=>{
       h+='<div class="fflat">'+L.map(r=>feedCard({id:r.id,dono:id,nome:frNome(id),pic:frPic(id),date:r.date,titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',run:1,map:r.map,des:DPA[r.id],abre:1})).join('')+'</div>';
       setTimeout(()=>socLoad(L.map(r=>id+':'+r.id)),0);
     }else{fotosPede(id,()=>openPerfilAmigo(id));h+=galeria(id)}
-    h+=`<p class="meta" style="margin-top:8px">Só aparece o que a pessoa publicou no ranking: as corridas com GPS mais recentes.</p>`;
+    h+=`<p class="meta" style="margin-top:8px">${u.nr?'Fora do ranking: não disputa o placar nem as áreas do mapa. ':''}Aparecem as corridas mais recentes que a pessoa deixou visíveis.</p>`;
   }
   h+=`<button class="b full" style="margin-top:14px" onclick="sheetVoltar()">◀ Voltar</button>`;
   openSheet(h,1,'pf:'+id);
@@ -6712,18 +6717,29 @@ window.openCompCfg=first=>{
   const on=LS.get('comp',null)==='sim';
   openSheet(`<div class="hd"><b>${first?'Bem-vindo ao mapa':'Seu perfil no ranking'}</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <p class="empty" style="color:var(--txt)">No Mapa você domina áreas. Quando uma corrida fecha um circuito (você volta a um ponto por onde já passou, ou cruza o próprio caminho), tudo o que ficou dentro vira seu, na cor que você escolher. Em Amigos, se alguém correr por cima depois, toma aquela parte. Em Geral, vale o ritmo: só toma quem fechar o circuito com ritmo melhor que o do dono. Em Amigos você vê só você e quem aceitou o seu pedido; em Geral, todo mundo que entrou no ranking.</p>
-  <p class="empty" style="margin-top:8px">Para aparecer no mapa e no ranking, o app publica o resumo das suas corridas e as áreas fechadas, e o percurso completo de cada corrida. Quem quiser esconder uma corrida pode usar a privacidade do treino. A sua chave do Intervals só é usada para provar que as corridas são suas e não fica guardada. <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--blue)">Política de privacidade</a>.</p>
+  <p class="empty" style="margin-top:8px">O seu perfil (corridas, marcas e conquistas) fica visível para quem usa o app, mesmo fora do ranking. Entrar no ranking só acrescenta a disputa: o placar e as áreas no mapa. Quem quiser esconder uma corrida pode usar a privacidade do treino. A sua chave do Intervals só é usada para provar que as corridas são suas e não fica guardada. <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--blue)">Política de privacidade</a>.</p>
   <div class="card" style="margin-top:10px"><label class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="checkbox" ${feedAbertoOn()?'checked':''} onchange="feedAbertoSet(this.checked)" style="width:22px;height:22px;flex:none;margin-top:2px"><span style="min-width:0"><b style="display:block;color:var(--hi)">Aparecer no Feed de quem não me segue</b><span class="meta" style="display:block;margin-top:3px;line-height:1.45">Suas corridas aparecem no Feed de quem segue você. Com esta opção ligada, a sua corrida mais recente também pode aparecer para algumas pessoas que não seguem você. Desligada, só quem segue você vê. Para esconder uma corrida só, use o menu ⋯ dela.</span></span></label></div>
+  <div class="card" style="margin-top:10px"><label class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="checkbox" ${perfilPub()||on?'checked':''} onchange="perfPubSet(this.checked)" style="width:22px;height:22px;flex:none;margin-top:2px"><span style="min-width:0"><b style="display:block;color:var(--hi)">Perfil visível para outras pessoas</b><span class="meta" style="display:block;margin-top:3px;line-height:1.45">Quem abrir o seu perfil vê as suas corridas, marcas e conquistas. Desligado, ninguém vê, e você também sai do ranking.</span></span></label></div>
   <div class="card gcard" style="margin-top:10px"><div class="blh"><b>Sua cor no mapa</b></div>${swatches(minhaCor())}</div>
   ${first?'':`<div class="card ${on?'cur':''}" style="margin-top:10px"><div class="row" style="justify-content:space-between"><span class="lbl" style="color:var(--txt)">Situação</span><span class="tag ${on?'ok':''}">${on?'No ranking':'Só olhando'}</span></div></div>`}
   <div class="grid g2" style="margin-top:12px">${on?`<button class="b red" onclick="compSet('nao')">Sair do ranking</button><button class="b" onclick="compSet('sim',1)">Atualizar áreas</button>`:`<button class="b pri" onclick="compSet('sim')">Entrar no ranking</button><button class="b" onclick="compSet('nao')">Só olhar</button>`}</div>`);
   $('#sbox').dataset.terr='';
 };
+window.perfPubSet=async on=>{
+  LS.set('perfPub',!!on);LS.set('pubh','');
+  try{if(on){await publishMine(1);toast('SEU PERFIL ESTÁ VISÍVEL')}
+    else{if(LS.get('comp',null)==='sim')LS.set('comp','nao');await fetch(PUBURL+'/me',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(credSrv())});toast('SEU PERFIL FICOU FECHADO')}
+    await pullAll()}catch(e){toast('SEM CONEXÃO COM O SERVIDOR // '+e.message,3500)}
+  if($('#sheet').classList.contains('on'))openCompCfg();rComp()};
 window.compSet=async(v,upd)=>{
   const era=LS.get('comp',null);LS.set('comp',v);closeSheet();
   try{
     if(v==='sim'){toast('PUBLICANDO SUAS MARCAS…');await publishMine(1,true);toast(upd?'MARCAS ATUALIZADAS':'VOCÊ ESTÁ NO RANKING')}
-    else if(era==='sim'||v==='nao'){await fetch(PUBURL+'/me',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(credSrv())});LS.set('pubh','');toast('VOCÊ SAIU DO RANKING')}
+    else if(era==='sim'||v==='nao'){if(LS.get('perfPub',null)==null)LS.set('perfPub',true); // escolheu na tela nova: perfil continua visível
+      LS.set('pubh','');
+      if(perfilPub())await publishMine(1); // sai da disputa (placar e áreas), o perfil continua
+      else await fetch(PUBURL+'/me',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify(credSrv())});
+      if(era==='sim')toast('VOCÊ SAIU DO RANKING')}
     await pullAll();
   }catch(e){toast('SEM CONEXÃO COM O SERVIDOR // '+e.message,3500)}
   rComp();
@@ -6745,7 +6761,7 @@ function bonusTemporada(atualTeste){
     // o PUBL não traz a própria pessoa (é filtrado ao baixar), então o meu placar sai das minhas corridas locais
     const me=CFG.athlete;if(!me)return;
     const B=LS.get('bonusTemp',{}),hj=new Date(),atual=atualTeste||hj.getFullYear()+'-'+String(hj.getMonth()+1).padStart(2,'0'),meses=new Set(),eu=D.acts.filter(isRun).map(r=>({date:r.date,dist:r.dist}));let mud=false;
-    const gente=PUBL.map(u=>({id:u.id,runs:u.runs||[],rk:u.rk})).concat([{id:me,runs:eu}]);
+    const gente=PUBL.filter(u=>!u.nr).map(u=>({id:u.id,runs:u.runs||[],rk:u.rk})).concat([{id:me,runs:eu}]);
     for(const u of gente)for(const r of u.runs){const m=String(r.date).slice(0,7);if(m>=BONUS_INI&&m<atual)meses.add(m)}
     for(const m of [...meses].sort()){if(B[m])continue;
       const L=gente.map(u=>{const rm=u.runs.filter(r=>String(r.date).slice(0,7)===m),o=u.rk&&u.rk[m],km=o?o.km:rm.reduce((t,r)=>t+(r.dist||0),0)/1000,tr=o?o.tr:rm.filter(r=>(r.dist||0)>=1000).length;return {id:u.id,pts:Math.round(km)+3*tr}}).filter(x=>x.pts>0).sort((a,b)=>b.pts-a.pts);
@@ -7128,7 +7144,7 @@ window.perfSalva=()=>{
   if(link&&!/^https?:\/\//i.test(link))link='https://'+link;if(link&&!linkOk(link))return toast('Link inválido. Confira o endereço.',3000);
   const capa=window._capaSel||'azul';if(capa==='foto'&&!window._capaImg)return toast('Escolha a foto da capa ou outra capa.',3000);
   LS.set('perfil',{bio,link,capa,...(capa==='foto'?{capaImg:window._capaImg}:{})});if(capa==='foto'&&window._capaG)LS.set('capaG',window._capaG);closeSheet();toast('Perfil atualizado',2200);render();
-  if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha)};
+  if(pubOn())publishMine(1).catch(pubFalha)};
 
 /* ================= medalhas: provas e corridas guardadas no perfil, no formato real da medalha (recorte pelo contorno + cordinha) ================= */
 const MEDS_MAX=20,MEDS_PUB=12,MEDS_FIX=3,MED_PX=288,MED_CAP=22000;
@@ -7142,7 +7158,7 @@ const medRitmo=m=>{if(!(m.k&&m.t))return null;const sp=m.sp||'co';
 const medsGet=()=>{const l=LS.get('meds',[]);return Array.isArray(l)?l:[]};
 const medsPub=()=>medsGet().filter(m=>m.v!=='x'&&m.st!=='pend'&&m.st!=='rej').slice(0,MEDS_PUB).map((m,i)=>({r:m.r,et:m.et,ph:i<6?m.ph:undefined,id:m.id,n:m.n,d:m.d,k:m.k,t:m.t,l:m.l,o:m.o,v:m.v==='p'?'p':'l',e:m.e,sp:m.sp,img:m.u?undefined:m.img,s:m.u?undefined:m.s,c:m.u?undefined:m.c,u:m.u}));
 const medsSig=()=>'|m'+medsGet().map(m=>m.id+m.v+m.n+(m.u||'')+(m.st||'')+(m.c||'')+(m.r?JSON.stringify(m.r).length:'')+(m.ph||[]).reduce((q,x)=>q+x.length,0)+(m.img||'').length+(Array.isArray(m.s)?m.s.length:m.s||'')).join(',');
-const medSalva=l=>{LS.set('meds',l);if(LS.get('comp',null)==='sim')publishMine(1).catch(pubFalha)};
+const medSalva=l=>{LS.set('meds',l);if(pubOn())publishMine(1).catch(pubFalha)};
 const MED_CORES=['#1c4f9e','#16335f','#1b1b1b','#c8312b','#e8872b','#2f8f55','#cf9f1f','#e8edf2','#d6559b'];
 const MED_GEN='<svg viewBox="0 0 100 100"><defs><linearGradient id="mgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6bb3ff"/><stop offset="1" stop-color="#1c4f9e"/></linearGradient></defs><circle cx="50" cy="50" r="48" fill="#e6f3ff"/><circle cx="50" cy="50" r="42" fill="url(#mgg)"/><g transform="translate(50 50) scale(.55) translate(-50 -50)"><path d="M66 24 L27 35 L73 65 L14 79" fill="none" stroke="#fff" stroke-width="15" stroke-linejoin="round"/><circle cx="87" cy="18.5" r="8.5" fill="#06203d"/></g></svg>';
 const MED_BTN='<svg viewBox="0 0 24 24"><defs><linearGradient id="mbo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".55" stop-color="#f0b429"/><stop offset="1" stop-color="#b9770e"/></linearGradient></defs><path d="M6.4 1.8h4l2.2 6.6h-4zM17.6 1.8h-4L11.4 8.4h4z" fill="#4a9eff"/><path d="M8.6 8.4h2.8l-2 .9z" fill="#1f6fe0"/><circle cx="12" cy="15.3" r="6.6" fill="url(#mbo)"/><circle cx="12" cy="15.3" r="4.6" fill="none" stroke="#b9770e" stroke-opacity=".55" stroke-width=".9"/><path d="M12 11.7l1.05 2.15 2.35.33-1.7 1.65.4 2.35L12 17.1l-2.1 1.1.4-2.35-1.7-1.65 2.35-.33z" fill="#fff6cf"/></svg>';
@@ -8455,7 +8471,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-22a'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-22b'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},

@@ -711,8 +711,11 @@ export default {
       }
       if (await contaExcluida(env, b.athlete, b.entrar || b.novo)) return json(req, { ok: false, fora: true, excluido: true });
       await marcaEntrada(env, b.athlete, a && a.name);
+      // nr: perfil visível sem disputar o ranking (22/12/2026). Fica marcado como fora do ranking, sem áreas no mapa.
+      const nr = b.nr ? 1 : 0;
       // quem saiu do ranking só volta tocando em "Entrar no ranking" (entrar: true)
       if (b.entrar) await env.BR.delete('fora:' + b.athlete);
+      else if (nr) await env.BR.put('fora:' + b.athlete, String(Date.now()));
       else if (await env.BR.get('fora:' + b.athlete)) return json(req, { ok: false, fora: true });
       // cada corrida guarda o relógio usado (dev) e a visibilidade: v:'a' = só amigos. (Corrida "só eu" nem chega aqui: o app não envia.)
       const runs = (Array.isArray(b.runs) ? b.runs : []).filter((r) => r && typeof r === 'object' && typeof r.id === 'string' && /^[A-Za-z0-9_-]{1,40}$/.test(r.id) && typeof r.date === 'string' && /^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2})?)?$/.test(r.date)).slice(0, 200)
@@ -728,7 +731,7 @@ export default {
       const doIcu = /^https:\/\//.test(a.profile_medium || '') ? a.profile_medium : '';
       // cor escolhida no mapa e áreas dominadas (polígonos fechados pelas corridas): validados e limitados
       const cor = /^#[0-9a-fA-F]{6}$/.test(String(b.cor || '')) ? String(b.cor).toLowerCase() : '';
-      const terr = (Array.isArray(b.terr) ? b.terr : []).slice(0, 160).map((z) => {
+      const terr = (Array.isArray(b.terr) && !nr ? b.terr : []).slice(0, 160).map((z) => {
         if (!z || !/^\d{4}-\d{2}-\d{2}$/.test(String(z.d || '')) || !Array.isArray(z.p)) return null;
         const p = z.p.slice(0, 150).filter((q) => Array.isArray(q) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180).map((q) => [Math.round(q[0] * 1e5) / 1e5, Math.round(q[1] * 1e5) / 1e5]);
         const h = /^\d{2}:\d{2}$/.test(String(z.h || '')) ? z.h : undefined;
@@ -744,7 +747,7 @@ export default {
       const X = {};
       for (const r of runs) { if (r.x) { const x = limpaX(r.x); if (x && r.id != null) X[String(r.id).slice(0, 40)] = { ...x, v: r.v }; } delete r.x; }
       if (Object.keys(X).length) await env.BR.put('xr:' + b.athlete, JSON.stringify(X)); else await env.BR.delete('xr:' + b.athlete);
-      const reg = { id: b.athlete, name: a.name || b.athlete, pic: foto || doIcu, sex: a.sex || '', cor, terr, runs, perfil, xp: Math.max(0, Math.min(1e6, Math.round(Number(b.xp) || 0))), at: Date.now() };
+      const reg = { id: b.athlete, name: a.name || b.athlete, pic: foto || doIcu, sex: a.sex || '', cor, terr, runs, perfil, xp: Math.max(0, Math.min(1e6, Math.round(Number(b.xp) || 0))), ...(nr ? { nr: 1 } : {}), at: Date.now() };
       await env.BR.put('a:' + b.athlete, JSON.stringify(reg));
       await trocaNoSnap(env, b.athlete, reg);
       return json(req, { ok: true, runs: runs.length });
