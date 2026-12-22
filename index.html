@@ -6125,10 +6125,12 @@ function donoNoPonto(x,y,semEu){
   return null}
 const paceTxt=d=>`abaixo de <b>${fmtP(d.r)}/km</b>${d.r2&&d.r2!==d.r?' a '+fmtP(d.r2)+'/km':''}`;
 function terrGeo(){return {type:'FeatureCollection',features:TD.map(o=>({type:'Feature',properties:{id:o.u.id,cor:o.cor,me:o.u.me?1:0},geometry:{type:'MultiPolygon',coordinates:o.geom}}))}}
+// sem saber onde a pessoa está (GPS ainda não liberado): mostra as áreas DELA; se ainda não tem nenhuma, o Brasil inteiro (Igor, 22/12/2026: antes caía em Uberlândia para todo mundo)
+const BRASIL=[[-74,-33.8],[-34.8,5.3]],BR_CENTRO=[-53.2,-14.2];
 function fitPlaces(){
-  if(!CM||!TD.length)return;let b=null;
-  for(const o of TD)for(const poly of o.geom)for(const q of poly[0]){b=b?b.extend(q):new maplibregl.LngLatBounds(q,q)}
-  if(b)CM.fitBounds(b,{padding:70,maxZoom:14,animate:false});
+  if(!CM)return;let b=null;
+  for(const o of TD.filter(o=>o.u&&o.u.me))for(const poly of o.geom)for(const q of poly[0]){b=b?b.extend(q):new maplibregl.LngLatBounds(q,q)}
+  if(b)CM.fitBounds(b,{padding:70,maxZoom:14,animate:false});else CM.fitBounds(BRASIL,{padding:16,animate:false});
 }
 window.setModo=m=>{LS.set('mmode',m);rComp()};
 function pintaTerr(){terrData();if(CM&&CM.isStyleLoaded&&CM.getSource('terr')){CM.getSource('terr').setData(terrGeo());drawPins()}const e=$('#c-info');if(e)infoTerr()}
@@ -6144,8 +6146,8 @@ function rComp(){
     if(CM&&ctxPerdido(CM)){mapDiag('mapa: contexto WebGL perdido, refeito');try{CM.remove()}catch(e){lgErro(e)}CM=null}
     if(CM){CM.resize();if(CM.isStyleLoaded()&&CM.getSource('terr'))pintaTerr();return}
     if(!window.maplibregl||!(maplibregl.supported?maplibregl.supported():true)){mapDiag('mapa: este aparelho/navegador não oferece WebGL');const c=$('#c-info');if(c)c.textContent='Este aparelho não consegue abrir o mapa (WebGL). Tente o Chrome atualizado.';return}
-    const lp=LS.get('lastpos',null),c0=TD.length?[TD[0].geom[0][0][0][0],TD[0].geom[0][0][0][1]]:null;
-    CM=new maplibregl.Map({...optMapa(),container:'cmap',style:clonaSt(aliviaEstilo(clonaSt(st))),center:lp||c0||[-48.277,-18.918],zoom:lp?14:13,dragRotate:false,pitchWithRotate:false,maxPitch:0,attributionControl:{compact:true,customAttribution:'OpenFreeMap'}});
+    const lp=LS.get('lastpos',null);
+    CM=new maplibregl.Map({...optMapa(),container:'cmap',style:clonaSt(aliviaEstilo(clonaSt(st))),center:lp||BR_CENTRO,zoom:lp?14:3,dragRotate:false,pitchWithRotate:false,maxPitch:0,attributionControl:{compact:true,customAttribution:'OpenFreeMap'}});
     CM.on('error',e=>{if(e&&!e.tile&&!e.sourceId)mapDiag('mapa erro: '+String((e.error&&e.error.message)||e.message||'').slice(0,100))});CM.touchZoomRotate.disableRotation();vigiaMapa(CM,()=>{try{CM.remove()}catch(e){lgErro(e)}CM=null;render()});
     CM.getCanvas().addEventListener('webglcontextlost',()=>{mapDiag('mapa: contexto WebGL perdido');setTimeout(()=>{if(CM&&ctxPerdido(CM)){try{CM.remove()}catch(e){lgErro(e)}CM=null;if(VIEW==='comp')rComp()}},2500)});
     CM.on('load',()=>{
@@ -6317,8 +6319,8 @@ function plIniMapa(){
   mlLoad().then(st=>{
     if(!PL)return;if(PM){try{PM.remove()}catch(e){}PM=null}
     if(!window.maplibregl)return;
-    const lp=LS.get('lastpos',null),c0=PL.w[0]?PL.w[0].ll:(lp||(TD[0]&&[TD[0].geom[0][0][0][0],TD[0].geom[0][0][0][1]])||[-48.277,-18.918]);
-    PM=new maplibregl.Map({...optMapa(),container:'pl-map',style:clonaSt(aliviaEstilo(clonaSt(st))),center:c0,zoom:PL.w.length?14:(lp?14.5:13),dragRotate:false,pitchWithRotate:false,maxPitch:0,attributionControl:{compact:true,customAttribution:'OpenFreeMap'}});
+    const lp=LS.get('lastpos',null),c0=PL.w[0]?PL.w[0].ll:(lp||BR_CENTRO);
+    PM=new maplibregl.Map({...optMapa(),container:'pl-map',style:clonaSt(aliviaEstilo(clonaSt(st))),center:c0,zoom:PL.w.length?14:(lp?14.5:3),dragRotate:false,pitchWithRotate:false,maxPitch:0,attributionControl:{compact:true,customAttribution:'OpenFreeMap'}});
     PM.touchZoomRotate.disableRotation();vigiaMapa(PM,()=>{try{PM.remove()}catch(e){lgErro(e)}PM=null});
     PM.on('load',()=>{
       PM.addSource('terr',{type:'geojson',data:terrGeo()});PM.addSource('pl',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:[]}}});
@@ -7981,7 +7983,7 @@ window.openRec=d=>{
   clearInterval(RTK);RTK=setInterval(recUI,1000);recUI();
   mlLoad().then(st=>{
     if(RM){RM.resize();recDraw();recGuia();return}
-    RM=new maplibregl.Map({...optMapa(),container:'rmap',style:clonaSt(aliviaEstilo(clonaSt(st))),center:FIX?[FIX.ll[1],FIX.ll[0]]:[-48.277,-18.918],zoom:FIX?16:12,dragRotate:false,pitchWithRotate:false,maxPitch:0,attributionControl:{compact:true,customAttribution:'OpenFreeMap'}});
+    RM=new maplibregl.Map({...optMapa(),container:'rmap',style:clonaSt(aliviaEstilo(clonaSt(st))),center:FIX?[FIX.ll[1],FIX.ll[0]]:(LS.get('lastpos',null)||BR_CENTRO),zoom:FIX?16:(LS.get('lastpos',null)?14:3),dragRotate:false,pitchWithRotate:false,maxPitch:0,attributionControl:{compact:true,customAttribution:'OpenFreeMap'}});
     vigiaMapa(RM,()=>{try{RM.remove()}catch(e){lgErro(e)}RM=null});
     RM.on('load',()=>{
       RM.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:{type:'MultiLineString',coordinates:[]}}});RM.addSource('me',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -8542,7 +8544,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-22e'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-22f'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
