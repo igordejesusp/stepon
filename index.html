@@ -858,6 +858,15 @@ body.desk .pcvf:not(.sh){margin:0;height:200px;border-radius:20px;overflow:hidde
 .ctk{display:block;margin:0 26px 5px 0;font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
 .ctn span.ctnn{display:flex;align-items:baseline;gap:6px;text-transform:none;letter-spacing:0;font-weight:600;color:var(--dim)}.ctn span.ctnn em{font-style:normal;font-size:15px;font-weight:800;color:var(--g)}.ctn span.ctnn u{text-decoration:none;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cth.cth2{background:linear-gradient(150deg,var(--c1),var(--c2) 80%);border:0}.cth.cth2 .cthk b{color:rgba(255,255,255,.8)}.cth.cth2 .cthk small{color:rgba(255,255,255,.6)}.cth.cth2 p{color:rgba(255,255,255,.85)}.cth.cth2 .cthf svg{color:#fff;--pfg:rgba(255,255,255,.7);--pfa:#fff}
+.mpg-quem{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:10px 12px;border-radius:14px;background:var(--k1);border:1px solid var(--k2);font-size:13.5px;color:var(--txt)}.mpg-quem b{color:var(--hi)}
+.mpg-quem .mqa{display:flex;flex:none}.mpg-quem .mqa>*{width:26px!important;height:26px!important;margin-left:-8px;border:2px solid var(--bg);border-radius:50%;overflow:hidden}.mpg-quem .mqa>*:first-child{margin-left:0}
+.mpg-quem.pisca{animation:mqp 1.6s ease 2}@keyframes mqp{50%{border-color:#4a9eff;box-shadow:0 0 0 3px rgba(74,158,255,.25)}}
+.cfoco{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:16px;background:rgba(10,12,16,.92);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cfoco .cfi{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12);color:#fff;font-weight:800;font-size:18px}
+.cfoco .cft{flex:1;min-width:0}.cfoco b{display:block;color:#fff;font-size:14px}.cfoco small{display:block;color:rgba(255,255,255,.65);font-size:12px;line-height:1.3}
+.cfoco button{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:12px;cursor:pointer}
+.focopul{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 0 rgba(255,255,255,.6);animation:fpul 1.6s ease-out infinite}.focopul.az{background:#4a9eff;box-shadow:0 0 0 0 rgba(74,158,255,.6)}
+@keyframes fpul{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}100%{box-shadow:0 0 0 26px rgba(255,255,255,0)}}
 .ctc.ctr2{display:block;min-height:132px;padding:0;border:0;background:linear-gradient(135deg,var(--c1),var(--c2) 78%);box-shadow:none}
 :root[data-theme="light"] .ctc.ctr2{background:linear-gradient(135deg,var(--c1),var(--c2) 78%)}
 .ctc.ctr2 .ctn{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:132px;padding:18px 34% 18px 18px;box-sizing:border-box}
@@ -7428,6 +7437,9 @@ function medSelos(m,L){
   if(m.r&&m.r.length)s.push('Com percurso');return s}
 window.medParab=(dono,act)=>{if(dono===CFG.athlete)return socAbrir(dono,act);socCurtir(dono,act);medSocPaint(dono+':'+act)};
 window.medSocPaint=k=>{const s=SOC[k]||{l:[],m:[]},eu=s.l.includes(CFG.athlete),b=$('#mpg-par'),c=$('#mpg-nc'),dono=k.split(':')[0]===CFG.athlete;
+  {const q=$('#mpg-quem');if(q&&dono){const L=s.l.filter(x=>x!==CFG.athlete),de=window._medDe;if(de&&L.includes(de))L.sort((a,b)=>(b===de)-(a===de));
+    const nm=L.map(x=>String(frNome(x)||'').split(' ')[0]).filter(Boolean);
+    q.hidden=!nm.length;q.innerHTML=nm.length?`<span class="mqa">${L.slice(0,3).map(x=>ntAv({k:'u',id:x})).join('')}</span><span>👏 <b>${esc(nm.slice(0,2).join(nm.length===2?' e ':', '))}</b>${nm.length>2?` e mais ${nm.length-2}`:''} ${nm.length>1?'parabenizaram':'parabenizou'} você</span>`:''}}
   if(b){b.classList.toggle('on',eu);b.querySelector('span').textContent=dono?(s.l.length?s.l.length+(s.l.length>1?' parabéns':' parabéns'):'Parabéns'):eu?'Parabenizado':'Parabenizar';const n=b.querySelector('em');if(n)n.textContent=!dono&&s.l.length?String(s.l.length):''}
   if(c)c.textContent=s.m.length?String(s.m.length):'Comentar'};
 window.medMenuT=()=>{const e=$('#mpg-menu');if(e)e.style.display=e.style.display==='none'?'block':'none'};
@@ -7451,7 +7463,7 @@ window.medAbre=(k,i)=>{
   ${m.st==='pend'?'<p class="mo mpg-p">Sua medalha está sendo refeita em estilo de jogo. Em alguns minutos ela fica pronta e avisamos você.</p>':m.st==='rej'?'<p class="mo mpg-p">Não consegui refazer essa medalha. Edite e peça de novo com outra foto, ou exclua.</p>':''}
   ${dados.length?`<div class="mfd" style="grid-template-columns:repeat(${dados.length},1fr)">${dados.map(d=>`<div><b>${esc(d[0])}</b><span>${d[1]}</span></div>`).join('')}</div>`:''}
   ${m.o?`<p class="mo mpg-p">“${esc(m.o)}”</p>`:''}
-  ${soc?`<div class="mpg-soc"><button id="mpg-par" class="mpg-par" onclick="medParab('${dono}','${act}')">👏 <span>${eu?'Parabéns':'Parabenizar'}</span><em></em></button><button class="mpg-cm" onclick="socAbrir('${dono}','${act}')">💬 <span id="mpg-nc">Comentar</span></button></div>`:''}
+  ${soc?`<div class="mpg-soc"><button id="mpg-par" class="mpg-par" onclick="medParab('${dono}','${act}')">👏 <span>${eu?'Parabéns':'Parabenizar'}</span><em></em></button><button class="mpg-cm" onclick="socAbrir('${dono}','${act}')">💬 <span id="mpg-nc">Comentar</span></button></div>${eu?'<div id="mpg-quem" class="mpg-quem" hidden></div>':''}`:''}
   ${eu?`<div class="meta" style="text-align:center;margin-top:4px">${m.v==='p'?'No seu perfil'+(pos>=0&&fx.length>1?', posição '+(pos+1)+' de '+fx.length:''):m.v==='x'?'Só você vê':'Aparece só na página Medalhas'}</div>`:''}
   ${et.length>1?`<div class="mpg-sec"><h3>Etapas</h3><div class="mpg-bar">${et.map(e=>`<i style="flex:${Math.max(e[1],e[0]==='tz'?150:1)};background:${MPG_COR[e[0]]||MPG_COR.ou}"></i>`).join('')}</div><div class="mpg-et">${et.filter(e=>e[0]!=='tz').map(e=>`<div><span><i style="background:${MPG_COR[e[0]]||MPG_COR.ou}"></i>${etNome[e[0]]||'Etapa'}</span><b>${fmtT(e[1])}</b><small>${e[2]?(e[2]/1000).toFixed(e[0]==='ci'?1:2).replace('.',',')+' km':''}</small><small>${etRit(e)}</small></div>`).join('')}</div>${et.some(e=>e[0]==='tz')?`<div class="meta" style="margin-top:6px">${et.filter(e=>e[0]==='tz').map((e,n)=>'T'+(n+1)+' '+fmtT(e[1])).join(' · ')}</div>`:''}</div>`:''}
   ${temR?`<div class="mpg-sec"><h3>Percurso</h3><div class="mpg-mw"><div class="mpg-map" id="mpg-map" onclick="medMapaTap()">${medMapa(m.r,-1)}</div><span class="mpg-dica">Toque para explorar no mapa</span></div><div class="mpg-chips">${m.r.length>1?`<button class="mpg-chip on" data-i="-1" onclick="medFoco(-1)">Tudo</button>`:''}${m.r.length>1?m.r.map((l,n)=>`<button class="mpg-chip" data-i="${n}" onclick="medFoco(${n})"><i style="background:${MPG_COR[l.s]||MPG_COR.ou}"></i>${etNome[l.s]||'Etapa'}</button>`).join(''):''}<button class="mpg-chip" onclick="medReplay()">↻ Rever</button></div></div>`
@@ -8558,7 +8570,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-22h'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-22i'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -8630,7 +8642,7 @@ async function notifRefresh(force){
     if(temConta()){try{const ms=medsGet().filter(m=>m.v!=='x'&&m.st!=='pend'&&m.st!=='rej'&&/^[a-z0-9]{3,16}$/i.test(String(m.id))).slice(0,MEDS_PUB),ks=ms.map(m=>me+':med-'+m.id);
       if(ks.length){await socLoad(ks);
         for(const m of ms){const k=me+':med-'+m.id,sc=SOC[k];if(!sc)continue;const b=B.soc[k]||(primeira?{l:[...sc.l],m:sc.m.map(c=>c.i)}:{l:[],m:[]});
-          for(const id of sc.l)if(!b.l.includes(id)&&id!==me){b.l.push(id);ntAdd('l:'+k+':'+id,'curtida','Novos parabéns',`${frNome(id)} parabenizou você pela medalha ${m.n}.`,{go:{k:'soc',dono:me,act:'med-'+m.id},av:{k:'u',id}})}
+          for(const id of sc.l)if(!b.l.includes(id)&&id!==me){b.l.push(id);ntAdd('l:'+k+':'+id,'curtida','Novos parabéns',`${frNome(id)} parabenizou você pela medalha ${m.n}.`,{go:{k:'med',id:m.id,de:id},av:{k:'u',id}})}
           for(const c of sc.m)if(!b.m.includes(c.i)){b.m.push(c.i);if(c.id!==me)ntAdd('c:'+k+':'+c.i,'coment','Novo comentário',`${String(c.name||frNome(c.id)).split(' ')[0]} comentou na sua medalha ${m.n}: "${String(c.txt).slice(0,90)}"`,{t:c.t,go:{k:'soc',dono:me,act:'med-'+m.id},av:{k:'u',id:c.id}})}
           B.soc[k]=b}}}catch(e){lgErro(e)}}
     // território: ganhou, perdeu, alguém dominando perto
@@ -8639,14 +8651,20 @@ async function notifRefresh(force){
       if(T){const modo=MODO(),cur={};T.forEach(o=>cur[o.u.id]=Math.round(o.km2*1e5)/1e5);const old=B.terr[modo];
         if(old){
           const dm=(cur[me]||0)-(old[me]||0),ha=v=>fmtKm2(Math.abs(v)),sx=Date.now();
-          if(dm>=0.002)ntAdd('tg:'+modo+':'+sx,'terr','Nova área dominada',`Você dominou uma nova área: ${ha(dm)}.`,{go:{k:'comp'},av:{k:'me'}});
+          // onde mudou: compara o contorno guardado da última vez com o de agora (o toque na notificação leva o mapa até lá)
+          const gAnt=(g0=>g0&&g0.m===modo?g0.g:null)(LS.get('ntGeo',null)),gAt=(T.find(o=>o.u.me)||{}).geom||[];
+          const pedacos=(a,b)=>{try{if(!a||!a.length)return null;const X=b&&b.length?pcSeguro('difference',a,b):a;if(!X)return null;
+            const P=X.map(p=>({p,a:ringKm2(p[0])})).filter(x=>x.a>=0.0003).sort((x,y)=>y.a-x.a).slice(0,3).map(x=>[simp(x.p[0].map(q=>[q[1],q[0]]),40).map(q=>[Math.round(q[1]*1e5)/1e5,Math.round(q[0]*1e5)/1e5])]);
+            return P.length?P:null}catch(e){lgErro(e);return null}};
+          if(dm>=0.002)ntAdd('tg:'+modo+':'+sx,'terr','Nova área dominada',`Você dominou uma nova área: ${ha(dm)}.`,{go:{k:'comp',g:gAnt?pedacos(gAt,gAnt):null,ganho:1},av:{k:'me'}});
           else if(dm<=-0.002){let q=null,qd=0;for(const id in cur)if(id!==me&&(cur[id]-(old[id]||0))>qd){qd=cur[id]-(old[id]||0);q=id}
-            ntAdd('tp:'+modo+':'+sx,'perdeu','Você perdeu território',q&&qd>=0.001?`${String(frNome(q)).split(' ')[0]} tomou ${ha(dm)} do seu território.`:`Você perdeu ${ha(dm)} de território.`,{go:{k:'comp'},av:q&&qd>=0.001?{k:'u',id:q}:{k:'me'}})}
+            ntAdd('tp:'+modo+':'+sx,'perdeu','Você perdeu território',q&&qd>=0.001?`${String(frNome(q)).split(' ')[0]} tomou ${ha(dm)} do seu território.`:`Você perdeu ${ha(dm)} de território.`,{go:{k:'comp',g:gAnt?pedacos(gAnt,gAt):null,q:q&&qd>=0.001?q:undefined},av:q&&qd>=0.001?{k:'u',id:q}:{k:'me'}})}
+          try{const j=JSON.stringify(gAt);if(j.length<250000)LS.set('ntGeo',{m:modo,g:gAt})}catch(e){lgErro(e)}
           // quem domina muito e tem área perto de você (avisa uma vez a cada 3 dias por pessoa)
           const lp=LS.get('lastpos',null),meu=T.find(o=>o.u.me),ref=lp||(meu&&meu.geom[0]&&meu.geom[0][0][0]);
           if(ref)for(const o of T){if(o.u.me)continue;const id=o.u.id;
             if(o.km2>=Math.max(0.3,(cur[me]||0)*1.5)&&Date.now()-(B.prox[id]||0)>3*864e5){const d=ntDist(ref,o.geom);
-              if(d<=5000){B.prox[id]=Date.now();ntAdd('px:'+id+':'+ymd(TODAY()),'terr','Atleta dominando perto de você',`${String(frNome(id)).split(' ')[0]} domina ${fmtKm2(o.km2)} e tem área a ${d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km'} de você.`,{go:{k:'comp'},av:{k:'u',id}})}}}
+              if(d<=5000){B.prox[id]=Date.now();ntAdd('px:'+id+':'+ymd(TODAY()),'terr','Atleta dominando perto de você',`${String(frNome(id)).split(' ')[0]} domina ${fmtKm2(o.km2)} e tem área a ${d<1000?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km'} de você.`,{go:{k:'comp',q:id,perto:1,g:(()=>{try{let mp=null,md=1e9;for(const poly of o.geom){const d=ntDist(ref,[poly]);if(d<md){md=d;mp=poly}}return mp?[[simp(mp[0].map(q=>[q[1],q[0]]),40).map(q=>[Math.round(q[1]*1e5)/1e5,Math.round(q[0]*1e5)/1e5])]]:null}catch(e){return null}})()},av:{k:'u',id}})}}}
         }
         B.terr[modo]=cur}
     }
@@ -8660,7 +8678,7 @@ async function notifRefresh(force){
     try{const on=badgeList().filter(b=>b.on),novas=on.filter(b=>!B.bg.includes(b.g+'|'+b.nome));on.forEach(b=>{if(!B.bg.includes(b.g+'|'+b.nome))B.bg.push(b.g+'|'+b.nome)});
       if(!primeira)(novas.length>4?[{nome:novas.length+' conquistas',many:1}]:novas).forEach(b=>ntAdd('bg:'+b.nome+(b.many?ymd(TODAY()):''),'conquista','Conquista nova',`Você desbloqueou: ${b.nome}.`,{go:{k:'badges'},av:b.many?{k:'me'}:{k:'bg',f:b.f,kk:b.k,t:b.t}}))}catch(e){lgErro(e)}
     // disposição baixa hoje
-    try{const w=W(ymd(TODAY()))||{};if(w.sleep||w.rhr){const r=readiness(TODAY());if(r&&r.sc<55)ntAdd('dp:'+ymd(TODAY()),'saude','Disposição baixa hoje',`Sua disposição está em ${r.sc}/100. Vale pegar leve no treino de hoje.`,{go:{k:'home'},av:{k:'me'}})}}catch(e){lgErro(e)}
+    try{const w=W(ymd(TODAY()))||{};if(w.sleep||w.rhr){const r=readiness(TODAY());if(r&&r.sc<55)ntAdd('dp:'+ymd(TODAY()),'saude','Disposição baixa hoje',`Sua disposição está em ${r.sc}/100. Vale pegar leve no treino de hoje.`,{go:{k:'disp'},av:{k:'me'}})}}catch(e){lgErro(e)}
     ntSave();sinoIcone();
   }catch(e){lgErro(e)}finally{_ntBusy=0}
 }
@@ -8691,7 +8709,34 @@ function ntRender(){
 window.ntLerTudo=()=>{NT.items.forEach(i=>i.lido=1);ntSave();sinoIcone();ntRender()};
 window.ntFecha=()=>{const e=$('#ntp');if(e)e.remove();const o=window._ntOrig;window._ntOrig=null;if(o&&VIEW!==o)go(o)};
 window.openNotif=()=>{window._ntOrig=VIEW;closeSheet();ntRender();const n0=NT.items.length;notifRefresh(1).then(()=>{if(ntMostrando()&&NT.items.length!==n0)ntRender()})};
+// abre a página da medalha e mostra quem deu os parabéns (quem acabou de dar vem primeiro)
+window.ntMed=(id,de)=>{window._medL={eu:medsGet()};const i=window._medL.eu.findIndex(x=>String(x.id)===String(id));if(i<0)return medLista('eu');
+  window._medDe=de||null;medAbre('eu',i);setTimeout(()=>{const e=$('#mpg-quem');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.add('pisca')}},700)};
+// leva o mapa até o pedaço de área ganho ou perdido: contorno tracejado, anel pulsando no meio e uma faixa explicando
+let _focoMk=null;
+window.mapaFoco=(g,it)=>{
+  go('comp');let n=0;
+  const tenta=()=>{if(!(CM&&CM.isStyleLoaded&&CM.isStyleLoaded()&&CM.getSource('terr'))){if(++n<40)return setTimeout(tenta,250);return}
+    focoLimpa();
+    const fc={type:'Feature',properties:{},geometry:{type:'MultiPolygon',coordinates:g.g}},cor=g.ganho?'#4a9eff':'#ffffff';
+    CM.addSource('foco',{type:'geojson',data:fc});
+    CM.addLayer({id:'foco-f',type:'fill',source:'foco',paint:{'fill-color':cor,'fill-opacity':.16}});
+    CM.addLayer({id:'foco-l',type:'line',source:'foco',paint:{'line-color':cor,'line-width':2.5,'line-dasharray':[2,1.5]}});
+    let b=null;for(const poly of g.g)for(const q of poly[0])b=b?b.extend(q):new maplibregl.LngLatBounds(q,q);
+    if(b){CM.fitBounds(b,{padding:{top:170,bottom:140,left:60,right:60},maxZoom:16.5,duration:900});
+      const c=b.getCenter(),el=document.createElement('div');el.className='focopul'+(g.ganho?' az':'');_focoMk=new maplibregl.Marker({element:el}).setLngLat(c).addTo(CM)}
+    const bar=document.querySelector('#comp .cbar');if(bar){const d=document.createElement('div');d.id='cfoco';d.className='cfoco';
+      const quem=g.q?String(frNome(g.q)).split(' ')[0]:'';
+      d.innerHTML=`<span class="cfi">${g.ganho?'+':g.perto?'!':'−'}</span><span class="cft"><b>${esc(g.ganho?'Sua área nova':g.perto?'Área de '+quem+' perto de você':quem?quem+' tomou este pedaço':'Você perdeu este pedaço')}</b><small>${esc(it&&it.desc||'')}</small></span><button aria-label="Fechar" onclick="focoLimpa()">✕</button>`;bar.appendChild(d)}};
+  setTimeout(tenta,300)};
+window.focoLimpa=()=>{try{if(_focoMk){_focoMk.remove();_focoMk=null}if(CM){['foco-l','foco-f'].forEach(l=>{if(CM.getLayer(l))CM.removeLayer(l)});if(CM.getSource('foco'))CM.removeSource('foco')}}catch(e){lgErro(e)}const d=$('#cfoco');if(d)d.remove()};
 window.ntGo=id=>{const i=NT.items.find(x=>x.id===id);if(i&&!i.lido){i.lido=1;ntSave();sinoIcone()}ntFecha();if(!i||!i.go)return;const g=i.go;
+  // notificações antigas, guardadas antes do destino certo (22/12/2026)
+  if(g.k==='home'&&/^dp:/.test(i.id)){go('ini');return openBlk('disp')}
+  if(g.k==='soc'&&g.dono===CFG.athlete&&/^med-/.test(String(g.act||'')))return ntMed(String(g.act).slice(4),String(i.id).split(':').pop());
+  if(g.k==='disp'){go('ini');return openBlk('disp')}
+  if(g.k==='med')return ntMed(g.id,g.de);
+  if(g.k==='comp'&&g.g)return mapaFoco(g,i);
   if(g.k==='act')openAct(g.id);else if(g.k==='soc')socAbrir(g.dono,g.act);else if(g.k==='comp')go('comp');else if(g.k==='marc')openMarcas();else if(g.k==='badges')openBadges();else if(g.k==='niveis')openNiveis();else if(g.k==='recap')openRecap(g.a);else if(g.k==='semana')openSemana();else if(g.k==='treino')abreTreino(g.d);else if(g.k==='rank')openRank();else if(g.k==='home')go('ini');else if(g.k==='perfil')openPerfilAmigo(g.id);else if(g.k==='evento')openEvento(g.id);else if(g.k==='medctl')medCtl();else if(g.k==='medlista'){window._medL={eu:medsGet()};medLista('eu')}};
 
 /* ================= tema claro (gelo) e escuro ================= */
