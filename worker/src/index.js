@@ -920,7 +920,13 @@ export default {
         if (!b.dados || typeof b.dados !== 'object') return json(req, { erro: 'sem dados' }, 400);
         // a capa do perfil volta para a tela de outras pessoas (ficha do admin): só aceita JPEG em base64 puro
         if (b.dados.perfil && typeof b.dados.perfil === 'object' && b.dados.perfil.capaImg !== undefined && !(typeof b.dados.perfil.capaImg === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(b.dados.perfil.capaImg))) delete b.dados.perfil.capaImg;
-        const at = Number.isFinite(+b.at) ? Math.min(+b.at, Date.now() + 60e3) : Date.now();
+        let at;
+        if (b.base !== undefined) {
+          // app novo (22/12/2026): manda a versão que leu por último; se outro aparelho gravou depois, devolve 409 para o app juntar antes de gravar. A hora é a do servidor.
+          const cur = await env.BR.get(k, 'json'), ca = (cur && +cur.at) || 0;
+          if (ca > (+b.base || 0)) return json(req, { erro: 'outro aparelho gravou antes', conflito: true, at: ca }, 409);
+          at = Math.max(Date.now(), ca + 1);
+        } else at = Number.isFinite(+b.at) ? Math.min(+b.at, Date.now() + 60e3) : Date.now(); // app antigo
         await env.BR.put(k, JSON.stringify({ at, dados: b.dados }));
         return json(req, { ok: true, at });
       }

@@ -1460,7 +1460,7 @@ function lsLibera(chave,txt){
 const LS={get(k,d){try{const v=localStorage.getItem('br.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){let txt;try{txt=JSON.stringify(v);localStorage.setItem('br.'+k,txt)}catch(e){
     const cheio=e&&(e.name==='QuotaExceededError'||e.code===22||e.code===1014);
     if(cheio&&txt!=null&&!lsLibera('br.'+k,txt)&&!window._lsAviso){window._lsAviso=1;try{window.LS_CHEIO=Date.now();if(typeof toast==='function')toast('ARMAZENAMENTO DO APARELHO CHEIO: LIMPE OS DADOS DO SITE NO NAVEGADOR',6000)}catch(e2){}}
-  }if(typeof BK_CHAVES!=='undefined'&&BK_CHAVES.includes(k))bkMarca()}};
+  }if(typeof BK_CHAVES!=='undefined'&&BK_CHAVES.includes(k))bkMarca(k)}};
 // o que vai para a cópia de segurança no servidor: o plano, os treinos editados ou movidos, testes, esforço, metas e preferências.
 // Lei do app: o que a pessoa mudou à mão nunca volta ao original, nem depois de reinstalar ou atualizar.
 const BK_CHAVES=['pf','ov','extra','fb','vhist','vt','vtests','metas','cor','relogio','ck','comp','man','foto','fix0711','fix1013','guia','mmode','pbk','priv','cont','nt','nomesLoc','perfil','meds','bonusTemp','evaj','histM','desPart'];
@@ -1560,19 +1560,29 @@ const slim=a=>({id:a.id,date:a.start_date_local,type:a.type,name:a.name,dist:a.d
 /* ---------- cópia de segurança no servidor ---------- */
 let BKT=null,RESTAURANDO=false,BKPRONTO=false; // BKPRONTO: aparelho novo só envia cópia depois de ler a do servidor
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&localStorage.getItem('br.bkSujo')&&typeof temConta==='function'&&temConta()&&+(localStorage.getItem('br.bkAt')||0)>0)bkEnvia().catch(()=>{})}); // não perde a última mudança se o app for fechado logo
-function bkMarca(){try{localStorage.setItem('br.bkSujo','1')}catch(e){lgErro(e)}clearTimeout(BKT);BKT=setTimeout(()=>bkEnvia().catch(()=>{}),4000)}
-async function bkEnvia(){
+// quais chaves mudaram neste aparelho desde o último envio: num conflito com outro aparelho, só elas valem sobre a cópia do servidor
+function bkSujos(){try{const r=localStorage.getItem('br.bkSujoK');return r?JSON.parse(r):null}catch(e){return null}}
+function bkLimpo(){try{localStorage.removeItem('br.bkSujo');localStorage.removeItem('br.bkSujoK')}catch(e){lgErro(e)}}
+function bkMarca(k){try{const s0=localStorage.getItem('br.bkSujo'),Lr=localStorage.getItem('br.bkSujoK');
+    if(k&&(!s0||Lr)){const L=Lr?JSON.parse(Lr):[];if(!L.includes(k)){L.push(k);localStorage.setItem('br.bkSujoK',JSON.stringify(L))}} // sujo de antes desta versão (sem lista): continua valendo tudo
+    localStorage.setItem('br.bkSujo','1')}catch(e){lgErro(e)}clearTimeout(BKT);BKT=setTimeout(()=>bkEnvia().catch(()=>{}),4000)}
+async function bkEnvia(tent){
   if(!temConta()||RESTAURANDO)return;if(!BKPRONTO&&!+(localStorage.getItem('br.bkAt')||0))return;const dados={};for(const k of BK_CHAVES){const v=LS.get(k,undefined);if(v!==undefined&&v!==null)dados[k]=v}
-  const at=Date.now(),r=await fetch(PUBURL+'/dados',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),acao:'gravar',at,dados})});
+  const at=Date.now(),base=+(localStorage.getItem('br.bkAt')||0),r=await fetch(PUBURL+'/dados',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),acao:'gravar',at,base,dados})});
   if(r.status===410){contaExcluidaRemota();return}
-  if(!r.ok)throw new Error('HTTP '+r.status);try{localStorage.setItem('br.bkAt',String(at));localStorage.removeItem('br.bkSujo')}catch(e){lgErro(e)}
+  if(r.status===409&&!tent){ // outro aparelho gravou depois da última leitura daqui: traz a cópia dele, junta (só o que mudou aqui vale sobre ela) e envia a soma
+    const q=await fetch(PUBURL+'/dados',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),acao:'ler'})});if(!q.ok)throw new Error('HTTP '+q.status);
+    const j=await q.json();if(j&&j.dados){bkAplica(j.dados,true,bkSujos());try{localStorage.setItem('br.bkAt',String(j.at||0))}catch(e){lgErro(e)}try{if(!$('#sheet').classList.contains('on'))render()}catch(e){}}
+    return bkEnvia(1)}
+  if(!r.ok)throw new Error('HTTP '+r.status);const jr=await r.json().catch(()=>({}));
+  try{localStorage.setItem('br.bkAt',String(+jr.at||at));bkLimpo()}catch(e){lgErro(e)} // guarda a hora do servidor: relógio adiantado ou atrasado não atrapalha a comparação
 }
 // ao entrar ou sincronizar: se o servidor tem uma cópia mais nova (outro aparelho ou app reinstalado), ela volta para cá
 const BK_DICT=['extra','ov','pbk','fb','priv','cont','nomesLoc','ck','evaj']; // dicionários que se juntam quando os dois aparelhos mudaram
-function bkAplica(dados,junta){
+function bkAplica(dados,junta,sujos){ // sujos: chaves que mudaram aqui (null = todas, versão antiga)
   RESTAURANDO=true;
   try{for(const k of BK_CHAVES){if(!(k in dados))continue;let v=dados[k];
-      if(junta){const loc=LS.get(k,undefined);
+      if(junta&&(!sujos||sujos.includes(k))){const loc=LS.get(k,undefined);
         if(BK_DICT.includes(k)&&loc&&typeof loc==='object'&&!Array.isArray(loc)&&v&&typeof v==='object')v={...v,...loc}; // o que mudou aqui vale sobre o que veio de lá
         else if(Array.isArray(loc)&&Array.isArray(v))v=loc.length>=v.length?loc:v;
         else if(loc!==undefined&&loc!==null)v=loc}
@@ -1590,9 +1600,9 @@ async function bkRestaura(){
   BKPRONTO=true;const local=+(localStorage.getItem('br.bkAt')||0),sujo=!!localStorage.getItem('br.bkSujo');
   if(!j||!j.dados){bkEnvia().catch(()=>{});return false}          // o servidor ainda não tem cópia: envia a daqui
   if(!(j.at>local)){if(sujo)bkEnvia().catch(()=>{});return false}  // o daqui é igual ou mais novo
-  if(!local){bkAplica(j.dados,false);try{localStorage.setItem('br.bkAt',String(j.at));localStorage.removeItem('br.bkSujo')}catch(e){lgErro(e)}if(!needOB())OB={i:0,a:null};return true}
+  if(!local){bkAplica(j.dados,false);try{localStorage.setItem('br.bkAt',String(j.at));bkLimpo()}catch(e){lgErro(e)}if(!needOB())OB={i:0,a:null};return true}
   if(!sujo){bkAplica(j.dados,false);try{localStorage.setItem('br.bkAt',String(j.at))}catch(e){lgErro(e)}if(!needOB())OB={i:0,a:null};return true}
-  bkAplica(j.dados,true);try{localStorage.setItem('br.bkAt',String(j.at))}catch(e){lgErro(e)}bkEnvia().catch(()=>{});return true
+  bkAplica(j.dados,true,bkSujos());try{localStorage.setItem('br.bkAt',String(j.at))}catch(e){lgErro(e)}bkEnvia().catch(()=>{});return true
 }
 async function sync(full){
   const btn=$('#sync');btn.disabled=true;btn.classList.add('gira');
@@ -8445,7 +8455,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-21d'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-22a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
