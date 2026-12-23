@@ -1484,7 +1484,7 @@ const LS={get(k,d){try{const v=localStorage.getItem('br.'+k);return v==null?d:JS
   }if(typeof BK_CHAVES!=='undefined'&&BK_CHAVES.includes(k))bkMarca(k)}};
 // o que vai para a cópia de segurança no servidor: o plano, os treinos editados ou movidos, testes, esforço, metas e preferências.
 // Lei do app: o que a pessoa mudou à mão nunca volta ao original, nem depois de reinstalar ou atualizar.
-const BK_CHAVES=['pf','ov','extra','fb','vhist','vt','vtests','metas','cor','relogio','ck','comp','man','foto','fix0711','fix1013','guia','mmode','pbk','priv','cont','nt','nomesLoc','perfil','meds','bonusTemp','evaj','histM','desPart','perfPub','zpriv'];
+const BK_CHAVES=['pf','ov','extra','fb','vhist','vt','vtests','metas','cor','relogio','ck','comp','man','foto','fix0711','fix1013','guia','mmode','pbk','priv','cont','nt','nomesLoc','perfil','meds','bonusTemp','evaj','histM','desPart','perfPub','zpriv','tenis','tenisAt'];
 // privacidade de cada treino: 'a' = só amigos, 'e' = só eu (sem marca = todos)
 let PRIV=LS.get('priv',{});
 let CONT=LS.get('cont',{}); // circuitos contestados e aprovados pelo app: o que foi aprovado nunca volta ao cálculo original
@@ -1599,7 +1599,7 @@ async function bkEnvia(tent){
   try{localStorage.setItem('br.bkAt',String(+jr.at||at));bkLimpo()}catch(e){lgErro(e)} // guarda a hora do servidor: relógio adiantado ou atrasado não atrapalha a comparação
 }
 // ao entrar ou sincronizar: se o servidor tem uma cópia mais nova (outro aparelho ou app reinstalado), ela volta para cá
-const BK_DICT=['extra','ov','pbk','fb','priv','cont','nomesLoc','ck','evaj']; // dicionários que se juntam quando os dois aparelhos mudaram
+const BK_DICT=['extra','ov','pbk','fb','priv','cont','nomesLoc','ck','evaj','tenisAt']; // dicionários que se juntam quando os dois aparelhos mudaram
 function bkAplica(dados,junta,sujos){ // sujos: chaves que mudaram aqui (null = todas, versão antiga)
   RESTAURANDO=true;
   try{for(const k of BK_CHAVES){if(!(k in dados))continue;let v=dados[k];
@@ -3841,6 +3841,67 @@ window.openBadges=()=>{const B=badgeList();
   openSheet(h,1)}; // a folha já aberta mantém a rolagem
 let LIM=8;
 window.verMais=()=>{LIM+=8;render()};
+/* ================= MEUS TÊNIS (Igor, 23/12/2026): km de cada tênis e aviso na hora de trocar =================
+   tenis = [{id,nome,km0 (km que já tinha),desde (corridas a partir desta data contam),lim (km para trocar),pr:1 (principal),ap (data em que aposentou)}]
+   tenisAt = {idDaCorrida: idDoTênis ou '-' (sem tênis)}. Corrida nova vai sozinha para o tênis principal e fica gravada nele:
+   trocar o principal depois não mexe nas corridas antigas. A pessoa troca o tênis de qualquer corrida na própria corrida. */
+const TEN_LIM=[500,600,700,800,1000];
+const tenL=()=>(LS.get('tenis',[])||[]).filter(t=>t&&t.id);
+const tenAt=()=>LS.get('tenisAt',{})||{};
+const tenRuns=()=>D&&D.acts?D.acts.filter(a=>isRun(a)&&!isMk(a)):[];
+function tenSync(){const L=tenL();if(!L.length)return false;const at=tenAt(),pr=L.find(t=>t.pr&&!t.ap);if(!pr)return false;let mud=false;
+  for(const a of tenRuns())if(!(a.id in at)&&a.date.slice(0,10)>=pr.desde){at[a.id]=pr.id;mud=true}
+  if(mud)LS.set('tenisAt',at);return mud}
+function tenKm(t,at,R){at=at||tenAt();R=R||tenRuns();return (+t.km0||0)+R.reduce((s,a)=>s+(at[a.id]===t.id?(a.dist||0)/1000:0),0)}
+const tenDe=id=>{const v=tenAt()[id];return v&&v!=='-'?tenL().find(t=>t.id===v)||null:null};
+const tenCor=(km,lim)=>km>=lim?'var(--red)':km>=lim*.8?'#f0b72f':'#34c77b';
+const tenBar=(km,lim)=>`<div style="height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,km/lim*100).toFixed(1)}%;background:${tenCor(km,lim)}"></i></div>`;
+const ICO_TEN=`<span class="li-ic ic2" style="--c:#4a9eff"><svg viewBox="0 0 24 24"><path class="p" d="M2.5 17.2c0-1.1.4-2.1 1-2.8L5.2 7h4.6l.9 2.3 2.8 1c1.5.5 2.8 1.5 3.9 2.6l1.3 1.3c1.8.4 2.8 1.4 2.8 2.7V18.5H2.5z"/><path class="l" d="M8.3 9.8l1.6 1M7.6 12.4l1.7.8M3 18.6h18"/></svg></span>`;
+function tenisCard(){const L=tenL().filter(t=>!t.ap),at=tenAt(),R=tenRuns();
+  if(!L.length)return `<div class="card blc" onclick="openTenis()"><div class="blh"><b>Meus tênis</b><span>›</span></div>${linhaI(ICO_TEN,'Cadastre o seu tênis','Veja quantos km ele já rodou e saiba a hora de trocar','')}</div>`;
+  L.sort((a,b)=>(b.pr|0)-(a.pr|0));
+  return `<div class="card blc" onclick="openTenis()"><div class="blh"><b>Meus tênis</b><span>›</span></div>${L.slice(0,3).map(t=>{const km=tenKm(t,at,R),lim=t.lim||700;
+    return `<div style="padding:8px 0">${linhaI(ICO_TEN,`<span data-nocase>${esc(t.nome)}</span>`,(t.pr?'Principal · ':'')+(km>=lim?'Passou da hora de trocar':km>=lim*.8?'Perto da hora de trocar':'Trocar com '+lim+' km'),Math.round(km)+' km')}${tenBar(km,lim)}</div>`}).join('')}</div>`}
+window.openTenis=()=>{const L=tenL(),at=tenAt(),R=tenRuns(),at0=L.filter(t=>!t.ap).sort((a,b)=>(b.pr|0)-(a.pr|0)),apo=L.filter(t=>t.ap);
+  const item=t=>{const km=tenKm(t,at,R),lim=t.lim||700,n=R.filter(a=>at[a.id]===t.id).length;
+    return `<div class="card" style="margin-top:10px;cursor:pointer" onclick="tenEdita('${t.id}')"><div class="row" style="justify-content:space-between;align-items:baseline"><b style="color:var(--hi)">${`<span data-nocase>${esc(t.nome)}</span>`}</b><b style="font-family:var(--m);color:${tenCor(km,lim)}">${Math.round(km)} km</b></div>
+      ${tenBar(km,lim)}<div class="meta" style="margin-top:6px">${t.ap?'Aposentado em '+fmtD(t.ap):(t.pr?'Principal · ':'')+n+(n===1?' corrida':' corridas')+' · trocar com '+lim+' km'}</div></div>`};
+  openSheet(`<div class="hd"><b>Meus tênis</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  <p class="meta" style="margin:0 0 4px;line-height:1.5">Cada corrida soma no tênis <b>principal</b>. Para trocar o tênis de uma corrida, abra a corrida e toque em Tênis. A maioria dos tênis de corrida dura de 500 a 800 km.</p>
+  ${at0.map(item).join('')||'<p class="empty" style="margin-top:12px">Nenhum tênis cadastrado ainda.</p>'}
+  <button class="b pri full" style="margin-top:14px" onclick="tenEdita('')">Adicionar tênis</button>
+  ${apo.length?`<div class="sec" style="margin-top:18px">APOSENTADOS</div>${apo.map(item).join('')}`:''}`,1)};
+window.tenEdita=id=>{const t=tenL().find(x=>x.id===id)||null,L=tenL(),hoje=ymd(TODAY()),R=tenRuns(),primeiro=!L.length;
+  const d0=t?t.desde:(primeiro&&R.length?ymd(addD(TODAY(),-30)):hoje);
+  openSheet(`<div class="hd"><b>${t?'Editar tênis':'Novo tênis'}</b><button class="b sm" onclick="openTenis()">✕</button></div>
+  <label class="meta obf">Nome<input id="tn-nome" class="inp" maxlength="40" placeholder="Ex.: Nike Pegasus 41" value="${t?esc(t.nome):''}"></label>
+  <label class="meta obf" style="margin-top:10px">Km que ele já tinha antes<input id="tn-km0" class="inp" inputmode="decimal" placeholder="0" value="${t&&t.km0?t.km0:''}"></label>
+  <label class="meta obf" style="margin-top:10px">Usando desde<input id="tn-desde" class="inp" type="date" max="${hoje}" value="${d0}"></label>
+  <p class="meta" style="margin-top:4px">As corridas a partir desta data que ainda não têm tênis entram na conta dele.</p>
+  <label class="meta obf" style="margin-top:10px">Avisar para trocar com<select id="tn-lim" class="inp">${TEN_LIM.map(v=>`<option value="${v}" ${(t?t.lim||700:700)===v?'selected':''}>${v} km</option>`).join('')}</select></label>
+  ${t&&t.ap?'':`<label style="display:flex;gap:10px;align-items:center;margin-top:14px;cursor:pointer"><input id="tn-pr" type="checkbox" ${!t&&(primeiro||!L.some(x=>x.pr&&!x.ap))||t&&t.pr?'checked':''} style="width:20px;height:20px"><span>Tênis principal (as corridas novas entram nele)</span></label>`}
+  <button class="b pri full" style="margin-top:16px" onclick="tenSalva('${t?t.id:''}')">Salvar</button>
+  ${t?(t.ap?`<button class="b full" style="margin-top:8px" onclick="tenAposenta('${t.id}',0)">Voltar a usar</button>`:`<button class="b full" style="margin-top:8px" onclick="tenAposenta('${t.id}',1)">Aposentar este tênis</button>`)+`<button class="b full" style="margin-top:8px;color:var(--red)" onclick="tenApaga('${t.id}')">Apagar</button>`:''}`,1)};
+window.tenSalva=id=>{const nome=String(($('#tn-nome')||{}).value||'').trim().slice(0,40);if(!nome)return toast('Dê um nome ao tênis');
+  const km0=Math.max(0,Math.min(5000,parseFloat(String(($('#tn-km0')||{}).value||'0').replace(',','.'))||0)),desde=($('#tn-desde')||{}).value||ymd(TODAY()),lim=+($('#tn-lim')||{}).value||700,prEl=$('#tn-pr'),pr=prEl?prEl.checked:false;
+  let L=tenL();let t=L.find(x=>x.id===id);if(!t){t={id:'t'+Date.now().toString(36)};L.push(t)}
+  Object.assign(t,{nome,km0:Math.round(km0*10)/10,desde,lim});if(pr){L.forEach(x=>{if(x!==t)delete x.pr});t.pr=1}else delete t.pr;
+  LS.set('tenis',L);tenSync();toast('TÊNIS SALVO');openTenis();render()};
+window.tenAposenta=(id,sim)=>{const L=tenL(),t=L.find(x=>x.id===id);if(!t)return;if(sim){t.ap=ymd(TODAY());delete t.pr}else delete t.ap;LS.set('tenis',L);toast(sim?'TÊNIS APOSENTADO':'TÊNIS DE VOLTA');openTenis();render()};
+window.tenApaga=id=>{if(!confirm('Apagar este tênis? As corridas dele ficam sem tênis.'))return;LS.set('tenis',tenL().filter(x=>x.id!==id));const at=tenAt();for(const k in at)if(at[k]===id)at[k]='-';LS.set('tenisAt',at);openTenis();render()};
+// tênis de uma corrida: escolher outro, ou nenhum
+window.tenDaCorrida=aid=>{const L=tenL(),cur=tenAt()[aid];
+  openSheet(`<div class="hd"><b>Tênis desta corrida</b><button class="b sm" onclick="openAct('${aid}')">✕</button></div>
+  ${L.filter(t=>!t.ap||t.id===cur).map(t=>`<button class="b full" style="margin-top:8px;justify-content:space-between;display:flex;text-transform:none;letter-spacing:0${cur===t.id?';border-color:var(--blu);color:var(--hi)':''}" onclick="tenPoe('${aid}','${t.id}')"><span>${`<span data-nocase>${esc(t.nome)}</span>`}</span><span>${cur===t.id?'✓':''}</span></button>`).join('')}
+  <button class="b full" style="margin-top:8px${cur==='-'||!cur?';border-color:var(--blu);color:var(--hi)':''}" onclick="tenPoe('${aid}','-')">Nenhum</button>
+  <button class="b full" style="margin-top:14px" onclick="tenEdita('')">Adicionar tênis</button>`,1)};
+window.tenPoe=(aid,tid)=>{const at=tenAt();at[aid]=tid;LS.set('tenisAt',at);tenAvisos();openAct(aid);render()};
+const tenLinha=a=>{if(!isRun(a)||isMk(a)||!tenL().length)return '';const t=tenDe(a.id);
+  return `<button class="b full" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;text-transform:none;letter-spacing:0" onclick="tenDaCorrida('${a.id}')"><span style="display:flex;gap:8px;align-items:center"><span class="meta">Tênis</span><b style="color:var(--hi)">${t?`<span data-nocase>${esc(t.nome)}</span>`:'Nenhum'}</b></span><span class="meta">${t?Math.round(tenKm(t))+' km ›':'escolher ›'}</span></button>`};
+// aviso uma vez aos 80% e outra ao passar do limite
+function tenAvisos(){const at=tenAt(),R=tenRuns();for(const t of tenL()){if(t.ap)continue;const km=tenKm(t,at,R),lim=t.lim||700;
+  if(km>=lim)ntAdd('ten100:'+t.id+':'+lim,'treino','Hora de trocar o tênis',`O seu ${t.nome} já passou de ${lim} km (${Math.round(km)} km). Tênis gasto amortece menos e aumenta o risco de lesão.`,{go:{k:'tenis'}});
+  else if(km>=lim*.8)ntAdd('ten80:'+t.id+':'+lim,'treino','Seu tênis está chegando lá',`O ${t.nome} já tem ${Math.round(km)} km. Com ${lim} km é hora de trocar: vale ir pensando no próximo.`,{go:{k:'tenis'}})}}
 function rPerf(){
   const a=D.athlete||{},runs=D.acts.filter(isRun),B=bests(0),yr=String(TODAY().getFullYear());
   const tot=runs.filter(x=>x.date.slice(0,4)===yr).reduce((s,x)=>s+(x.dist||0),0),nv=nivelXp(meuXp());
@@ -3851,6 +3912,7 @@ function rPerf(){
       h+=jrnPerfil()+ciclosCard()}catch(e){lgErro(e)} 
     h+=blocoConq(badgeList(),'openBadges()');
     {const me=(TD||[]).find(x=>x.u.me);h+=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Meu território</b><span>›</span></div>${me?linhaI(`<span class="li-ic" style="background:${me.cor}33"><span class="li-dot" style="background:${me.cor}"></span></span>`,fmtKm2(me.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(me.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo para dominar uma área','')}</div>`}
+    try{h+=tenisCard()}catch(e){lgErro(e)}
     if(!SIMPLES()){const tr=rMais(1),k=tr.lastIndexOf('<div class="card blc"');if(k>=0)h+=glw('e')+tr.slice(k)} // só os Parâmetros fisiológicos ficam aqui; Condição atual e Métricas avançadas foram para o painel acima
   }else if(PT==='des'){
     h+=blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
@@ -4698,7 +4760,7 @@ window.openAct=async id=>{
   const mes=['jan.','fev.','mar.','abr.','mai.','jun.','jul.','ago.','set.','out.','nov.','dez.'][+a.date.slice(5,7)-1];
   let h=`<div class="hd"><button class="b sm" onclick="closeSheet()">✕</button></div>${slides?`<div class="hero${x.map?'':' sem'}${fts.length&&x.map?' mais':''}">${slides}</div>`:'<div style="height:56px"></div>'}<div class="hpad"><div class="meta hdt">${+a.date.slice(8,10)} de ${mes} @ ${a.date.slice(11,16)} · ${esc(devNome(a))}</div><div class="htrow"><h2 class="htit">${esc(a.name)}</h2>${conqBtn(a,x)}</div>${ehMk?`<div class="card" style="margin-top:8px"><p class="empty" style="color:var(--txt)">${esc(a.por||'Um amigo')} marcou você nesta corrida. Ela conta para você como se tivesse gravado.</p><button class="b full" style="margin-top:8px" onclick="tiraMarcada('${id}')">Tirar da minha conta</button></div>`:''}`;
   const AROW=`<div class="arow">${isRun(a)&&!isMk(a)?`<button class="acom" onclick="openMarcar('${id}')"><span class="fjunto" data-jk="${CFG.athlete}:${id}" data-auto="${esc(autoJuntos(a).join(','))}">${comOuConvite(autoJuntos(a))}</span></button>`:'<span></span>'}<div class="aico">${isRun(a)&&!isMk(a)?`<button aria-label="Marcar quem correu junto" onclick="openMarcar('${id}')">${ICO.add}</button>`:''}<button aria-label="Adicionar foto" onclick="addFoto('${id}')">${ICO.fot}</button>${x.map?`<button aria-label="Compartilhar treino" onclick="openCartao('${id}')">${ICO.sha}</button>`:''}</div></div>`;
-  h+=actCorpo(a,x,pace,undefined,AROW); // os botões (com quem correu, foto, compartilhar) ficam logo abaixo do resumo, antes de "Mais estatísticas"
+  h+=actCorpo(a,x,pace,undefined,AROW);try{h+=tenLinha(a)}catch(e){lgErro(e)} // os botões (com quem correu, foto, compartilhar) ficam logo abaixo do resumo, antes de "Mais estatísticas"
   if(isRun(a)&&!isMk(a))h+=`<div id="fb-card">${fbCard(id)}</div>`;
   if(isRun(a))h+=`<div class="coach" style="margin-top:14px"><b>COACH // LEITURA</b>${esc(coachLast(a))}</div>`;
   if(a.gpx&&isMan(a))h+=`<div class="card alert" style="margin-top:12px"><div class="lbl bad">AINDA NÃO ESTÁ NO INTERVALS</div><p class="empty" style="margin-top:4px">Esta corrida foi gravada no celular, mas o envio falhou. Ela já conta aqui no app.</p><button class="b pri full" style="margin-top:8px" onclick="resendGpx('${a.id}')">Enviar ao Intervals</button></div>`;
@@ -8677,7 +8739,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-23i'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-23j'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -8726,6 +8788,7 @@ async function notifRefresh(force){
     if(temConta()){try{await medSync(B)}catch(e){lgErro(e)}}
     bonusTemporada();
     try{ajustaLongoes()}catch(x){lgErro(x)}
+    try{tenSync();tenAvisos()}catch(x){lgErro(x)}
     // treinos novos e desafios concluídos
     {const corridas=D.acts.filter(a=>isRun(a)&&!isMk(a)),lim=ymd(addD(TODAY(),-10));
      const baseAct=semAct;
@@ -8843,6 +8906,7 @@ window.ntGo=id=>{const i=NT.items.find(x=>x.id===id);if(i&&!i.lido){i.lido=1;ntS
   if(g.k==='home'&&/^dp:/.test(i.id)){go('ini');return openBlk('disp')}
   if(g.k==='soc'&&g.dono===CFG.athlete&&/^med-/.test(String(g.act||'')))return ntMed(String(g.act).slice(4),String(i.id).split(':').pop());
   if(g.k==='disp'){go('ini');return openBlk('disp')}
+  if(g.k==='tenis')return openTenis();
   if(g.k==='ciclo'){const L=ciclosLista(),j=L.findIndex(c=>c.atual);return j>=0?openCicloRel(j):go('ini')}
   if(g.k==='med')return ntMed(g.id,g.de);
   if(g.k==='comp'&&g.g)return mapaFoco(g,i);
