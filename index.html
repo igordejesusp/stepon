@@ -1986,6 +1986,45 @@ const RW=[[1,2],[2,2],[3,2],[5,1],[8,1]];
 const CAMW=[[20,30],[25,35],[30,40],[35,45]];
 // dia de caminhada no plano: a atividade gravada vai como caminhada (Walk) e uma caminhada cumpre o treino
 const ehCam=ds=>{const p=planOn(ds);return !!p&&p.tipo==='caminhada'};
+/* ---------- treino perdido (23/12/2026) ---------- */
+// Longão perdido ou incompleto: o próximo é recalculado a partir da maior corrida dos últimos 21 dias, nos mesmos passos seguros
+// do treinador (em vez de saltar, por exemplo, de 12,5 para 20 km). Intervalado e rodagem perdidos não são empurrados: acumular
+// treino forte na mesma semana aumenta o risco de lesão, e o seguinte já cumpre o papel.
+const ajLongDia=(pf,m0,w)=>pf.ajL?pf.ajL[ymd(addD(m0,7*w+(pf.longo+6)%7))]:undefined;
+function ajustaLongoes(){
+  if(!PF||!PF.inicio||PF.meta==='cam')return;
+  const hoje=ymd(TODAY()),L=plan().filter(p=>p.tipo==='longo'&&!p.custom&&p.date>=PF.inicio),lp=L.filter(p=>p.date<hoje).pop(),nx=L.find(p=>p.date>=hoje);
+  if(!lp||!nx||(PF.ajL&&PF.ajL[nx.date]!=null))return;
+  if(ymd(addD(parseD(lp.date),2))>=hoje)return; // ainda dá para fazer o longão atrasado (vale até 2 dias depois)
+  const st=status(lp);if(st!=='perdido'&&st!=='parcial')return;
+  const base=r5(Math.max(3,Math.max(0,...D.acts.filter(a=>isRun(a)&&a.date.slice(0,10)>=ymd(addD(TODAY(),-21))&&a.date.slice(0,10)<hoje).map(a=>a.dist||0))/1000));
+  if(nx.km<=base*1.1+0.5)return; // o próximo já é um passo seguro
+  const antes=PF.ajL;PF.ajL={...(PF.ajL||{}),[nx.date]:base};_pk='';
+  const novo=(plan().find(p=>p.date===nx.date&&p.tipo==='longo')||{}).km;
+  if(novo==null||novo>=nx.km-0.01){if(antes)PF.ajL=antes;else delete PF.ajL;_pk='';return} // semana de redução antes da prova: nada a recalcular
+  LS.set('pf',PF);
+  const A=alcanceProva();
+  ntAdd('ajL:'+nx.date,'treino','Longão recalculado',`Você não completou o longão de ${kmTxt(lp.km)} km. Para não saltar direto para ${kmTxt(nx.km)} km, o próximo ficou com ${kmTxt(novo)} km, partindo dos ${kmTxt(base)} km que você correu.${A&&A.curto?' Com o tempo que sobra, vale ver se dá para mudar a data da prova.':''}`,{go:{k:'ciclo'}});
+}
+// maior longão que o plano atual alcança antes da prova, comparado com o ideal para ela
+function alcanceProva(){try{if(!PF||PF.meta!=='x')return null;const M=metaDe(PF),g=genPlan(PF).via;if(!M||!M.d||!g)return null;
+  const pk=Math.max(0,...plan().filter(p=>p.tipo==='longo'&&p.date>=PF.inicio&&(!M.data||p.date<M.data)).map(p=>p.km));
+  return {pk,Lp:g.Lp,curto:pk>0&&pk<g.Lp-1}}catch(e){lgErro(e);return null}}
+function provaCard(){if(!PF||PF.meta!=='x'||!PF.obj)return '';const M=metaDe(PF);if(!M||!M.d)return '';
+  const A=alcanceProva(),aj=Object.entries(PF.ajL||{}).filter(([d])=>d>=ymd(addD(TODAY(),-7))).sort().pop();
+  return `<div class="card" style="margin-top:14px"><div class="lbl">SUA PROVA</div><b style="color:var(--hi);font-size:16px;display:block;margin-top:4px">${esc(M.n)}</b><p class="meta" style="margin-top:2px">${M.data?'Dia '+esc(fmtD(M.data)):'Sem data marcada'}</p>
+  ${aj?`<p class="empty" style="margin-top:10px;line-height:1.5">Como um longão ficou para trás, o plano recalculou os próximos a partir dos ${kmTxt(aj[1])} km que você correu, sem saltos.</p>`:''}
+  ${A&&A.curto?`<p class="empty" style="margin-top:10px;line-height:1.5;color:var(--txt)">Até a prova, o maior longão chega a <b style="color:var(--hi)">${kmTxt(A.pk)} km</b>. O ideal para esta prova é chegar perto de ${kmTxt(A.Lp)} km. Se a prova permitir, vale mudar a data.</p>`:''}
+  <button class="b full" style="margin-top:12px" onclick="mudaDataProva()">${M.data?'Mudar a data da prova':'Marcar a data da prova'}</button></div>`}
+window.mudaDataProva=()=>{if(!PF||!PF.obj)return;const M=metaDe(PF),mn=ymd(addD(TODAY(),8));
+  openSheet(`<div class="hd"><b>Data da prova</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  <p class="obp" style="margin-top:0">${esc(M.n)}${M.data?' · hoje marcada para '+esc(fmtD(M.data)):''}</p>
+  <label class="meta obf">Nova data<input id="mdp" class="inp" type="date" min="${mn}" value="${M.data&&M.data>=mn?M.data:''}"></label>
+  <p class="meta" style="margin-top:10px;line-height:1.5">O plano é refeito a partir de amanhã, com o que você correu de verdade. O ciclo atual fecha hoje e o relatório dele fica guardado.</p>
+  <button class="b pri full" style="margin-top:14px" onclick="mudaDataOk()">Refazer o plano</button>`,1)};
+window.mudaDataOk=()=>{const v=($('#mdp')||{}).value||'';if(!v)return toast('Escolha a nova data');if(v<ymd(addD(TODAY(),8)))return toast('A data da prova precisa ser daqui a mais de uma semana',3500);
+  openCiclo(1);const a=CIC.a;if(!a||!PF)return;a.meta='x';a.obj={...PF.obj,data:v};a.dias=PF.dias.slice();a.longo=PF.longo;a.vol='manter';
+  CIC.i=CIPASSOS_M.indexOf('vol')+1;ciRender()};
 /* ---------- longão e prazo (memória do treinador, arquivo 07): pico, passo em % e taper ---------- */
 // pico do longão: até 10 km o maior entre 8 km e a prova; meia 85%; de 21 a 42 km 75% (mínimo 18); maratona ou mais 32 km; teto de 3 h no ritmo leve
 const lpDe=(M,E)=>{const D=M.d||0,lp=D<=10?Math.max(8,D):D<=21.1?Math.round(D*.85):D<42.2?Math.max(18,Math.round(D*.75)):32;return Math.min(lp,Math.floor(10800/((E&&E[1])||360)))};
@@ -2091,6 +2130,8 @@ function genPlan(pf){
     // como a semana anterior foi sentida: dor que atrapalhou ou treino muito duro seguram o volume e repetem o degrau; tudo fácil adianta o degrau
     const fbP=w>0?fbSemana(ymd(addD(m0,7*(w-1))),ymd(addD(m0,7*w-1))):{dor:0},segura=fbP.dor>=2||fbP.duro,parou=fbP.dor>=3;
     const dl=nova?cut(w):(w>0&&(w+1)%4===0);let Wk=dl?W*0.8:segura?W*0.85:W,Lk;
+    // longão perdido (23/12/2026): a partir daqui o longão sobe do que a pessoa correu de verdade (pf.ajL[data do longão] = km)
+    {const aj=(!nova||w<=pk)?ajLongDia(pf,m0,w):undefined;if(aj!=null&&aj<L){if(nova){L=aj;Lpk=aj}else L=Math.max(3,r5(aj*1.1))}}
     if(nova){
       if(w>pk){const f=TT===3?(w===pk+1?.75:.5):.6;Lk=r5(Math.max(3,Lpk*f));Wk=W*(TT===3?(w===pk+1?.7:.45):.6)} // semanas de redução antes da prova
       else if(dl)Lk=r5(Math.max(3,L-2));
@@ -5414,7 +5455,7 @@ window.openCiclos=ex=>{const L=ciclosLista(),ant=typeof ex==='number'&&L[ex]&&L[
   openSheet(`<div class="hd"><b>${ant?'Ciclos anteriores':'Ciclos'}</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="meta" style="margin:0 0 12px;line-height:1.5">Cada ciclo é um período do seu plano de treinos. Quando ele termina, o relatório fica guardado aqui.</p><div class="lst2">${lista.map(([c,i])=>ciclosRow(c,i)).join('')||'<p class="empty">Nenhum ciclo ainda.</p>'}</div>`,1)};
 window.openCicloRel=i=>{const L=ciclosLista(),c=L[i];if(!c)return;const x=cicloStats(c),nm=((D.athlete||{}).name||'').split(' ')[0];
   const hero=c.atual?ciHeroAtual(c,x):ciHero(c,x,nm);
-  openSheet(`<div class="hd"><b>${esc(c.nome)}</b><button class="b sm" onclick="closeSheet()">✕</button></div>${hero}${ciRel(c,x)}${L.length>1?`<div class="card blc" style="margin-top:14px" onclick="openCiclos(${i})"><div class="blh"><b>${c.atual?'Ciclos anteriores':'Outros ciclos'}</b><span>${L.length-1} ›</span></div></div>`:''}<div style="height:18px"></div>`,1);
+  openSheet(`<div class="hd"><b>${esc(c.nome)}</b><button class="b sm" onclick="closeSheet()">✕</button></div>${hero}${c.atual?provaCard():''}${ciRel(c,x)}${L.length>1?`<div class="card blc" style="margin-top:14px" onclick="openCiclos(${i})"><div class="blh"><b>${c.atual?'Ciclos anteriores':'Outros ciclos'}</b><span>${L.length-1} ›</span></div></div>`:''}<div style="height:18px"></div>`,1);
 };
 function ciHeroAtual(c,x){
   const R=52,C=2*Math.PI*R,hoje=ymd(TODAY()),comecou=c.ini<=hoje,dia=Math.max(0,Math.round((parseD(hoje)-parseD(c.ini))/864e5)+1),dias=Math.round((parseD(c.fim)-parseD(c.ini))/864e5)+1,pr=x.total?x.conc/x.total:0;
@@ -8572,7 +8613,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-22k'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-23a'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -8620,6 +8661,7 @@ async function notifRefresh(force){
     const titulo=a=>a.name||nomeHora(a.date);
     if(temConta()){try{await medSync(B)}catch(e){lgErro(e)}}
     bonusTemporada();
+    try{ajustaLongoes()}catch(x){lgErro(x)}
     // treinos novos e desafios concluídos
     {const corridas=D.acts.filter(a=>isRun(a)&&!isMk(a)),lim=ymd(addD(TODAY(),-10));
      const baseAct=semAct;
@@ -8737,6 +8779,7 @@ window.ntGo=id=>{const i=NT.items.find(x=>x.id===id);if(i&&!i.lido){i.lido=1;ntS
   if(g.k==='home'&&/^dp:/.test(i.id)){go('ini');return openBlk('disp')}
   if(g.k==='soc'&&g.dono===CFG.athlete&&/^med-/.test(String(g.act||'')))return ntMed(String(g.act).slice(4),String(i.id).split(':').pop());
   if(g.k==='disp'){go('ini');return openBlk('disp')}
+  if(g.k==='ciclo'){const L=ciclosLista(),j=L.findIndex(c=>c.atual);return j>=0?openCicloRel(j):go('ini')}
   if(g.k==='med')return ntMed(g.id,g.de);
   if(g.k==='comp'&&g.g)return mapaFoco(g,i);
   if(g.k==='act')openAct(g.id);else if(g.k==='soc')socAbrir(g.dono,g.act);else if(g.k==='comp')go('comp');else if(g.k==='marc')openMarcas();else if(g.k==='badges')openBadges();else if(g.k==='niveis')openNiveis();else if(g.k==='recap')openRecap(g.a);else if(g.k==='semana')openSemana();else if(g.k==='treino')abreTreino(g.d);else if(g.k==='rank')openRank();else if(g.k==='home')go('ini');else if(g.k==='perfil')openPerfilAmigo(g.id);else if(g.k==='evento')openEvento(g.id);else if(g.k==='medctl')medCtl();else if(g.k==='medlista'){window._medL={eu:medsGet()};medLista('eu')}};
