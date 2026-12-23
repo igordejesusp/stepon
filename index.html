@@ -2448,7 +2448,7 @@ const mgSaltos=m=>{if(!Array.isArray(m)||m.length<6)return null;const d=[];for(l
 // trecho do MEU trajeto que os outros não veem (começo/fim dentro da zona de privacidade): eu vejo em cinza, como no Strava (23/12/2026)
 let _zpC=null;
 function zpOcul(tr){try{if(!tr||tr.length<6||!pubOn()||!D||!D.acts)return null;const k=(D.at||'')+'|'+JSON.stringify(LS.get('zpriv',null));if(!_zpC||_zpC.k!==k)_zpC={k,Z:zpZonas()};const Z=_zpC.Z;if(!Z.length)return null;
-  const i0=tr.findIndex(p=>zpFora(p,Z));let i1=tr.length-1;while(i1>=0&&!zpFora(tr[i1],Z))i1--;if(i0<0||i1<=i0)return {i0:0,i1:-1,t:'Trajeto oculto para os outros'};
+  const {i0,i1}=zpCorte(tr,Z);if(i1<=i0)return {i0:0,i1:-1,t:'Trajeto oculto para os outros'};
   if(i0===0&&i1===tr.length-1)return null;return {i0,i1,t:i0>0&&i1<tr.length-1?'Início e final ocultos':i0>0?'Início oculto':'Final oculto'}}catch(e){return null}}
 const zpTag=(el,o)=>{el.querySelectorAll('.zptag').forEach(x=>x.remove());if(o)el.insertAdjacentHTML('beforeend',`<div class="zptag">${o.t}</div>`)};
 const mgAnexa=L=>{for(const u of L||[])for(const r of u.runs||[])if(Array.isArray(r.map)){const g=Array.isArray(r.mg)?r.mg:mgSaltos(r.map);if(g)r.map.mg=g}return L};
@@ -5912,8 +5912,11 @@ const pubEnxuto=L=>L.map(u=>({...u,runs:(u.runs||[]).map((r,i)=>i<15?r:{...r,map
 // A própria pessoa vê tudo completo; o tamanho escondido das áreas vai junto (hz) e conta no placar.
 // 23g (Igor, 23/12/2026): cortava demais. Padrão 150 m e centro deslocado só 20 a 50 m: some no máximo uns 200 m do começo e do fim, perto do Strava.
 // v:2 = já no tamanho novo. Quem estava no padrão antigo (250) passa para 150 e os lugares são achados de novo com o deslocamento menor.
-const ZP_R=[150,250,400,600];
-function zpCfg(){const c=LS.get('zpriv',null)||{},v2=c.v===2;return {on:c.on!==false,r:v2&&ZP_R.includes(c.r)?c.r:(c.r===400||c.r===600?c.r:150),z:v2&&Array.isArray(c.z)?c.z.filter(z=>z&&isFinite(z.lat)&&isFinite(z.lng)):[],s:c.s||'',v:2}}
+// 23h (Igor, 23/12/2026): igual ao Strava. r = metros escondidos AO LONGO DO TRAJETO no começo e no fim (padrão 200 m, como o Strava).
+// O círculo em volta de casa só serve para saber se a corrida começa/termina perto de casa (raio ZP_DET); corrida que sai de outro lugar não perde nada.
+// v:3 = nesta regra. Antes era raio do círculo: 150/250 viram 200, 400 fica 400, 600 vira 800.
+const ZP_R=[100,200,400,800],ZP_DET=200;
+function zpCfg(){const c=LS.get('zpriv',null)||{},v=c.v|0;return {on:c.on!==false,r:v>=3&&ZP_R.includes(c.r)?c.r:(c.r===400?400:c.r===600?800:200),z:v>=2&&Array.isArray(c.z)?c.z.filter(z=>z&&isFinite(z.lat)&&isFinite(z.lng)):[],s:c.s||'',v:3}}
 function zpDesloca(lat,lng,u1,u2){const ang=u1*2*Math.PI,d=20+u2*30;return {lat:lat+d*Math.cos(ang)/111320,lng:lng+d*Math.sin(ang)/(111320*Math.cos(lat*Math.PI/180))}}
 const zpHash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967296};
 function zpZonas(){
@@ -5928,18 +5931,22 @@ function zpZonas(){
     const lat=best.reduce((t,f)=>t+f.p[0],0)/best.length,lng=best.reduce((t,f)=>t+f.p[1],0)/best.length;
     E.forEach(f=>{if(dM(f.p,[lat,lng])<=c.r+200)usado.add(f)}); // tudo em volta já está coberto: não nasce outra zona colada nesta
     if(!c.z.some(z=>dM([z.lat,z.lng],[lat,lng])<=c.r+250)&&c.z.length<3){c.z.push(zpDesloca(lat,lng,Math.random(),Math.random()));mud=true}}
-  if(mud||LS.get('zpriv',{}).v!==2)LS.set('zpriv',{on:c.on,r:c.r,z:c.z,s:c.s,v:2});
-  const Z=c.z.map(z=>({lat:z.lat,lng:z.lng,r:c.r}));
-  if(runs.length<6)E.forEach(e=>{const o=zpDesloca(e.p[0],e.p[1],zpHash(e.id+c.s+e.p),zpHash(c.s+e.id+'b'));Z.push({lat:o.lat,lng:o.lng,r:c.r})});
+  if(mud||LS.get('zpriv',{}).v!==3)LS.set('zpriv',{on:c.on,r:c.r,z:c.z,s:c.s,v:3});
+  const Z=c.z.map(z=>({lat:z.lat,lng:z.lng,r:Math.max(ZP_DET,c.r),d:c.r}));
+  if(runs.length<6)E.forEach(e=>{const o=zpDesloca(e.p[0],e.p[1],zpHash(e.id+c.s+e.p),zpHash(c.s+e.id+'b'));Z.push({lat:o.lat,lng:o.lng,r:Math.max(ZP_DET,c.r),d:c.r})});
   return Z}
 const zpFora=(p,Z)=>Z.every(z=>dM(p,[z.lat,z.lng])>z.r);
+// índices do trecho que os outros veem: some os primeiros d metros (se a corrida começa perto de casa) e os últimos d metros (se termina perto de casa)
+function zpCorte(tr,Z){if(!Z.length||!tr||tr.length<2)return {i0:0,i1:tr?tr.length-1:-1};const d=Z[0].d||200;let i0=0,i1=tr.length-1;
+  if(!zpFora(tr[0],Z)){let a=0;while(i0<tr.length-1&&a<d){a+=dM(tr[i0],tr[i0+1]);i0++}}
+  if(!zpFora(tr[i1],Z)){let a=0;while(i1>0&&a<d){a+=dM(tr[i1],tr[i1-1]);i1--}}
+  return {i0,i1}}
 // trajeto que vai para os outros: tira os trechos dentro das zonas (trechos de fora com menos de 100 m também saem) e reduz a até 80 pontos
 function zpMapa(tr,Z){
   if(!tr||tr.length<6)return null;
-  // só o COMEÇO e o FIM dentro da zona somem (até a pessoa sair da zona e depois que ela entra de vez para terminar), como no Strava.
-  // Passagens perto de casa no meio da corrida ficam: cortar todas deixava o trajeto em pedaços e com metade do tamanho (Igor, 23/12/2026).
-  let seg=[tr];if(Z.length){const i0=tr.findIndex(p=>zpFora(p,Z));let i1=tr.length-1;while(i1>=0&&!zpFora(tr[i1],Z))i1--;
-    seg=i0<0||i1<=i0?[]:[tr.slice(i0,i1+1)];
+  // só os primeiros e os últimos metros perto de casa somem (zpCorte), como no Strava; passagens perto de casa no meio da corrida ficam (Igor, 23/12/2026).
+  let seg=[tr];if(Z.length){const {i0,i1}=zpCorte(tr,Z);
+    seg=i1<=i0?[]:[tr.slice(i0,i1+1)];
     const comp=s=>{let d=0;for(let i=1;i<s.length;i++)d+=dM(s[i-1],s[i]);return d};
     seg=seg.filter(s=>s.length>=2&&comp(s)>=100)}
   const tot=seg.reduce((t,s)=>t+s.length,0);if(tot<3)return null;
@@ -5984,7 +5991,7 @@ async function publishMine(force,entrar){
   const ZP=zpZonas(),zsig=ZP.map(z=>z.lat.toFixed(4)+','+z.lng.toFixed(4)+','+z.r).join(';'); // zona de privacidade: o que vai para os outros sai sem o trecho perto de casa
   const mxHr=maxHr(),runs=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).map((a,i)=>{const x=AX[a.id]||{};return {id:a.id,...(i<20?{x:xDe(a,x,mxHr)}:{}),date:a.date.slice(0,16),name:String(a.name||'').slice(0,60),dist:Math.round(a.dist||0),mov:a.mov,best:bestsOf(a,x.best),...(()=>{const zm=x.map?zpMapa(x.map,ZP):null;return {map:zm,...(zm&&zm.mg?{mg:zm.mg}:{})}})(),dev:devNome(a).slice(0,40),...(PRIV[a.id]==='a'?{v:'a'}:{})}});
   const foto=await fotoMini();
-  let terr=compete?meusLacos(true).slice(0,160).map(({id,...z})=>z):[],hz=0;const cor=minhaCor(),xp=meuXp(),sig='dv13|'+zsig+'|'+(compete?'c':'p')+'|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
+  let terr=compete?meusLacos(true).slice(0,160).map(({id,...z})=>z):[],hz=0;const cor=minhaCor(),xp=meuXp(),sig='dv14|'+zsig+'|'+(compete?'c':'p')+'|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
   if(!force&&sig===LS.get('pubh',''))return;
   if(terr.length){const zt=zpTerr(terr,ZP);terr=zt.terr;hz=zt.hz}
   while(terr.length&&JSON.stringify({runs,terr,foto,m:medsPub()}).length>640000)terr.pop();
@@ -6876,8 +6883,8 @@ window.openCompCfg=first=>{
   <p class="empty" style="margin-top:8px">O seu perfil (corridas, marcas e conquistas) fica visível para quem usa o app, mesmo fora do ranking. Entrar no ranking só acrescenta a disputa: o placar e as áreas no mapa. Quem quiser esconder uma corrida pode usar a privacidade do treino. A sua chave do Intervals só é usada para provar que as corridas são suas e não fica guardada. <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--blue)">Política de privacidade</a>.</p>
   <div class="card" style="margin-top:10px"><label class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="checkbox" ${feedAbertoOn()?'checked':''} onchange="feedAbertoSet(this.checked)" style="width:22px;height:22px;flex:none;margin-top:2px"><span style="min-width:0"><b style="display:block;color:var(--hi)">Aparecer no Feed de quem não me segue</b><span class="meta" style="display:block;margin-top:3px;line-height:1.45">Suas corridas aparecem no Feed de quem segue você. Com esta opção ligada, a sua corrida mais recente também pode aparecer para algumas pessoas que não seguem você. Desligada, só quem segue você vê. Para esconder uma corrida só, use o menu ⋯ dela.</span></span></label></div>
   <div class="card" style="margin-top:10px"><label class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="checkbox" ${perfilPub()||on?'checked':''} onchange="perfPubSet(this.checked)" style="width:22px;height:22px;flex:none;margin-top:2px"><span style="min-width:0"><b style="display:block;color:var(--hi)">Perfil visível para outras pessoas</b><span class="meta" style="display:block;margin-top:3px;line-height:1.45">Quem abrir o seu perfil vê as suas corridas, marcas e conquistas. Desligado, ninguém vê, e você também sai do ranking.</span></span></label></div>
-  ${(()=>{const c=zpCfg();return `<div class="card" style="margin-top:10px"><label class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="checkbox" ${c.on?'checked':''} onchange="zpSet({on:this.checked})" style="width:22px;height:22px;flex:none;margin-top:2px"><span style="min-width:0"><b style="display:block;color:var(--hi)">Zona de privacidade</b><span class="meta" style="display:block;margin-top:3px">Para os outros, o começo e o fim do seu trajeto e as suas áreas somem num círculo em volta de onde você costuma sair (a sua casa, por exemplo). Se você passa por ali no meio da corrida, essa parte aparece. Você vê tudo completo, e o tamanho das áreas conta inteiro no placar.</span></span></label>
-  ${c.on?`<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${ZP_R.map(r=>`<button class="b ${c.r===r?'pri':''}" style="flex:1;min-width:70px" onclick="zpSet({r:${r}})">${r} m</button>`).join('')}</div>
+  ${(()=>{const c=zpCfg();return `<div class="card" style="margin-top:10px"><label class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start;cursor:pointer"><input type="checkbox" ${c.on?'checked':''} onchange="zpSet({on:this.checked})" style="width:22px;height:22px;flex:none;margin-top:2px"><span style="min-width:0"><b style="display:block;color:var(--hi)">Zona de privacidade</b><span class="meta" style="display:block;margin-top:3px">Quando a corrida começa ou termina perto de onde você costuma sair (a sua casa, por exemplo), os outros não veem os primeiros e os últimos metros do trajeto, como no Strava. O resto aparece inteiro. Você vê o trecho escondido em cinza, e o tamanho das áreas conta inteiro no placar.</span></span></label>
+  ${c.on?`<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${ZP_R.map(r=>`<button class="b ${c.r===r?'pri':''}" style="flex:1;min-width:70px" onclick="zpSet({r:${r}})">${r} m</button>`).join('')}</div><div class="meta" style="margin-top:6px">Quanto esconder no começo e no fim de cada corrida.</div>
   <div class="meta" style="margin-top:8px">${c.z.length?(c.z.length===1?'1 lugar protegido, achado pelas suas corridas.':c.z.length+' lugares protegidos, achados pelas suas corridas.'):'O app ainda não achou de onde você costuma sair. Até achar, o começo e o fim das suas primeiras corridas ficam escondidos.'}${c.z.length?` <a href="#" onclick="zpSet({limpa:1});return false" style="color:var(--blu)">Procurar de novo</a>`:''}</div>`:''}</div>`})()}
   <div class="card gcard" style="margin-top:10px"><div class="blh"><b>Sua cor no mapa</b></div>${swatches(minhaCor())}</div>
   ${first?'':`<div class="card ${on?'cur':''}" style="margin-top:10px"><div class="row" style="justify-content:space-between"><span class="lbl" style="color:var(--txt)">Situação</span><span class="tag ${on?'ok':''}">${on?'No ranking':'Só olhando'}</span></div></div>`}
@@ -6885,7 +6892,7 @@ window.openCompCfg=first=>{
   $('#sbox').dataset.terr='';
 };
 window.zpSet=async o=>{
-  const c=zpCfg();if('on' in o)c.on=!!o.on;if(o.r)c.r=o.r;if(o.limpa)c.z=[];LS.set('zpriv',{on:c.on,r:c.r,z:c.z,s:c.s,v:2});LS.set('pubh','');
+  const c=zpCfg();if('on' in o)c.on=!!o.on;if(o.r)c.r=o.r;if(o.limpa)c.z=[];LS.set('zpriv',{on:c.on,r:c.r,z:c.z,s:c.s,v:3});LS.set('pubh','');
   if(o.limpa)zpZonas();
   if($('#sheet').classList.contains('on'))openCompCfg();
   try{await publishMine(1);toast(c.on?'ZONA DE PRIVACIDADE ATUALIZADA':'ZONA DE PRIVACIDADE DESLIGADA')}catch(e){toast('SEM CONEXÃO COM O SERVIDOR // '+e.message,3500)}};
@@ -8661,7 +8668,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-23g'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-23h'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
