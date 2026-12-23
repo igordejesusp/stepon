@@ -2441,13 +2441,16 @@ function vigiaMapa(m,refaz){let f=0,ok=0;m.on('error',e=>{if(e&&(e.tile||e.sourc
   const tent=()=>{if(ok||MLFB||document.hidden)return;ok=1;mapDiag('mapa: blocos não chegaram, troquei para o mapa reserva');MLFB=true;LS.set('mlfb',Date.now());_ml={};refaz()};
   m.once('idle',()=>{if(mapaRuim(m,f))tent();else ok=1});
   setTimeout(()=>{try{if(!ok&&(mapaRuim(m,f)||!m.areTilesLoaded()))tent()}catch(e){lgErro(e)}},9000)}
+// trajeto com trechos escondidos pela zona de privacidade (tr.mg = onde começa cada trecho): a linha para e recomeça, sem atalho reto (23/12/2026)
+const rotaGeo=(tr,ll)=>{const g=tr&&tr.mg;if(!Array.isArray(g)||!g.length)return {type:'LineString',coordinates:ll};const S=[];let a=0;for(const i of [...g,ll.length]){if(i>a){const s=ll.slice(a,i);if(s.length>1)S.push(s)}a=i}return S.length?{type:'MultiLineString',coordinates:S}:{type:'LineString',coordinates:ll}};
+const mgAnexa=L=>{for(const u of L||[])for(const r of u.runs||[])if(Array.isArray(r.map)&&Array.isArray(r.mg))r.map.mg=r.mg;return L};
 function rotaSimples(el,tr){if(!tr||tr.length<2||!el.isConnected)return;el.querySelectorAll('.mimg,.rsvg').forEach(x=>x.remove());
   const W=el.clientWidth||300,H=+el.dataset.h||190,kx=Math.cos(tr[0][0]*Math.PI/180),pl=MAPPOLY[el.dataset.map],P=tr.map(q=>[q[1]*kx,-q[0]]);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
   const pd=26,s=Math.min((W-2*pd)/Math.max(x1-x0,1e-9),(H-2*pd)/Math.max(y1-y0,1e-9)),ox=(W-(x1-x0)*s)/2,oy=(H-(y1-y0)*s)/2,T=p=>[(p[0]-x0)*s+ox,(p[1]-y0)*s+oy],Q=P.map(T);
   if(pl){const cor=MAPCOR[el.dataset.map]||'#4a9eff',d=pl.map(poly=>poly.map(ring=>ring.map((q,i)=>{const t=T([q[0]*kx,-q[1]]);return (i?'L':'M')+t[0].toFixed(1)+' '+t[1].toFixed(1)}).join('')+'Z').join('')).join('');
     el.insertAdjacentHTML('afterbegin',`<svg class="rsvg" viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%"><path d="${d}" fill="${cor}" fill-opacity=".45" fill-rule="evenodd" stroke="${cor}" stroke-width="2.2" stroke-linejoin="round"/></svg>`);return}
-  const d=Q.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),a=Q[0],b=Q[Q.length-1];
+  const mg=new Set(tr.mg||[]),d=Q.map((p,i)=>(i&&!mg.has(i)?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),a=Q[0],b=Q[Q.length-1];
   el.insertAdjacentHTML('afterbegin',`<svg class="rsvg" viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%"><path d="${d}" fill="none" stroke="${TM[TEMA()].sob}" stroke-opacity=".6" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#4a9eff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${el.dataset.sp?'':`<circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#fff" stroke="#4a9eff" stroke-width="2.5"/><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="#4a9eff" stroke="#fff" stroke-width="2.5"/>`}</svg>`)}
 function mlLoad(){
   const t=TEMA(),T=TM[t];_ml=_ml||{};
@@ -2497,7 +2500,7 @@ function drawMaps(){
         if(pl){const cor=MAPCOR[id]||'#4a9eff';m.addSource('pg',{type:'geojson',data:{type:'Feature',geometry:{type:'MultiPolygon',coordinates:pl}}});
           m.addLayer({id:'pg0',type:'fill',source:'pg',paint:{'fill-color':cor,'fill-opacity':.45}});m.addLayer({id:'pg1',type:'line',source:'pg',layout:{'line-join':'round'},paint:{'line-color':cor,'line-width':2.2}})}
         else{
-        m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:ll}}});
+        m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:rotaGeo(tr,ll)}});
         if(!el.dataset.sp)m.addSource('pt',{type:'geojson',data:{type:'FeatureCollection',features:[ll[0],ll[ll.length-1]].map((c,i)=>({type:'Feature',properties:{f:i},geometry:{type:'Point',coordinates:c}}))}});
         const lay={'line-join':'round','line-cap':'round'};
         m.addLayer({id:'rt0',type:'line',source:'rt',layout:lay,paint:{'line-color':TM[TEMA()].sob,'line-opacity':.6,'line-width':7}});
@@ -3427,7 +3430,7 @@ function feedDesSlots(){const t=TODAY(),pre=ymd(t).slice(0,7);if(pre<DES_PART_IN
 function feedItens(){
   const a0=D.athlete||{},fol=FR.fol||[],mine=[],main=[],disc=[];
   D.acts.filter(a=>isRun(a)&&PRIV[a.id]!=='e').forEach(a=>mine.push({meu:1,mk:isMk(a),dono:CFG.athlete,id:a.id,date:a.date,nome:a0.name||'Você',pic:myPic(),titulo:a.name,dist:a.dist,mov:a.mov,hr:a.hr,src:devNome(a),cidade:locTxt(a0),map:(AX[a.id]||{}).map?'own':null,priv:PRIV[a.id],run:1}));
-  PUBL.filter(u=>u.id!==CFG.athlete).forEach(u=>{const rs=(u.runs||[]).slice(0,15).map(r=>({dono:u.id,id:r.id,date:r.date,nome:frNome(u.id),pic:frPic(u.id),titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',map:r.map,run:1,abre:1}));
+  PUBL.filter(u=>u.id!==CFG.athlete).forEach(u=>{const rs=(u.runs||[]).slice(0,15).map(r=>({dono:u.id,id:r.id,date:r.date,nome:frNome(u.id),pic:frPic(u.id),titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',cidade:String((u.perfil&&u.perfil.loc)||'').slice(0,60),map:r.map,run:1,abre:1}));
     if(fol.includes(u.id))main.push(...rs);else if(rs.length&&!(u.perfil&&u.perfil.fd===0))disc.push(rs.sort((x,y)=>String(y.date)<String(x.date)?-1:1)[0])}); // de quem não sigo, só a corrida mais recente de cada pessoa
   const ord=a=>a.sort((x,y)=>String(y.date)<String(x.date)?-1:1),base=ord(mine.concat(main));ord(disc);
   const out=[];let d=disc.slice(0,4);base.forEach((x,i)=>{out.push(x);if((i+1)%3===0&&d.length)out.push(d.shift())});
@@ -4631,7 +4634,7 @@ function liveMap(el,tr){
       vig=setInterval(()=>{if(!el.isConnected){solta();if(!ok)fim()}},500);
       const tmo=setTimeout(()=>{if(!ok){solta();fim()}},10000);
       m.on('load',()=>{
-        m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:ll}}});
+        m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:rotaGeo(tr,ll)}});
         m.addSource('pt',{type:'geojson',data:{type:'FeatureCollection',features:[ll[0],ll[ll.length-1]].map((c,i)=>({type:'Feature',properties:{f:i},geometry:{type:'Point',coordinates:c}}))}});
         const lay={'line-join':'round','line-cap':'round'};
         m.addLayer({id:'rt0',type:'line',source:'rt',layout:lay,paint:{'line-color':TM[TEMA()].sob,'line-opacity':.6,'line-width':7}});
@@ -4751,7 +4754,7 @@ async function cartMapaFazer(sem){
       const cv=await new Promise((ok,er)=>{
         const tmo=setTimeout(()=>er(new Error('tempo esgotado')),14000);
         m.on('load',()=>{
-          if(!sem){m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:ll}}});
+          if(!sem){m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:rotaGeo(tr,ll)}});
           m.addSource('pt',{type:'geojson',data:{type:'FeatureCollection',features:[ll[0],ll[ll.length-1]].map((c,i)=>({type:'Feature',properties:{f:i},geometry:{type:'Point',coordinates:c}}))}});
           const lay={'line-join':'round','line-cap':'round'},azul=light?'#2f7be8':'#4a9eff';
           m.addLayer({id:'rt0',type:'line',source:'rt',layout:lay,paint:{'line-color':light?'#ffffff':'#000000','line-opacity':.7,'line-width':9}});
@@ -5881,9 +5884,9 @@ function ranking(all){
 }
 // servidor público do Competitivo: cada app publica o resumo das próprias corridas e lê o de todos
 const PUBURL='https://stepon.igordejesusp.workers.dev';
-let PUBL=LS.get('pub',[]);
+let PUBL=mgAnexa(LS.get('pub',[]));
 // o que fica guardado no aparelho: das corridas além das 15 mais recentes de cada pessoa, sem trajeto nem melhores tempos (o Feed e o ranking não usam)
-const pubEnxuto=L=>L.map(u=>({...u,runs:(u.runs||[]).map((r,i)=>i<15?r:{...r,map:undefined,best:undefined})}));
+const pubEnxuto=L=>L.map(u=>({...u,runs:(u.runs||[]).map((r,i)=>i<15?r:{...r,map:undefined,mg:undefined,best:undefined})}));
 // full=1 (só para o território): tira 200 m do começo e do fim. Sem full (trajeto mostrado/publicado): percurso COMPLETO, do começo ao fim, reduzido a até 80 pontos (Igor, 11/12/2026)
 // ZONA DE PRIVACIDADE (Igor, 22/12/2026): para os outros, some o trajeto e o pedaço das áreas dentro de um círculo em volta de onde a pessoa costuma
 // sair (casa, trabalho). O app acha o lugar sozinho: onde 3 ou mais começos/fins de corrida (de 2 corridas ou mais) caem a menos de 200 m.
@@ -5914,10 +5917,14 @@ const zpFora=(p,Z)=>Z.every(z=>dM(p,[z.lat,z.lng])>z.r);
 // trajeto que vai para os outros: tira os trechos dentro das zonas (trechos de fora com menos de 100 m também saem) e reduz a até 80 pontos
 function zpMapa(tr,Z){
   if(!tr||tr.length<6)return null;
-  let t=tr;if(Z.length){const seg=[];let cur=[];for(const p of tr){if(zpFora(p,Z))cur.push(p);else{if(cur.length)seg.push(cur);cur=[]}}if(cur.length)seg.push(cur);
+  let seg=[tr];if(Z.length){seg=[];let cur=[];for(const p of tr){if(zpFora(p,Z))cur.push(p);else{if(cur.length)seg.push(cur);cur=[]}}if(cur.length)seg.push(cur);
     const comp=s=>{let d=0;for(let i=1;i<s.length;i++)d+=dM(s[i-1],s[i]);return d};
-    t=[].concat(...seg.filter(s=>s.length>=2&&comp(s)>=100))}
-  if(t.length<3)return null;const st=Math.max(1,Math.ceil(t.length/80));return t.filter((_,i)=>i%st===0||i===t.length-1)}
+    seg=seg.filter(s=>s.length>=2&&comp(s)>=100)}
+  const tot=seg.reduce((t,s)=>t+s.length,0);if(tot<3)return null;
+  // até 80 pontos no total; cada trecho guarda o começo e o fim, e mg diz onde começa cada trecho (a linha não liga um trecho ao outro)
+  const st=Math.max(1,Math.ceil(tot/80)),out=[],mg=[];
+  for(const s of seg){const k=s.filter((_,i)=>i%st===0||i===s.length-1);if(k.length<2)continue;if(out.length)mg.push(out.length);out.push(...k)}
+  if(out.length<3)return null;if(mg.length)out.mg=mg.slice(0,20);return out}
 const zpCirc=z=>{const k=Math.cos(z.lat*Math.PI/180),R=[];for(let i=0;i<48;i++){const a=i/48*2*Math.PI;R.push([z.lng+z.r*Math.cos(a)/(111320*k),z.lat+z.r*Math.sin(a)/111320])}R.push(R[0]);return [[R]]};
 // áreas que vão para os outros: recorta as zonas (só o contorno de fora; um círculo inteiro dentro da área não é tocado pelo trajeto e não precisa sumir).
 // hz = tamanho (km²) do que ficou escondido, sem contar duas vezes o que se sobrepõe; os outros somam isso no placar.
@@ -5953,9 +5960,9 @@ async function publishMine(force,entrar){
   if((!D||!D.at)&&!entrar)return; // aparelho novo ainda sem as corridas do Intervals: não publica um registro vazio por cima do que já está no ranking
   if(!LS.get('restOk',0)){try{await pullAll()}catch(e){return}} // antes de enviar, confere o que já existe no servidor
   const ZP=zpZonas(),zsig=ZP.map(z=>z.lat.toFixed(4)+','+z.lng.toFixed(4)+','+z.r).join(';'); // zona de privacidade: o que vai para os outros sai sem o trecho perto de casa
-  const mxHr=maxHr(),runs=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).map((a,i)=>{const x=AX[a.id]||{};return {id:a.id,...(i<20?{x:xDe(a,x,mxHr)}:{}),date:a.date.slice(0,16),name:String(a.name||'').slice(0,60),dist:Math.round(a.dist||0),mov:a.mov,best:bestsOf(a,x.best),map:x.map?zpMapa(x.map,ZP):null,dev:devNome(a).slice(0,40),...(PRIV[a.id]==='a'?{v:'a'}:{})}});
+  const mxHr=maxHr(),runs=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).map((a,i)=>{const x=AX[a.id]||{};return {id:a.id,...(i<20?{x:xDe(a,x,mxHr)}:{}),date:a.date.slice(0,16),name:String(a.name||'').slice(0,60),dist:Math.round(a.dist||0),mov:a.mov,best:bestsOf(a,x.best),...(()=>{const zm=x.map?zpMapa(x.map,ZP):null;return {map:zm,...(zm&&zm.mg?{mg:zm.mg}:{})}})(),dev:devNome(a).slice(0,40),...(PRIV[a.id]==='a'?{v:'a'}:{})}});
   const foto=await fotoMini();
-  let terr=compete?meusLacos(true).slice(0,160).map(({id,...z})=>z):[],hz=0;const cor=minhaCor(),xp=meuXp(),sig='dv10|'+zsig+'|'+(compete?'c':'p')+'|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
+  let terr=compete?meusLacos(true).slice(0,160).map(({id,...z})=>z):[],hz=0;const cor=minhaCor(),xp=meuXp(),sig='dv11|'+zsig+'|'+(compete?'c':'p')+'|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
   if(!force&&sig===LS.get('pubh',''))return;
   if(terr.length){const zt=zpTerr(terr,ZP);terr=zt.terr;hz=zt.hz}
   while(terr.length&&JSON.stringify({runs,terr,foto,m:medsPub()}).length>640000)terr.pop();
@@ -6003,7 +6010,7 @@ async function pullAll(){
     if(loc>(eu.runs||[]).length){window._curaPub=1;LS.set('pubh','');REDE2=true}}}catch(e){lgErro(e)}
   L.forEach(u=>(u.runs||[]).forEach(r=>{if(r.name&&NOME_GEN.test(r.name))r.name=nomeTraduz(r.name,r.date)}));
   await bloqSync();
-  PUBL=L.filter(u=>u.id!==CFG.athlete&&!ehBloq(u.id));LS.set('pub',pubEnxuto(PUBL));LS.set('pubAt',Date.now());
+  PUBL=mgAnexa(L.filter(u=>u.id!==CFG.athlete&&!ehBloq(u.id)));LS.set('pub',pubEnxuto(PUBL));LS.set('pubAt',Date.now());
 }
 /* ---------- áreas dominadas ---------- */
 const COR=['#4a9eff','#34c759','#ff5a5f','#ffb020','#b06cff','#ff6ec7','#19c9c0','#ff7a2f','#a3e635','#f43f5e'];
@@ -6715,7 +6722,7 @@ window.openPerfilAmigo=(id,tab)=>{
       if(tdo)h+=`<div class="card blc" onclick="openTerr('${sid(id)}')"><div class="blh"><b>Área dominada</b><span>›</span></div>${linhaI(`<span class="li-ic" style="background:${tdo.cor}33"><span class="li-dot" style="background:${tdo.cor}"></span></span>`,fmtKm2(tdo.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(tdo.geom).length),'')}</div>`;
     }else if(FT==='ativ'){
       const L=ord.slice(0,15),DPA=desPorAtiv(runs,1);fotosPede(id,()=>openPerfilAmigo(id));
-      h+='<div class="fflat">'+L.map(r=>feedCard({id:r.id,dono:id,nome:frNome(id),pic:frPic(id),date:r.date,titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',run:1,map:r.map,des:DPA[r.id],abre:1})).join('')+'</div>';
+      h+='<div class="fflat">'+L.map(r=>feedCard({id:r.id,dono:id,nome:frNome(id),pic:frPic(id),date:r.date,titulo:r.name,dist:r.dist,mov:r.mov,src:r.dev||'',cidade:String(((PUBL.find(u=>u.id===id)||{}).perfil||{}).loc||'').slice(0,60),run:1,map:r.map,des:DPA[r.id],abre:1})).join('')+'</div>';
       setTimeout(()=>socLoad(L.map(r=>id+':'+r.id)),0);
     }else{fotosPede(id,()=>openPerfilAmigo(id));h+=galeria(id)}
     h+=`<p class="meta" style="margin-top:8px">${u.nr?'Fora do ranking: não disputa o placar nem as áreas do mapa. ':''}Aparecem as corridas mais recentes que a pessoa deixou visíveis.</p>`;
@@ -8632,7 +8639,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-23c'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-23d'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},

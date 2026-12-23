@@ -366,7 +366,7 @@ async function atividadesIcu(athlete, key, token, oldest, newest, campos) {
 const aPe = (t) => /Run|Walk|Hike/.test(String(t || ''));
 const distIcu = (x) => Math.round(+(x.distance != null ? x.distance : x.icu_distance) || 0);
 const geoM = (p, q) => Math.hypot((p[0] - q[0]) * 111320, (p[1] - q[1]) * 111320 * Math.cos(p[0] * Math.PI / 180));
-const compM = (L) => { let d = 0; for (let i = 1; i < L.length; i++) d += geoM(L[i - 1], L[i]); return d; };
+const compM = (L, mg) => { const G = new Set(mg || []); let d = 0; for (let i = 1; i < L.length; i++) if (!G.has(i)) d += geoM(L[i - 1], L[i]); return d; }; // mg: onde começa cada trecho (a zona de privacidade cortou o trajeto)
 const areaM2 = (L) => { const k = 111320 * Math.cos(L[0][0] * Math.PI / 180); let s = 0; for (let i = 0; i < L.length; i++) { const a = L[i], b = L[(i + 1) % L.length]; s += (a[1] * k) * (b[0] * 111320) - (b[1] * k) * (a[0] * 111320); } return Math.abs(s) / 2; };
 // limite do XP: tudo o que a pessoa correu no Intervals (1 ponto por km e 3 por treino de 1 km ou mais) + bônus de temporada (até 30 por mês desde 11/2026) + folga para as corridas marcadas à mão no app
 async function tetoXp(env, athlete, key, token) {
@@ -792,7 +792,7 @@ const H = {
           const best = {};
           if (r.best && typeof r.best === 'object') for (const d of ['1000', '3000', '5000', '10000', '21097.5']) { const t = num(r.best[d], 30, 86400); if (t !== undefined) best[d] = Math.round(t); }
           const map = Array.isArray(r.map) ? r.map.slice(0, 400).filter((q) => Array.isArray(q) && Number.isFinite(+q[0]) && Number.isFinite(+q[1]) && Math.abs(q[0]) <= 90 && Math.abs(q[1]) <= 180).map((q) => [+q[0], +q[1]]) : null;
-          return { id: r.id, date: r.date, x: r.x, name: typeof r.name === 'string' && r.name ? r.name.slice(0, 60) : undefined, dist: num(r.dist, 0, 1e6), mov: num(r.mov, 0, 864000), elev: r.elev == null ? null : num(r.elev, -1000, 30000), best, map: map && map.length > 2 ? map : null, dev: typeof r.dev === 'string' && r.dev ? r.dev.slice(0, 40) : undefined, v: r.v === 'a' ? 'a' : undefined };
+          return { id: r.id, date: r.date, x: r.x, name: typeof r.name === 'string' && r.name ? r.name.slice(0, 60) : undefined, dist: num(r.dist, 0, 1e6), mov: num(r.mov, 0, 864000), elev: r.elev == null ? null : num(r.elev, -1000, 30000), best, map: map && map.length > 2 ? map : null, ...(map && map.length > 2 && Array.isArray(r.mg) ? (() => { const g = [...new Set(r.mg.filter((i) => Number.isInteger(i) && i > 0 && i < map.length))].sort((x, y) => x - y).slice(0, 20); return g.length ? { mg: g } : {}; })() : {}), dev: typeof r.dev === 'string' && r.dev ? r.dev.slice(0, 40) : undefined, v: r.v === 'a' ? 'a' : undefined };
         });
       // CONFERÊNCIA NO INTERVALS: cada corrida tem que existir lá, ser a pé, e os números passam a ser os de lá
       const antes = (await env.BR.get('a:' + b.athlete, 'json')) || {};
@@ -810,7 +810,7 @@ const H = {
             // melhores tempos: não podem passar da distância nem ser mais rápidos que o recorde mundial (~6,6 m/s)
             for (const k of Object.keys(r.best || {})) { const dk = +k, t = r.best[k]; if (!(dk <= d * 1.02 && t >= dk / 6.6 && t <= r.mov + 120)) delete r.best[k]; }
             // trajeto: não pode ser bem maior que a distância corrida
-            if (r.map && compM(r.map) > d * 1.15 + 300) r.map = null;
+            if (r.map && compM(r.map, r.mg) > d * 1.15 + 300) { r.map = null; delete r.mg; }
           }
         } else {
           // o Intervals não respondeu: ficam as corridas já conferidas da última vez (com a visibilidade nova) e nada novo entra
