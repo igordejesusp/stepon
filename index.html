@@ -1401,6 +1401,23 @@ body:not(.desk) #top .gb{-webkit-backdrop-filter:none!important;backdrop-filter:
 :root[data-theme="light"] .cgfa button{border-color:var(--line)}
 :root[data-theme="light"] .tzk{filter:brightness(.74)}
 :root[data-theme="light"] .cgb svg{stroke:var(--hi)}
+.duc{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px;cursor:pointer}
+.duh{display:flex;align-items:center;gap:10px}.duh .dun{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.duh .dun span{font-size:12px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.duh .dun b{font-family:var(--m);font-size:17px;white-space:nowrap}.duh .dun.r{align-items:flex-end;text-align:right}
+.duvs{font-weight:800;font-size:11px;color:var(--txt);letter-spacing:.08em}
+.dubar{position:relative;display:flex;height:8px;border-radius:4px;margin:10px 0 7px;background:var(--line)}.dubar i{display:block;height:100%;transition:width .4s}.dubar i:first-child{border-radius:4px 0 0 4px}.dubar i:last-child{border-radius:0 4px 4px 0}.dubar span{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--hi);transform:translateX(-50%);box-shadow:0 0 0 2px var(--bg)}
+.dusub{font-size:12.5px;color:var(--txt);line-height:1.4}.dubt{display:flex;gap:8px;margin-top:10px}.dubt .b{flex:1}
+.dubloc{margin-top:14px}.dubloc .blh{display:flex;align-items:center;justify-content:space-between}.dubloc .blh b{font-size:16px;color:var(--hi)}
+.duprom{display:flex;align-items:center;gap:12px;cursor:pointer;margin-top:14px}.duprom>div{flex:1;display:flex;flex-direction:column;gap:2px}.duprom b{color:var(--hi)}.duprom>div span{font-size:13px;color:var(--txt);line-height:1.4}
+.duic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,138,61,.16);flex:none}.duic svg,.li-ic svg.du{width:22px;height:22px}.duic svg{fill:none;stroke:#ff8a3d;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.duhero{display:flex;align-items:flex-start;justify-content:space-between;gap:6px;margin:8px 0 6px}.dup{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.dup .nm{font-size:13px;color:var(--txt);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dup .vl{font-family:var(--m);font-size:26px;font-weight:700;white-space:nowrap}.dup.win img{box-shadow:0 0 0 3px #f0b72f}.ducor{position:absolute;top:-18px;font-style:normal;font-size:20px}
+.duvsb{align-self:center;margin-top:-30px;font-weight:900;font-size:17px;color:var(--txt);letter-spacing:.06em}
+.dufr{text-align:center;color:var(--hi);font-weight:600;margin:4px 0 0}
+.dures{text-align:center;padding:14px;border-radius:16px;margin:12px 0 0;background:linear-gradient(135deg,rgba(240,183,47,.2),rgba(240,183,47,.05));border:1px solid rgba(240,183,47,.4)}.dures.per{background:var(--panel);border-color:var(--line)}.dures b{display:block;font-size:20px;color:var(--hi)}.dures span{font-size:13px;color:var(--txt)}
+.duinf{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:10px;font-size:12.5px;color:var(--txt)}
+.duvl{display:inline-flex;gap:5px;align-items:center;padding:6px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--txt);margin-top:10px}.duvl b{color:var(--hi)}
+.duop{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.duop button{flex:1;min-width:72px;padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:inherit;font-size:14px;cursor:pointer}.duop button.on{border-color:var(--blue);color:var(--hi);background:rgba(74,158,255,.16);font-weight:600}
+.dufl{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 4px;margin-top:2px}.dufl button{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px;border:1px solid transparent;background:none;color:var(--txt);font:inherit;font-size:12.5px;cursor:pointer}.dufl button span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dufl button.on{border-color:var(--blue);background:rgba(74,158,255,.12);color:var(--hi)}.dufl button i{font-style:normal;font-size:10.5px;color:#ff8a3d}
+.durec{display:flex;gap:8px;margin-top:2px}.durec>div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column}.durec b{font-family:var(--m);font-size:24px;color:var(--hi)}.durec span{font-size:12px;color:var(--txt)}
 </style>
 </head>
 <body>
@@ -3462,6 +3479,7 @@ function rFeed(){
   const L=feedItens(),vis=L.slice(0,FEEDN),outros=L.some(x=>!x.meu),DPA=dpaCache(),DC=feedDesSlots();
   let h='';
   h+=recapCard(0);h+=semanaCard();
+  try{h+=duFeedBloco()}catch(e){lgErro(e)}if(temConta()&&Date.now()-DU.at>60e3)duLoad().then(ok=>{if(ok&&VIEW==='feed')feedRender()});
   try{h+=eventoBloco()||''}catch(e){lgErro(e)}
   const semRank=LS.get('comp',null)!=='sim';
   if(semRank)h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">ENTRE NO RANKING</div><p class="empty" style="margin-top:4px;color:var(--txt)">As corridas de outras pessoas só aparecem aqui para quem está no ranking, e as suas passam a aparecer para elas.</p><button class="b pri full" style="margin-top:10px" onclick="openCompCfg()">Entrar no ranking</button></div>`;
@@ -3857,6 +3875,125 @@ const tenDe=id=>{const v=tenAt()[id];return v&&v!=='-'?tenL().find(t=>t.id===v)|
 const tenCor=(km,lim)=>km>=lim?'var(--red)':km>=lim*.8?'#f0b72f':'#34c77b';
 const tenBar=(km,lim)=>`<div style="height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,km/lim*100).toFixed(1)}%;background:${tenCor(km,lim)}"></i></div>`;
 const ICO_TEN=`<span class="li-ic ic2" style="--c:#4a9eff"><svg viewBox="0 0 24 24"><path class="p" d="M2.5 17.2c0-1.1.4-2.1 1-2.8L5.2 7h4.6l.9 2.3 2.8 1c1.5.5 2.8 1.5 3.9 2.6l1.3 1.3c1.8.4 2.8 1.4 2.8 2.7V18.5H2.5z"/><path class="l" d="M8.3 9.8l1.6 1M7.6 12.4l1.7.8M3 18.6h18"/></svg></span>`;
+/* ================= DUELO ENTRE AMIGOS (Igor, 23/12/2026) =================
+   Um amigo desafia o outro: quem corre mais km (ou mais tempo) em 3, 7, 14 ou 30 dias. O servidor guarda o duelo
+   (rota /duelo); o placar é feito aqui, com as corridas que cada um deixa visíveis para os amigos (as mesmas do feed),
+   a partir do momento em que o desafio foi aceito. */
+let DU=LS.get('duelos',null)||{L:[],at:0};
+const DU_OP=[[3,'3 dias'],[7,'1 semana'],[14,'2 semanas'],[30,'1 mês']];
+const ICO_DU=`<svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>`;
+const duAgora=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+async function duCall(acao,extra){if(!temConta())throw new Error('entre com o Intervals para duelar');
+  const r=await fetch(PUBURL+'/duelo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),acao,...(extra||{})})});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erro||('HTTP '+r.status));
+  DU={L:(j.duelos||[]).filter(o=>o&&/^d[a-z0-9]{8,16}$/.test(String(o.id))),at:Date.now()};LS.set('duelos',DU);return j}
+async function duLoad(force){if(!temConta()||window._duBusy)return false;if(!force&&Date.now()-DU.at<60e3)return false;window._duBusy=1;try{await duCall('lista');return true}catch(e){lgErro(e);return false}finally{window._duBusy=0}}
+const duOutro=o=>o.a===CFG.athlete?o.b:o.a;
+const duNm=id=>id===CFG.athlete?'Você':String(frNome(id)).split(' ')[0];
+const duRuns=id=>id===CFG.athlete?D.acts.filter(a=>isRun(a)&&!isMan(a)&&!isMk(a)&&PRIV[a.id]!=='e').map(a=>({id:a.id,date:String(a.date).slice(0,16),dist:a.dist||0,mov:a.mov||0,name:a.name})):(((PUBL.find(u=>u.id===id)||{}).runs)||[]);
+// estados: conv (convite para mim), pend (esperando o amigo), ativo, fim, des (alguém desistiu), rec (recusado), canc, exp (passou de 48 h)
+function duEstado(o){if(o.st==='pend')return o.b===CFG.athlete?'conv':'pend';if(o.st==='ativo'&&duAgora()>=o.fim)return 'fim';return o.st}
+function duPlacar(o){const ate=o.fimReal||o.fim,me=CFG.athlete,ot=duOutro(o),est=duEstado(o);
+  const lado=id=>{const R=o.ini?duRuns(id).filter(r=>{const d=String(r.date).slice(0,16);return d>=o.ini&&d<ate}).sort((a,b)=>String(b.date).localeCompare(String(a.date))):[];return {id,R,v:R.reduce((s,r)=>s+(o.met==='tempo'?(r.mov||0):(r.dist||0)),0)}};
+  const eu=lado(me),ele=lado(ot);let ven=null;
+  if(est==='des')ven=o.quem===me?ot:me;else if(est==='fim')ven=eu.v>ele.v?me:ele.v>eu.v?ot:'empate';
+  return {eu,ele,ven,est,lid:eu.v>ele.v?me:ele.v>eu.v?ot:null}}
+const duVal=(o,v)=>o.met==='tempo'?(v?tempoCart(v).replace(/ \d+s$/,''):'0min'):km(v).replace('.',',')+' km';
+const duMet=o=>(o.met==='tempo'?'Mais tempo correndo':'Mais km')+' em '+((DU_OP.find(x=>x[0]===o.dias)||[0,o.dias+' dias'])[1]);
+const duCores=()=>['#4a9eff','#ff8a3d']; // você sempre em azul, o amigo sempre em laranja (as cores do mapa podem ser parecidas)
+const duPic=id=>id===CFG.athlete?myPic():frPic(id);
+function duFalta(o){const ms=Date.parse(o.fim+':00')-Date.now();if(!(ms>0))return 'terminando';const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);
+  return d?`faltam ${d} ${d===1?'dia':'dias'}${h?' e '+h+' h':''}`:h?`faltam ${h} h`:'falta menos de 1 h'}
+function duBarra(P,c){const t=P.eu.v+P.ele.v,p=t?P.eu.v/t*100:50;return `<div class="dubar"><i style="width:${p.toFixed(1)}%;background:${c[0]}"></i><i style="width:${(100-p).toFixed(1)}%;background:${c[1]}"></i><span style="left:${p.toFixed(1)}%"></span></div>`}
+function duFrase(o,P){const ot=duOutro(o),n=duNm(ot),d=Math.abs(P.eu.v-P.ele.v),dv=duVal(o,d);
+  if(P.est==='conv')return `${n} desafiou você · ${duMet(o).toLowerCase()}`;
+  if(P.est==='pend')return `Esperando ${n} aceitar`;
+  if(P.est==='rec')return `${n} recusou o desafio`;
+  if(P.est==='exp')return `${n} não respondeu a tempo`;
+  if(P.est==='canc')return 'Desafio cancelado';
+  if(P.est==='des')return P.ven===CFG.athlete?`${n} desistiu: vitória sua`:'Você desistiu';
+  if(P.est==='fim')return P.ven==='empate'?'Terminou empatado':P.ven===CFG.athlete?`Você venceu por ${dv}`:`${n} venceu por ${dv}`;
+  if(!P.lid)return `Empatados · ${duFalta(o)}`;
+  return (P.lid===CFG.athlete?`Você está ${dv} na frente`:`${n} está ${dv} na frente`)+' · '+duFalta(o)}
+function duLinha(o){const P=duPlacar(o),ot=duOutro(o),c=duCores(o),jogo=['ativo','fim','des'].includes(P.est);
+  const lado=(id,v,r)=>`<div class="dun${r?' r':''}"><span>${esc(duNm(id))}</span><b style="color:${jogo?(id===CFG.athlete?c[0]:c[1]):'var(--txt)'}">${jogo?duVal(o,v):'–'}</b></div>`;
+  return `<div class="duc" onclick="openDuelo('${sid(o.id)}')"><div class="duh">${avatar({pic:duPic(CFG.athlete),me:1},38)}${lado(CFG.athlete,P.eu.v)}<span class="duvs" data-nocase>VS</span>${lado(ot,P.ele.v,1)}${avatar({pic:duPic(ot)},38)}</div>
+    ${jogo?duBarra(P,c):''}<div class="dusub">${(P.est==='fim'||P.est==='des')&&P.ven===CFG.athlete?'🏆 ':''}${esc(duFrase(o,P))}</div>${o.val?`<div class="dusub" style="margin-top:2px">Valendo: <b style="color:var(--hi)">${esc(o.val)}</b></div>`:''}
+    ${P.est==='conv'?`<div class="dubt" onclick="event.stopPropagation()"><button class="b" onclick="duResp('${sid(o.id)}',0)">Recusar</button><button class="b pri" onclick="duResp('${sid(o.id)}',1)">Aceitar</button></div>`:''}</div>`}
+// duelos que aparecem no feed: convites, em andamento, esperando e os que acabaram há menos de 3 dias
+function duFeedLista(){const lim=new Date(Date.now()-3*864e5-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+  return DU.L.filter(o=>{const e=duEstado(o);return e==='conv'||e==='pend'||e==='ativo'||((e==='fim'||e==='des')&&String(o.fimReal||o.fim)>=lim)}).sort((a,b)=>({conv:0,ativo:1,fim:2,des:2,pend:3}[duEstado(a)]-{conv:0,ativo:1,fim:2,des:2,pend:3}[duEstado(b)]))}
+function duFeedBloco(){if(!temConta())return '';const L=duFeedLista();
+  if(!L.length){if(!(FR.friends||[]).length)return '';
+    return `<div class="card duprom" onclick="duNovo()"><span class="duic">${ICO_DU}</span><div><b>Desafie um amigo</b><span>Quem corre mais em 1 semana? O placar anda sozinho a cada corrida.</span></div><span class="mv">›</span></div>`}
+  return `<div class="dubloc"><div class="blh"><b>Duelos</b><button class="sgb" onclick="duNovo()">Novo duelo</button></div>${L.slice(0,3).map(duLinha).join('')}${DU.L.length>Math.min(3,L.length)?`<button class="b full" style="margin-top:8px" onclick="openDuelos()">Ver todos os duelos</button>`:''}</div>`}
+function duRecorde(){let v=0,d=0,e=0;for(const o of DU.L){const P=duPlacar(o);if(P.est!=='fim'&&P.est!=='des')continue;if(P.ven==='empate')e++;else if(P.ven===CFG.athlete)v++;else d++}return {v,d,e}}
+function duelosCard(){if(!temConta())return '';const r=duRecorde(),and=DU.L.filter(o=>duEstado(o)==='ativo').length,conv=DU.L.filter(o=>duEstado(o)==='conv').length;
+  const sub=DU.L.length?[r.v+(r.v===1?' vitória':' vitórias'),r.d+(r.d===1?' derrota':' derrotas'),...(r.e?[r.e+(r.e===1?' empate':' empates')]:[])].join(' · '):'Desafie um amigo: quem corre mais em 1 semana';
+  return `<div class="card blc" onclick="openDuelos()"><div class="blh"><b>Duelos</b><span>›</span></div>${linhaI(`<span class="li-ic ic2" style="--c:#ff8a3d">${ICO_DU.replace('<path ','<path class="l" ')}</span>`,conv?conv+(conv===1?' convite esperando você':' convites esperando você'):and?and+(and===1?' duelo em andamento':' duelos em andamento'):'Duelos com amigos',sub,'')}</div>`}
+window.openDuelos=()=>{duLoad().then(ok=>{if(ok&&$('#sbox').dataset.key==='duelos')openDuelos()});
+  const g={conv:[],ativo:[],pend:[],fim:[]};for(const o of DU.L){const e=duEstado(o);(g[e]||g.fim).push(o)}const r=duRecorde();
+  const sec=(t,L)=>L.length?`<div class="sec" style="margin-top:16px">${t}</div>${L.map(duLinha).join('')}`:'';
+  openSheet(`<div class="hd"><b>Duelos</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  ${DU.L.length?`<div class="durec"><div><b>${r.v}</b><span>${r.v===1?'vitória':'vitórias'}</span></div><div><b>${r.d}</b><span>${r.d===1?'derrota':'derrotas'}</span></div><div><b>${r.e}</b><span>${r.e===1?'empate':'empates'}</span></div></div>`:`<p class="meta" style="margin:0 0 6px;line-height:1.5">Desafie um amigo: quem corre mais km (ou mais tempo) em 3 dias, 1 semana, 2 semanas ou 1 mês. O duelo começa quando ele aceitar e o placar anda sozinho a cada corrida.</p>`}
+  <button class="b pri full" style="margin-top:12px" onclick="duNovo()">Novo duelo</button>
+  ${sec('CONVITES',g.conv)}${sec('EM ANDAMENTO',g.ativo)}${sec('ESPERANDO RESPOSTA',g.pend)}${sec('ENCERRADOS',g.fim.slice(0,20))}`,1,'duelos')};
+window.openDuelo=id=>{const o=DU.L.find(x=>x.id===id);
+  if(!o){openSheet(`<div class="hd"><b>Duelo</b><button class="b sm" onclick="closeSheet()">✕</button></div><p class="empty">Carregando…</p>`,1,'du:'+id);duLoad(1).then(()=>{if($('#sbox').dataset.key==='du:'+id){if(DU.L.some(x=>x.id===id))openDuelo(id);else $('#sbox').querySelector('.empty').textContent='Este duelo não existe mais.'}});return}
+  // atualiza o duelo e as corridas do amigo, e redesenha se a tela ainda estiver aberta
+  if(!window._duPull){window._duPull=1;const puxa=Date.now()-LS.get('pubAt',0)>60e3;Promise.all([duLoad(),puxa?pullAll().catch(e=>lgErro(e)).then(()=>LS.set('pubAt',Date.now())):0]).then(([ok])=>{window._duPull=0;if((ok||puxa)&&$('#sbox').dataset.key==='du:'+id&&DU.L.some(x=>x.id===id))openDuelo(id)},()=>{window._duPull=0})} // só redesenha se chegou algo novo (senão ficava redesenhando sem parar)
+  const P=duPlacar(o),ot=duOutro(o),c=duCores(o),jogo=['ativo','fim','des'].includes(P.est),acabou=P.est==='fim'||P.est==='des',n=duNm(ot),amigo=(FR.friends||[]).includes(ot);
+  const lado=(id,v,cor)=>`<div class="dup${acabou&&P.ven===id?' win':''}">${acabou&&P.ven===id?'<i class="ducor">👑</i>':''}${avatar({pic:duPic(id),me:id===CFG.athlete},68)}<span class="nm">${esc(id===CFG.athlete?'Você':frNome(id))}</span><b class="vl" style="color:${jogo?cor:'var(--txt)'}">${jogo?duVal(o,v):'–'}</b><span class="nm">${jogo?(n=>n+(n===1?' corrida':' corridas'))((id===CFG.athlete?P.eu:P.ele).R.length):''}</span></div>`;
+  let h=`<div class="hd"><b>Duelo</b><button class="b sm" onclick="closeSheet()">✕</button></div>
+  <div class="duhero">${lado(CFG.athlete,P.eu.v,c[0])}<span class="duvsb" data-nocase>VS</span>${lado(ot,P.ele.v,c[1])}</div>${jogo?duBarra(P,c):''}`;
+  if(acabou)h+=`<div class="dures${P.ven===CFG.athlete?'':' per'}"><b>${P.ven==='empate'?'Empate!':P.ven===CFG.athlete?'🏆 Você venceu!':esc(n)+' venceu'}</b><span>${P.ven==='empate'?'Placar igual no fim do duelo':P.est==='des'?esc(duFrase(o,P)):'Diferença de '+esc(duVal(o,Math.abs(P.eu.v-P.ele.v)))}</span></div>`;
+  const fr=duFrase(o,P).split(' · ');if(!acabou)h+=`<p class="dufr">${esc(fr[0])}</p>`;
+  h+=`<div class="duinf">${P.est==='ativo'&&fr[1]?`<span style="color:var(--hi)">${esc(fr[1].charAt(0).toUpperCase()+fr[1].slice(1))}</span>`:''}<span>${esc(duMet(o))}</span>${o.ini?`<span>${acabou?'Terminou':'Termina'} ${fmtD(String(o.fimReal||o.fim).slice(0,10))} às ${String(o.fimReal||o.fim).slice(11,16)}</span>`:P.est==='conv'||P.est==='pend'?'<span>Começa quando for aceito</span>':''}</div>`;
+  if(o.val)h+=`<div style="text-align:center"><span class="duvl">Valendo: <b>${esc(o.val)}</b></span></div>`;
+  if(P.est==='conv')h+=`<div class="dubt" style="margin-top:16px"><button class="b" onclick="duResp('${sid(o.id)}',0)">Recusar</button><button class="b pri" onclick="duResp('${sid(o.id)}',1)">Aceitar o duelo</button></div><p class="meta" style="margin-top:8px;text-align:center">O convite vale por 48 horas.</p>`;
+  if(P.est==='pend')h+=`<button class="b full" style="margin-top:16px" onclick="duAcao('${sid(o.id)}','cancelar')">Cancelar o desafio</button>`;
+  if(jogo){const T=[...P.eu.R.map(r=>({...r,q:CFG.athlete})),...P.ele.R.map(r=>({...r,q:ot}))].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+    h+=`<div class="sec" style="margin-top:18px">CORRIDAS DO DUELO</div>`+(T.length?T.slice(0,40).map(r=>linhaI(avatar({pic:duPic(r.q),me:r.q===CFG.athlete},30),esc(r.name||nomeHora(r.date)),esc(duNm(r.q))+' · '+diaTxt(String(r.date)),duVal(o,o.met==='tempo'?r.mov:r.dist),r.q===CFG.athlete?`openAct('${sid(r.id)}')`:`openActAmigo('${sid(r.q)}','${sid(r.id)}')`)).join(''):`<p class="empty">Nenhuma corrida ainda. A primeira que entrar já mexe no placar.</p>`)}
+  if(acabou||['rec','exp','canc'].includes(P.est)){if(amigo)h+=`<button class="b pri full" style="margin-top:16px" onclick="duRevanche('${sid(o.id)}')">${acabou?'Pedir revanche':'Desafiar de novo'}</button>`}
+  if(P.est==='ativo')h+=`<button class="b full red" style="margin-top:18px" onclick="duAcao('${sid(o.id)}','desistir')">Desistir do duelo</button>`;
+  h+=`<p class="meta" style="margin-top:14px;line-height:1.5">Contam as corridas que cada um deixa visíveis para os amigos, a partir do momento em que o duelo foi aceito. Corridas "Só eu" e treinos lançados à mão não contam.</p>`;
+  openSheet(h,1,'du:'+o.id)};
+window.duResp=async(id,sim)=>{try{await duCall(sim?'aceitar':'recusar',{id});toast(sim?'Duelo aceito. Valendo a partir de agora!':'Desafio recusado');ntDuMarca();if($('#sheet').classList.contains('on')&&/^du/.test($('#sbox').dataset.key||''))openDuelo(id);render()}catch(e){toast('Não deu: '+e.message,4000)}};
+window.duAcao=async(id,acao)=>{if(acao==='desistir'&&!confirm('Desistir do duelo? A vitória vai para o seu amigo.'))return;if(acao==='cancelar'&&!confirm('Cancelar o desafio?'))return;
+  try{await duCall(acao,{id});toast(acao==='desistir'?'Você desistiu do duelo':'Desafio cancelado');ntDuMarca();openDuelo(id);render()}catch(e){toast('Não deu: '+e.message,4000)}};
+window.duRevanche=id=>{const o=DU.L.find(x=>x.id===id);if(o)duNovo(duOutro(o),{met:o.met,dias:o.dias,val:o.val})};
+window.duNovo=(alvo,pre)=>{
+  if(!temConta())return toast('Entre com o Intervals para desafiar amigos',4000);
+  const F=(FR.friends||[]).filter(id=>id!==CFG.athlete&&!ehBloq(id));
+  window._dn={alvo:alvo&&F.includes(alvo)?alvo:(F.length===1?F[0]:''),met:(pre&&pre.met)||'km',dias:(pre&&pre.dias)||7};
+  const vivo=id=>DU.L.some(o=>(o.a===id||o.b===id)&&['conv','pend','ativo'].includes(duEstado(o)));
+  const op=(k,v,t)=>`<button class="${window._dn[k]===v?'on':''}" onclick="duSel(this,'${k}',${typeof v==='number'?v:`'${v}'`})">${t}</button>`;
+  let h=`<div class="hd"><b>Novo duelo</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
+  if(!F.length)h+=`<p class="empty" style="color:var(--txt)">Para duelar, vocês dois precisam se seguir. Siga um amigo e peça para ele seguir você de volta.</p><button class="b pri full" style="margin-top:10px" onclick="openAmigos()">Encontrar amigos</button>`;
+  else{
+    h+=`<div class="lbl">Contra quem</div><div class="dufl">${F.map(id=>`<button class="${window._dn.alvo===id?'on':''}${vivo(id)?' ocup':''}" onclick="duSel(this,'alvo','${sid(id)}')">${avatar({pic:frPic(id)},44)}<span>${esc(String(frNome(id)).split(' ')[0])}</span>${vivo(id)?'<i>em duelo</i>':''}</button>`).join('')}</div>
+    <div class="lbl" style="margin-top:16px">Quem vence</div><div class="duop">${op('met','km','Mais km')}${op('met','tempo','Mais tempo correndo')}</div>
+    <div class="lbl" style="margin-top:16px">Duração</div><div class="duop">${DU_OP.map(([v,t])=>op('dias',v,t)).join('')}</div>
+    <label class="meta obf" style="margin-top:16px">Valendo (opcional)<input id="du-val" class="inp" maxlength="60" placeholder="Ex.: um açaí, o café de domingo" value="${esc((pre&&pre.val)||'')}"></label>
+    <button class="b pri full" style="margin-top:16px" id="du-env" onclick="duEnvia()">Enviar desafio</button>
+    <p class="meta" style="margin-top:10px;line-height:1.5">Começa quando o amigo aceitar (ele tem 48 horas). Contam as corridas que cada um deixa visíveis para os amigos.</p>`}
+  openSheet(h,1,'du:novo')};
+window.duSel=(el,k,v)=>{window._dn[k]=v;[...el.parentNode.children].forEach(b=>b.classList.toggle('on',b===el))};
+window.duEnvia=async()=>{const n=window._dn||{};if(!n.alvo)return toast('Escolha o amigo');const b=$('#du-env');if(b){b.disabled=true;b.textContent='Enviando…'}
+  try{await duCall('criar',{alvo:n.alvo,met:n.met,dias:n.dias,val:($('#du-val')||{}).value||''});toast(`Desafio enviado para ${String(frNome(n.alvo)).split(' ')[0]}`);
+    const o=DU.L.find(x=>x.a===CFG.athlete&&x.b===n.alvo&&x.st==='pend');ntDuMarca();render();if(o)openDuelo(o.id);else openDuelos();for(let i=SHH.length-1;i>=0;i--)if(SHH[i]&&SHH[i].key==='du:novo')SHH.splice(i,1)} // voltar do duelo enviado não reabre o formulário
+  catch(e){toast('Não deu: '+e.message,4000);if(b){b.disabled=false;b.textContent='Enviar desafio'}}};
+// avisos: convite novo, aceitou/recusou, alguém passou na frente, fim do duelo (a primeira leitura só registra)
+function ntDuMarca(){try{const B=NT.base;if(!B)return;B.du=B.du||{};for(const o of DU.L){const P=duPlacar(o);B.du[o.id]={e:P.est,l:P.lid}}ntSave()}catch(e){lgErro(e)}}
+async function duNotifs(B){if(!temConta())return;await duLoad();const prim=!B.du;B.du=B.du||{};const me=CFG.athlete;
+  for(const o of DU.L){const P=duPlacar(o),ot=duOutro(o),n=duNm(ot),v=B.du[o.id]||{},go={k:'duelo',id:o.id},av={k:'u',id:ot},k='du:'+o.id+':';
+    if(P.est==='conv'&&!v.e)ntAdd(k+'conv','desafio',`${n} desafiou você para um duelo`,`${duMet(o)}${o.val?', valendo '+o.val:''}. Toque para aceitar.`,{go,av});
+    if(!prim&&v.e){
+      if(v.e==='pend'&&P.est==='ativo')ntAdd(k+'aceito','desafio',`${n} aceitou o seu duelo`,`${duMet(o)}. Já está valendo!`,{go,av});
+      if(v.e==='pend'&&P.est==='rec')ntAdd(k+'rec','desafio',`${n} recusou o duelo`,'Que tal desafiar de novo outro dia?',{go,av});
+      if(P.est==='ativo'&&P.lid&&v.l!==P.lid&&(v.l||P.lid!==me))ntAdd(k+'lid:'+(P.lid===me?'eu':'ele')+':'+Math.round((P.eu.v+P.ele.v)/100),'desafio',P.lid===me?`Você passou ${n} no duelo`:`${n} passou você no duelo`,P.lid===me?'Agora é segurar a liderança.':'Bora correr para virar o placar!',{go,av});
+      if((P.est==='fim'||P.est==='des')&&v.e!=='fim'&&v.e!=='des')ntAdd(k+'fim','desafio',P.ven==='empate'?`Empate no duelo com ${n}`:P.ven===me?`Você venceu o duelo contra ${n} 🏆`:`${n} venceu o duelo`,duFrase(o,P)+'.',{go,av:P.ven===me?{k:'me'}:av})}
+    B.du[o.id]={e:P.est,l:P.lid}}}
 function tenisCard(){const L=tenL().filter(t=>!t.ap),at=tenAt(),R=tenRuns();
   if(!L.length)return `<div class="card blc" onclick="openTenis()"><div class="blh"><b>Meus tênis</b><span>›</span></div>${linhaI(ICO_TEN,'Cadastre o seu tênis','Veja quantos km ele já rodou e saiba a hora de trocar','')}</div>`;
   L.sort((a,b)=>(b.pr|0)-(a.pr|0));
@@ -3913,6 +4050,7 @@ function rPerf(){
     h+=blocoConq(badgeList(),'openBadges()');
     {const me=(TD||[]).find(x=>x.u.me);h+=`<div class="card blc" onclick="openMeusTerr()"><div class="blh"><b>Meu território</b><span>›</span></div>${me?linhaI(`<span class="li-ic" style="background:${me.cor}33"><span class="li-dot" style="background:${me.cor}"></span></span>`,fmtKm2(me.km2),(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(me.geom).length),''):linhaI(icoC('prova'),'Nenhuma área ainda','Feche um circuito correndo para dominar uma área','')}</div>`}
     try{h+=tenisCard()}catch(e){lgErro(e)}
+    try{h+=duelosCard()}catch(e){lgErro(e)}
     if(!SIMPLES()){const tr=rMais(1),k=tr.lastIndexOf('<div class="card blc"');if(k>=0)h+=glw('e')+tr.slice(k)} // só os Parâmetros fisiológicos ficam aqui; Condição atual e Métricas avançadas foram para o painel acima
   }else if(PT==='des'){
     h+=blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
@@ -4374,7 +4512,7 @@ function feedCard(o){
   <div class="fh"><span class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${avatar({pic:o.pic},42)}</span><div><b class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${esc(o.nome)}</b><div class="fdl"><span class="meta">${diaTxt(o.date)}${o.src?' · '+esc(o.src):''}${o.priv?` · <span class="fpriv">${PRIV_ROT[o.priv]}</span>`:''}</span>${(o.des&&o.des.length)?`<span class="ftr">${o.des.map(c=>`<i data-n="${esc(c.n)}" aria-label="Desafio concluído: ${esc(c.n)}" onclick="event.stopPropagation();${o.meu?`openConq('${sid(o.id)}')`:'fdesTip(this)'}">${TROFEU}</i>`).join('')}</span>`:''}</div>${o.cidade?`<span class="meta floc">${PTI.ativ}${esc(o.cidade)}</span>`:''}</div>${o.meu&&!o.mk?`<button class="fdots" aria-label="Mais opções do treino" onclick="event.stopPropagation();menuAtiv('${o.id}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:(!o.meu&&o.dono&&o.dono!==CFG.athlete?`<button class="fdots" aria-label="Denunciar ou bloquear" onclick="event.stopPropagation();pessoaMenu('${sid(o.dono)}','corrida','${sid(o.id)}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:'')}</div>
   <h2 class="ft">${esc(o.titulo||nomeHora(o.date))}</h2><div class="fjunto" data-jk="${k}">${o.com?comTxt(o.com):''}</div>
   <div class="fst">${st.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>${(()=>{const F=fotosDe(o.dono,o.id);if(!F.length)return mapa;if(!mapa)return fotosTira(o.dono,o.id);return `<div class="fcar${F.length?' mais':''}">${'<div class="fcs fcm">'+mapa+'</div>'}${F.map(f=>`<div class="fcs fcf" onclick="event.stopPropagation();verFoto('${o.dono}','${o.id}','${f.p}')"><img src="${fotoUrl(o.dono,f)}" alt="" loading="lazy"></div>`).join('')}</div>`})()}
-  <div class="fa" data-k="${k}" onclick="event.stopPropagation()"><button class="fcur" aria-label="Curtir" onclick="socCurtir('${sid(o.dono)}','${sid(o.id)}')">${ICO.cur}<span></span></button><button aria-label="Comentar" onclick="socAbrir('${sid(o.dono)}','${sid(o.id)}')">${ICO.com}<span></span></button>${o.meu?`<button aria-label="Adicionar foto" onclick="addFoto('${sid(o.id)}')">${ICO.fot}</button><button aria-label="Compartilhar" onclick="openCartao('${sid(o.id)}')">${ICO.sha}</button>`:''}</div></div>`;
+  <div class="fa" data-k="${k}" onclick="event.stopPropagation()"><button class="fcur" aria-label="Curtir" onclick="socCurtir('${sid(o.dono)}','${sid(o.id)}')">${ICO.cur}<span></span></button><button aria-label="Comentar" onclick="socAbrir('${sid(o.dono)}','${sid(o.id)}')">${ICO.com}<span></span></button>${o.meu?`<button aria-label="Adicionar foto" onclick="addFoto('${sid(o.id)}')">${ICO.fot}</button><button aria-label="Compartilhar" onclick="openCartao('${sid(o.id)}')">${ICO.sha}</button>`:(FR.friends||[]).includes(o.dono)&&temConta()?`<button aria-label="Desafiar para um duelo" onclick="duNovo('${sid(o.dono)}')">${ICO_DU}</button>`:''}</div></div>`;
 }
 // traçado da corrida desenhado à mão (para os amigos e a galeria): pontos [lat, lng]
 function rotaSvg(pts,W,H){
@@ -6840,7 +6978,7 @@ window.openPerfilAmigo=(id,tab)=>{
   const med=[],cmd=(k,t,nome)=>med.push({f:'cmd',k,t,nome,on:true,date:null});[1,10,25,50,100,150,200,300,400,500].filter(c=>runs.length>=c).forEach(c=>cmd(c===1?'1ª':String(c),c===1?'corrida':'corridas',c+'ª corrida'));const her=(k,nome)=>med.push({f:'fe2',k,t:'km',nome,on:true,date:null});if(maxd>=5000)her('5','5 km');if(maxd>=10000)her('10','10 km');if(maxd>=21097)her('21','Meia maratona');if(maxd>=42195)her('42','Maratona');
   // (as conquistas em texto solto, sem escudo, saíram: apareciam como escudo vazio, Igor 22/12/2026)
   const tdo=(TD||[]).find(x=>x.u.id===id),ord=[...runs].sort((a,b)=>String(b.date).localeCompare(String(a.date))),dd=x=>fmtD(x)+'/'+x.slice(2,4);
-  let h=`${perfCab({hd:`<b>Perfil</b><button class="sgp" onclick="pessoaMenu('${sid(id)}')" aria-label="Mais opções">${IC_DOTS}</button><button class="b sm" onclick="closeSheet()">✕</button>`,id,nome:frNome(id),pic:frPic(id),perfil:u&&u.perfil,nv,runs:runs.length,tot,sq:seqRuns(runs),sub:u&&u.perfil&&u.perfil.loc?esc(u.perfil.loc):eAmigo?'Amigo':sigo?'Seguindo':'',seg:sn.s,sgd:sn.g})}<div class="sgx">${btnAmizade(id,`openPerfilAmigo('${sid(id)}')`,'sgb big')}</div>`;
+  let h=`${perfCab({hd:`<b>Perfil</b><button class="sgp" onclick="pessoaMenu('${sid(id)}')" aria-label="Mais opções">${IC_DOTS}</button><button class="b sm" onclick="closeSheet()">✕</button>`,id,nome:frNome(id),pic:frPic(id),perfil:u&&u.perfil,nv,runs:runs.length,tot,sq:seqRuns(runs),sub:u&&u.perfil&&u.perfil.loc?esc(u.perfil.loc):eAmigo?'Amigo':sigo?'Seguindo':'',seg:sn.s,sgd:sn.g})}<div class="sgx">${btnAmizade(id,`openPerfilAmigo('${sid(id)}')`,'sgb big')}${eAmigo&&temConta()?(o=>o?`<button class="sgb big" onclick="openDuelo('${sid(o.id)}')">Ver duelo</button>`:`<button class="sgb big" onclick="duNovo('${sid(id)}')">Desafiar</button>`)(DU.L.find(o=>(o.a===id||o.b===id)&&['conv','pend','ativo'].includes(duEstado(o)))):''}</div>`;
   if(!u)h+=`<p class="empty" style="color:var(--txt)">${esc(frNome(id))} ainda não publicou o perfil (ou deixou o perfil fechado). Quando abrir o app atualizado, as corridas aparecem aqui sozinhas.</p>`;
   else if(!runs.length)h+=`<p class="empty" style="color:var(--txt)">${esc(frNome(id))} ainda não tem corridas no app. Assim que registrar a primeira, ela aparece aqui.</p>`;
   else{
@@ -8770,7 +8908,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-23m'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-23n'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -8820,6 +8958,7 @@ async function notifRefresh(force){
     bonusTemporada();
     try{ajustaLongoes()}catch(x){lgErro(x)}
     try{tenSync();tenAvisos()}catch(x){lgErro(x)}
+    try{await duNotifs(B)}catch(x){lgErro(x)}
     // treinos novos e desafios concluídos
     {const corridas=D.acts.filter(a=>isRun(a)&&!isMk(a)),lim=ymd(addD(TODAY(),-10));
      const baseAct=semAct;
@@ -8938,6 +9077,7 @@ window.ntGo=id=>{const i=NT.items.find(x=>x.id===id);if(i&&!i.lido){i.lido=1;ntS
   if(g.k==='soc'&&g.dono===CFG.athlete&&/^med-/.test(String(g.act||'')))return ntMed(String(g.act).slice(4),String(i.id).split(':').pop());
   if(g.k==='disp'){go('ini');return openBlk('disp')}
   if(g.k==='tenis')return openTenis();
+  if(g.k==='duelo')return g.id?openDuelo(g.id):openDuelos();
   if(g.k==='ciclo'){const L=ciclosLista(),j=L.findIndex(c=>c.atual);return j>=0?openCicloRel(j):go('ini')}
   if(g.k==='med')return ntMed(g.id,g.de);
   if(g.k==='comp'&&g.g)return mapaFoco(g,i);
