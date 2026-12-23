@@ -7393,7 +7393,7 @@ window.medSobeFotos=id=>{medMenuF();const inp=document.createElement('input');in
   inp.onchange=async()=>{const L=medsGet(),i=L.findIndex(x=>x.id===id);if(i<0)return;const ja=(L[i].ph||[]).slice();
     const fs=[...inp.files].slice(0,Math.max(0,3-ja.length));if(!fs.length)return toast('Cada medalha guarda até 3 fotos. Remova uma para pôr outra.',3600);
     toast('Preparando as fotos…',2000);
-    for(const f of fs){try{ja.push(await medImgDe(f,640,.7,13800))}catch(e){toast('Não consegui usar uma das fotos.',3000)}}
+    for(const f of fs){try{ja.push(await medImgDe(f,640,.7,13800))}catch(e){toast(medImgErro(e,f),4200)}}
     L[i]={...L[i],ph:ja};medSalva(L);window._medL={eu:L};medAbre('eu',i);render()};inp.click()};
 window.medTiraFoto=(id,j)=>{const L=medsGet(),i=L.findIndex(x=>x.id===id);if(i<0)return;const ph=(L[i].ph||[]).filter((_,x)=>x!==j);L[i]={...L[i],ph:ph.length?ph:undefined};medSalva(L);window._medL={eu:L};document.querySelectorAll('.mpg-lb').forEach(e=>e.remove());medAbre('eu',i)};
 window.medFoto=(k,i,j)=>{const m=((window._medL||{})[k]||[])[i],s=m&&m.ph&&m.ph[j];if(!s||!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s))return;
@@ -7643,14 +7643,27 @@ window.medSalvaForm=async()=>{
 // ---- pedidos de medalha em estilo de jogo (feitos à mão pelo administrador por enquanto) ----
 const ADMIN_ID='i504491',souAdmin=()=>CFG.athlete===ADMIN_ID;
 const medApi=async b=>{const r=await fetch(PUBURL+'/medalha',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),...b})});return r.json().catch(()=>null)};
-function medImgDe(file,max,q0,cap){return new Promise((ok,er)=>{const url=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(url);er(new Error('foto'))};
-  im.onload=()=>{let S=Math.min(1,max/Math.max(im.naturalWidth,im.naturalHeight)),u='';for(let k=0;k<6;k++){const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*S);c.height=Math.round(im.naturalHeight*S);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
-      let q=q0;u=c.toDataURL('image/jpeg',q);while(u.length>cap&&q>.45){q-=.07;u=c.toDataURL('image/jpeg',q)}if(u.length<=cap)break;S*=.8}
-    URL.revokeObjectURL(url);u.length<=cap?ok(u):er(new Error('grande'))};im.src=url})}
+// abre a foto: primeiro como imagem comum (respeita a rotação do celular); se o navegador não abrir (HEIC do app Arquivos, por exemplo), tenta pelo createImageBitmap
+function medDecod(file){return new Promise((ok,er)=>{const url=URL.createObjectURL(file),im=new Image();
+  im.onload=()=>{ok(im);setTimeout(()=>URL.revokeObjectURL(url),2000)};
+  im.onerror=async()=>{URL.revokeObjectURL(url);try{if(!window.createImageBitmap)throw 0;ok(await createImageBitmap(file))}catch(e){er(new Error('abrir'))}};im.src=url})}
+// reduz até caber em 'cap' (o servidor guarda foto de medalha com até 14 mil caracteres): diminui a qualidade e o tamanho em passos, sem desistir cedo (23/12/2026)
+async function medImgDe(file,max,q0,cap){
+  const im=await medDecod(file),W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;if(!W||!H)throw new Error('abrir');
+  let S=Math.min(1,max/Math.max(W,H)),u='';
+  for(let k=0;k<16;k++){const c=document.createElement('canvas');c.width=Math.max(8,Math.round(W*S));c.height=Math.max(8,Math.round(H*S));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+    let q=q0;u=c.toDataURL('image/jpeg',q);while(u.length>cap&&q>.32){q-=.08;u=c.toDataURL('image/jpeg',q)}
+    c.width=c.height=0; // libera a memória do canvas (o iPhone tem limite)
+    if(u.length<=cap&&u.startsWith('data:image/jpeg'))break;if(Math.max(W,H)*S<90)break;S*=.85}
+  try{if(im.close)im.close()}catch(e){}
+  if(u.length<=cap&&u.startsWith('data:image/jpeg'))return u;
+  throw new Error(u.startsWith('data:image/jpeg')?'grande':'formato')}
+const medImgErro=(e,f)=>{lgErro(new Error('foto da medalha: '+(e&&e.message)+' · '+((f&&f.type)||'sem tipo')+' · '+Math.round(((f&&f.size)||0)/1024)+' KB'));
+  return e&&e.message==='abrir'?'Não consegui abrir essa foto. Se ela estiver só no iCloud, abra no app Fotos antes, ou tente outra.':'Não consegui preparar essa foto. Tente outra.'};
 window.medPickPedido=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
   inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
     if(souAdmin()){try{window._medPronta=await medTiraFundo(f);window._medFoto='';window._medImg='';medPrev()}catch(e){toast('Não consegui usar essa imagem.',3000)}return}
-    try{window._medFoto=await medImgDe(f,1100,.82,220000);window._medImg='';medPrev()}catch(e){toast('Não consegui abrir essa foto.',3000)}};inp.click()};
+    try{window._medFoto=await medImgDe(f,1100,.82,220000);window._medImg='';medPrev()}catch(e){toast(medImgErro(e,f),4200)}};inp.click()};
 // confere os pedidos: o dono vê quando ficou pronto; o administrador vê pedidos novos
 async function medSync(B){
   B.mp=B.mp||[];let mud=false;
@@ -8613,7 +8626,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-23a'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-23b'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
