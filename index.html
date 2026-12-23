@@ -153,7 +153,7 @@ svg.ch{width:100%;display:block}
 .feel{display:flex;gap:6px}
 .feel button{flex:1;min-height:44px;background:var(--cell);border:1px solid var(--line);border-radius:6px;font-family:var(--m);color:var(--dim)}
 .feel button.on{border-color:var(--blue);color:var(--blue);background:var(--sel)}
-.map{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}.map .mimg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}.map span{position:absolute;right:6px;bottom:3px;z-index:2;font-size:8px;color:var(--dim2);letter-spacing:.02em}
+.map .zptag{position:absolute;bottom:8px;left:8px;z-index:3;font-size:11px;font-weight:600;padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.62);color:#fff;pointer-events:none}.map{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}.map .mimg{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}.map span{position:absolute;right:6px;bottom:3px;z-index:2;font-size:8px;color:var(--dim2);letter-spacing:.02em}
 #recfab{position:absolute;z-index:8;right:16px;bottom:calc(74px + env(safe-area-inset-bottom));height:58px;min-width:58px;border-radius:29px;background:var(--glass);border:1px solid var(--blue);display:none;align-items:center;justify-content:center;gap:9px;padding:0 17px;box-shadow:0 6px 22px rgba(0,0,0,.7)}
 #recfab.on{display:flex}#recfab i{width:20px;height:20px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(224,68,47,.22);flex:none}
 #recfab span{display:none;font-family:var(--m);font-size:14px;color:var(--hi);font-weight:600}#recfab.live{right:auto;left:50%;transform:translateX(-50%)}#recfab.live span{display:inline}#recfab.live i{animation:pl 1.2s infinite}@keyframes pl{50%{opacity:.3}}
@@ -2445,15 +2445,22 @@ function vigiaMapa(m,refaz){let f=0,ok=0;m.on('error',e=>{if(e&&(e.tile||e.sourc
 const rotaGeo=(tr,ll)=>{const g=tr&&tr.mg;if(!Array.isArray(g)||!g.length)return {type:'LineString',coordinates:ll};const S=[];let a=0;for(const i of [...g,ll.length]){if(i>a){const s=ll.slice(a,i);if(s.length>1)S.push(s)}a=i}return S.length?{type:'MultiLineString',coordinates:S}:{type:'LineString',coordinates:ll}};
 // corrida publicada antes de 23d (sem mg): acha os saltos da zona de privacidade pela distância entre pontos (passo muito maior que o normal) e corta a linha ali (23/12/2026)
 const mgSaltos=m=>{if(!Array.isArray(m)||m.length<6)return null;const d=[];for(let i=1;i<m.length;i++)d.push(dM(m[i-1],m[i]));const s=[...d].sort((a,b)=>a-b),lim=Math.max(4*s[s.length>>1],250),g=[];d.forEach((v,i)=>{if(v>lim&&i>0&&i<d.length-1)g.push(i+1)});return g.length?g.slice(0,20):null};
+// trecho do MEU trajeto que os outros não veem (começo/fim dentro da zona de privacidade): eu vejo em cinza, como no Strava (23/12/2026)
+let _zpC=null;
+function zpOcul(tr){try{if(!tr||tr.length<6||!pubOn()||!D||!D.acts)return null;const k=(D.at||'')+'|'+JSON.stringify(LS.get('zpriv',null));if(!_zpC||_zpC.k!==k)_zpC={k,Z:zpZonas()};const Z=_zpC.Z;if(!Z.length)return null;
+  const i0=tr.findIndex(p=>zpFora(p,Z));let i1=tr.length-1;while(i1>=0&&!zpFora(tr[i1],Z))i1--;if(i0<0||i1<=i0)return {i0:0,i1:-1,t:'Trajeto oculto para os outros'};
+  if(i0===0&&i1===tr.length-1)return null;return {i0,i1,t:i0>0&&i1<tr.length-1?'Início e final ocultos':i0>0?'Início oculto':'Final oculto'}}catch(e){return null}}
+const zpTag=(el,o)=>{el.querySelectorAll('.zptag').forEach(x=>x.remove());if(o)el.insertAdjacentHTML('beforeend',`<div class="zptag">${o.t}</div>`)};
 const mgAnexa=L=>{for(const u of L||[])for(const r of u.runs||[])if(Array.isArray(r.map)){const g=Array.isArray(r.mg)?r.mg:mgSaltos(r.map);if(g)r.map.mg=g}return L};
-function rotaSimples(el,tr){if(!tr||tr.length<2||!el.isConnected)return;el.querySelectorAll('.mimg,.rsvg').forEach(x=>x.remove());
+function rotaSimples(el,tr,zo){if(!tr||tr.length<2||!el.isConnected)return;el.querySelectorAll('.mimg,.rsvg').forEach(x=>x.remove());
   const W=el.clientWidth||300,H=+el.dataset.h||190,kx=Math.cos(tr[0][0]*Math.PI/180),pl=MAPPOLY[el.dataset.map],P=tr.map(q=>[q[1]*kx,-q[0]]);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
   P.forEach(p=>{x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1])});
   const pd=26,s=Math.min((W-2*pd)/Math.max(x1-x0,1e-9),(H-2*pd)/Math.max(y1-y0,1e-9)),ox=(W-(x1-x0)*s)/2,oy=(H-(y1-y0)*s)/2,T=p=>[(p[0]-x0)*s+ox,(p[1]-y0)*s+oy],Q=P.map(T);
   if(pl){const cor=MAPCOR[el.dataset.map]||'#4a9eff',d=pl.map(poly=>poly.map(ring=>ring.map((q,i)=>{const t=T([q[0]*kx,-q[1]]);return (i?'L':'M')+t[0].toFixed(1)+' '+t[1].toFixed(1)}).join('')+'Z').join('')).join('');
     el.insertAdjacentHTML('afterbegin',`<svg class="rsvg" viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%"><path d="${d}" fill="${cor}" fill-opacity=".45" fill-rule="evenodd" stroke="${cor}" stroke-width="2.2" stroke-linejoin="round"/></svg>`);return}
   const mg=new Set(tr.mg||[]),d=Q.map((p,i)=>(i&&!mg.has(i)?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''),a=Q[0],b=Q[Q.length-1];
-  el.insertAdjacentHTML('afterbegin',`<svg class="rsvg" viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%"><path d="${d}" fill="none" stroke="${TM[TEMA()].sob}" stroke-opacity=".6" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#4a9eff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${el.dataset.sp?'':`<circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#fff" stroke="#4a9eff" stroke-width="2.5"/><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="#4a9eff" stroke="#fff" stroke-width="2.5"/>`}</svg>`)}
+  const dv=zo?Q.slice(zo.i0,zo.i1+1).map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(''):d;
+  el.insertAdjacentHTML('afterbegin',`<svg class="rsvg" viewBox="0 0 ${W} ${H}" style="position:absolute;inset:0;width:100%;height:100%"><path d="${d}" fill="none" stroke="${TM[TEMA()].sob}" stroke-opacity=".6" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>${zo?`<path d="${d}" fill="none" stroke="#8d939c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>`:''}<path d="${dv}" fill="none" stroke="#4a9eff" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${el.dataset.sp?'':`<circle cx="${a[0]}" cy="${a[1]}" r="5" fill="#fff" stroke="#4a9eff" stroke-width="2.5"/><circle cx="${b[0]}" cy="${b[1]}" r="5" fill="#4a9eff" stroke="#fff" stroke-width="2.5"/>`}</svg>`)}
 function mlLoad(){
   const t=TEMA(),T=TM[t];_ml=_ml||{};
   if(_ml[t])return _ml[t];
@@ -2480,7 +2487,8 @@ function drawMaps(){
     if(el.closest('#feed')){const r=el.getBoundingClientRect();if(r.top>innerHeight*2||r.bottom<-innerHeight)return} // no Feed só desenha o mapa de quem está perto da tela
     // só tira a foto do mapa com o cartão visível e no tamanho certo; escondido (outra aba) tenta de novo depois
     const W=el.clientWidth;if(W<40)return;
-    el.classList.add('ok');const id=el.dataset.map,key=id+'_'+el.dataset.h+(el.dataset.sp?'s':'')+TEMA(),tr=(AX[id]||{}).map||MAPTR[id],pl=MAPPOLY[id],pd=+el.dataset.pad||0;
+    el.classList.add('ok');const id=el.dataset.map,key=id+'_'+el.dataset.h+(el.dataset.sp?'s':'')+TEMA(),tr=(AX[id]||{}).map||MAPTR[id],pl=MAPPOLY[id],pd=+el.dataset.pad||0,zo=!pl&&AX[id]&&AX[id].map===tr?zpOcul(tr):null;
+    zpTag(el,el.dataset.sp||W<200?null:zo);
     if(!tr||(MAPIMG[key]&&Math.abs(MAPIMG[key].w-W)<=4))return;
     el.querySelectorAll('.mimg').forEach(x=>x.remove());
     dqAdd(async fim=>{
@@ -2493,7 +2501,7 @@ function drawMaps(){
       const refazRota=(why)=>{if(feito++)return;clearInterval(vig);if(el.isConnected)mapDiag('cartão: '+(why||'falhou'));try{m.remove()}catch(e){lgErro(e)}box.remove();fim();if(!el.isConnected)return;
         if(document.hidden){el.classList.remove('ok');return} // aba escondida não desenha o mapa: não é falha, tenta de novo depois
         if(!el.dataset.fb){el.dataset.fb=1;if(++_falhaG>=3&&!MLFB){MLFB=true;LS.set('mlfb',Date.now());_ml={}} // um cartão lento não derruba o mapa do app inteiro: só a partir da 3ª falha
-          el.classList.remove('ok');drawMaps()}else rotaSimples(el,tr)};
+          el.classList.remove('ok');drawMaps()}else rotaSimples(el,tr,zo)};
       const tmo=setTimeout(()=>refazRota('tempo esgotado'),9000);
       // o cartão saiu da tela (fechou a ficha, trocou de aba): larga o mapa na hora e libera a vaga na fila
       const vig=setInterval(()=>{if(el.isConnected||feito)return;feito=1;clearInterval(vig);clearTimeout(tmo);try{m.remove()}catch(e){lgErro(e)}box.remove();fim()},400);
@@ -2502,11 +2510,14 @@ function drawMaps(){
         if(pl){const cor=MAPCOR[id]||'#4a9eff';m.addSource('pg',{type:'geojson',data:{type:'Feature',geometry:{type:'MultiPolygon',coordinates:pl}}});
           m.addLayer({id:'pg0',type:'fill',source:'pg',paint:{'fill-color':cor,'fill-opacity':.45}});m.addLayer({id:'pg1',type:'line',source:'pg',layout:{'line-join':'round'},paint:{'line-color':cor,'line-width':2.2}})}
         else{
-        m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:rotaGeo(tr,ll)}});
+        const vis=zo?ll.slice(zo.i0,zo.i1+1):ll;
+        if(zo)m.addSource('rtz',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:ll}}});
+        if(vis.length>1)m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:zo?{type:'LineString',coordinates:vis}:rotaGeo(tr,ll)}});
         if(!el.dataset.sp)m.addSource('pt',{type:'geojson',data:{type:'FeatureCollection',features:[ll[0],ll[ll.length-1]].map((c,i)=>({type:'Feature',properties:{f:i},geometry:{type:'Point',coordinates:c}}))}});
         const lay={'line-join':'round','line-cap':'round'};
-        m.addLayer({id:'rt0',type:'line',source:'rt',layout:lay,paint:{'line-color':TM[TEMA()].sob,'line-opacity':.6,'line-width':7}});
-        m.addLayer({id:'rt1',type:'line',source:'rt',layout:lay,paint:{'line-color':'#4a9eff','line-width':3.5}});
+        m.addLayer({id:'rt0',type:'line',source:zo?'rtz':'rt',layout:lay,paint:{'line-color':TM[TEMA()].sob,'line-opacity':.6,'line-width':7}});
+        if(zo)m.addLayer({id:'rtz1',type:'line',source:'rtz',layout:lay,paint:{'line-color':'#8d939c','line-width':3.5}});
+        if(vis.length>1)m.addLayer({id:'rt1',type:'line',source:'rt',layout:lay,paint:{'line-color':'#4a9eff','line-width':3.5}});
         if(!el.dataset.sp)m.addLayer({id:'pt',type:'circle',source:'pt',paint:{'circle-radius':5,'circle-color':['case',['==',['get','f'],0],'#fff','#4a9eff'],'circle-stroke-width':2.5,'circle-stroke-color':['case',['==',['get','f'],0],'#4a9eff','#fff']}});
         }
         m.once('idle',()=>{clearTimeout(tmo);if(feito)return;if(mapaRuim(m,falhas))return refazRota('blocos do mapa não chegaram');
@@ -2514,7 +2525,7 @@ function drawMaps(){
           feito=1;clearInterval(vig);MAPIMG[key]={src:m.getCanvas().toDataURL('image/png'),w:W};m.remove();box.remove();fim();
           if(!el.isConnected)return;const im=new Image();im.className='mimg';im.alt='';im.src=MAPIMG[key].src;el.prepend(im)});
       });
-    }catch(e){mapDiag('cartão: '+(e&&e.message||'erro'));el.classList.add('err');rotaSimples(el,tr);fim()}
+    }catch(e){mapDiag('cartão: '+(e&&e.message||'erro'));el.classList.add('err');rotaSimples(el,tr,zo);fim()}
     },el);
   });
 }
@@ -4623,7 +4634,7 @@ window.hmPlay=()=>{
     if(A.f<1)A.raf=requestAnimationFrame(passo);else{A.raf=0;hmParar(0);try{m.setPaintProperty('rt1','line-opacity',1);m.getSource('rp').setData({type:'Feature',geometry:{type:'LineString',coordinates:[]}});m.getSource('mvs').setData({type:'FeatureCollection',features:[]})}catch(e){lgErro(e)}}
   };
   A.raf=requestAnimationFrame(passo)};
-function liveMap(el,tr){
+function liveMap(el,tr,own){
   if(!el||!tr||tr.length<2||typeof maplibregl==='undefined')return;
   dqAdd(async fim=>{let m=null,box=null,vig=null,ok=0;
     const solta=()=>{clearInterval(vig);try{m&&m.remove()}catch(e){lgErro(e)}if(box)box.remove();if(_hm===m){_hm=null;if(_hmA&&_hmA.m===m){cancelAnimationFrame(_hmA.raf);_hmA=null}}};
@@ -4635,12 +4646,16 @@ function liveMap(el,tr){
       try{m.touchZoomRotate.disableRotation()}catch(e){lgErro(e)}
       vig=setInterval(()=>{if(!el.isConnected){solta();if(!ok)fim()}},500);
       const tmo=setTimeout(()=>{if(!ok){solta();fim()}},10000);
+      const zo=own?zpOcul(tr):null;zpTag(el,zo);
       m.on('load',()=>{
-        m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:rotaGeo(tr,ll)}});
+        const vis=zo?ll.slice(zo.i0,zo.i1+1):ll;
+        if(zo)m.addSource('rtz',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:ll}}});
+        if(vis.length>1)m.addSource('rt',{type:'geojson',data:{type:'Feature',geometry:zo?{type:'LineString',coordinates:vis}:rotaGeo(tr,ll)}});
         m.addSource('pt',{type:'geojson',data:{type:'FeatureCollection',features:[ll[0],ll[ll.length-1]].map((c,i)=>({type:'Feature',properties:{f:i},geometry:{type:'Point',coordinates:c}}))}});
         const lay={'line-join':'round','line-cap':'round'};
-        m.addLayer({id:'rt0',type:'line',source:'rt',layout:lay,paint:{'line-color':TM[TEMA()].sob,'line-opacity':.6,'line-width':7}});
-        m.addLayer({id:'rt1',type:'line',source:'rt',layout:lay,paint:{'line-color':'#4a9eff','line-width':3.5}});
+        m.addLayer({id:'rt0',type:'line',source:zo?'rtz':'rt',layout:lay,paint:{'line-color':TM[TEMA()].sob,'line-opacity':.6,'line-width':7}});
+        if(zo)m.addLayer({id:'rtz1',type:'line',source:'rtz',layout:lay,paint:{'line-color':'#8d939c','line-width':3.5}});
+        if(vis.length>1)m.addLayer({id:'rt1',type:'line',source:'rt',layout:lay,paint:{'line-color':'#4a9eff','line-width':3.5}});
         m.addLayer({id:'pt',type:'circle',source:'pt',paint:{'circle-radius':5,'circle-color':['case',['==',['get','f'],0],'#fff','#4a9eff'],'circle-stroke-width':2.5,'circle-stroke-color':['case',['==',['get','f'],0],'#4a9eff','#fff']}});
         m.addSource('rp',{type:'geojson',data:{type:'Feature',geometry:{type:'LineString',coordinates:[]}}});
         m.addSource('mvs',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
@@ -4679,7 +4694,7 @@ window.openAct=async id=>{
   if(isRun(a)&&!isMk(a))h+=`<div id="fb-card">${fbCard(id)}</div>`;
   if(isRun(a))h+=`<div class="coach" style="margin-top:14px"><b>COACH // LEITURA</b>${esc(coachLast(a))}</div>`;
   if(a.gpx&&isMan(a))h+=`<div class="card alert" style="margin-top:12px"><div class="lbl bad">AINDA NÃO ESTÁ NO INTERVALS</div><p class="empty" style="margin-top:4px">Esta corrida foi gravada no celular, mas o envio falhou. Ela já conta aqui no app.</p><button class="b pri full" style="margin-top:8px" onclick="resendGpx('${a.id}')">Enviar ao Intervals</button></div>`;
-  h+='</div>';openSheet(h,1,'a:'+id);$('#sheet').classList.add('hero');if(x.map)liveMap($('#sbox .hm .map'),x.map);$('#sbox').dataset.act=id;if(isRun(a)&&!isMk(a))juntosLoad([CFG.athlete+':'+id]);fotosPede(CFG.athlete,()=>{if($('#sbox').dataset.act===id)openAct(id)});
+  h+='</div>';openSheet(h,1,'a:'+id);$('#sheet').classList.add('hero');if(x.map)liveMap($('#sbox .hm .map'),x.map,1);$('#sbox').dataset.act=id;if(isRun(a)&&!isMk(a))juntosLoad([CFG.athlete+':'+id]);fotosPede(CFG.athlete,()=>{if($('#sbox').dataset.act===id)openAct(id)});
 };
 // histórico das janelas: quem vem de outra janela (próximo treino → editar, corrida → compartilhar) volta para ela com a setinha
 const SHH=[];let SHP=null,SHL=null,SHBACK=0,SHT=0;
@@ -5892,12 +5907,14 @@ const pubEnxuto=L=>L.map(u=>({...u,runs:(u.runs||[]).map((r,i)=>i<15?r:{...r,map
 // full=1 (só para o território): tira 200 m do começo e do fim. Sem full (trajeto mostrado/publicado): percurso COMPLETO, do começo ao fim, reduzido a até 80 pontos (Igor, 11/12/2026)
 // ZONA DE PRIVACIDADE (Igor, 22/12/2026; desde 23/12 o trajeto só perde o começo e o fim dentro da zona): para os outros, some o trajeto e o pedaço das áreas dentro de um círculo em volta de onde a pessoa costuma
 // sair (casa, trabalho). O app acha o lugar sozinho: onde 3 ou mais começos/fins de corrida (de 2 corridas ou mais) caem a menos de 200 m.
-// O centro guardado já vem deslocado 40 a 120 m ao acaso (a casa de verdade nunca é guardada), então o "buraco" não aponta a porta.
+// O centro guardado já vem deslocado 20 a 50 m ao acaso (até 22/12: 40 a 120 m) (a casa de verdade nunca é guardada), então o "buraco" não aponta a porta.
 // Enquanto a pessoa tem menos de 6 corridas com GPS, o começo e o fim de cada corrida também ficam escondidos (ainda não deu para achar a casa).
 // A própria pessoa vê tudo completo; o tamanho escondido das áreas vai junto (hz) e conta no placar.
-const ZP_R=[250,400,600];
-function zpCfg(){const c=LS.get('zpriv',null)||{};return {on:c.on!==false,r:ZP_R.includes(c.r)?c.r:250,z:Array.isArray(c.z)?c.z.filter(z=>z&&isFinite(z.lat)&&isFinite(z.lng)):[],s:c.s||''}}
-function zpDesloca(lat,lng,u1,u2){const ang=u1*2*Math.PI,d=40+u2*80;return {lat:lat+d*Math.cos(ang)/111320,lng:lng+d*Math.sin(ang)/(111320*Math.cos(lat*Math.PI/180))}}
+// 23g (Igor, 23/12/2026): cortava demais. Padrão 150 m e centro deslocado só 20 a 50 m: some no máximo uns 200 m do começo e do fim, perto do Strava.
+// v:2 = já no tamanho novo. Quem estava no padrão antigo (250) passa para 150 e os lugares são achados de novo com o deslocamento menor.
+const ZP_R=[150,250,400,600];
+function zpCfg(){const c=LS.get('zpriv',null)||{},v2=c.v===2;return {on:c.on!==false,r:v2&&ZP_R.includes(c.r)?c.r:(c.r===400||c.r===600?c.r:150),z:v2&&Array.isArray(c.z)?c.z.filter(z=>z&&isFinite(z.lat)&&isFinite(z.lng)):[],s:c.s||'',v:2}}
+function zpDesloca(lat,lng,u1,u2){const ang=u1*2*Math.PI,d=20+u2*30;return {lat:lat+d*Math.cos(ang)/111320,lng:lng+d*Math.sin(ang)/(111320*Math.cos(lat*Math.PI/180))}}
 const zpHash=t=>{let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967296};
 function zpZonas(){
   const c=zpCfg();if(!c.on)return [];
@@ -5911,7 +5928,7 @@ function zpZonas(){
     const lat=best.reduce((t,f)=>t+f.p[0],0)/best.length,lng=best.reduce((t,f)=>t+f.p[1],0)/best.length;
     E.forEach(f=>{if(dM(f.p,[lat,lng])<=c.r+200)usado.add(f)}); // tudo em volta já está coberto: não nasce outra zona colada nesta
     if(!c.z.some(z=>dM([z.lat,z.lng],[lat,lng])<=c.r+250)&&c.z.length<3){c.z.push(zpDesloca(lat,lng,Math.random(),Math.random()));mud=true}}
-  if(mud)LS.set('zpriv',{on:c.on,r:c.r,z:c.z,s:c.s});
+  if(mud||LS.get('zpriv',{}).v!==2)LS.set('zpriv',{on:c.on,r:c.r,z:c.z,s:c.s,v:2});
   const Z=c.z.map(z=>({lat:z.lat,lng:z.lng,r:c.r}));
   if(runs.length<6)E.forEach(e=>{const o=zpDesloca(e.p[0],e.p[1],zpHash(e.id+c.s+e.p),zpHash(c.s+e.id+'b'));Z.push({lat:o.lat,lng:o.lng,r:c.r})});
   return Z}
@@ -5967,7 +5984,7 @@ async function publishMine(force,entrar){
   const ZP=zpZonas(),zsig=ZP.map(z=>z.lat.toFixed(4)+','+z.lng.toFixed(4)+','+z.r).join(';'); // zona de privacidade: o que vai para os outros sai sem o trecho perto de casa
   const mxHr=maxHr(),runs=D.acts.filter(a=>isRun(a)&&!isMan(a)&&PRIV[a.id]!=='e').slice(0,150).map((a,i)=>{const x=AX[a.id]||{};return {id:a.id,...(i<20?{x:xDe(a,x,mxHr)}:{}),date:a.date.slice(0,16),name:String(a.name||'').slice(0,60),dist:Math.round(a.dist||0),mov:a.mov,best:bestsOf(a,x.best),...(()=>{const zm=x.map?zpMapa(x.map,ZP):null;return {map:zm,...(zm&&zm.mg?{mg:zm.mg}:{})}})(),dev:devNome(a).slice(0,40),...(PRIV[a.id]==='a'?{v:'a'}:{})}});
   const foto=await fotoMini();
-  let terr=compete?meusLacos(true).slice(0,160).map(({id,...z})=>z):[],hz=0;const cor=minhaCor(),xp=meuXp(),sig='dv12|'+zsig+'|'+(compete?'c':'p')+'|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
+  let terr=compete?meusLacos(true).slice(0,160).map(({id,...z})=>z):[],hz=0;const cor=minhaCor(),xp=meuXp(),sig='dv13|'+zsig+'|'+(compete?'c':'p')+'|'+locTxt(D.athlete)+'|'+(feedAbertoOn()?'f1':'f0')+JSON.stringify(PRIV)+JSON.stringify(LS.get('perfil',null))+medsSig()+'|s'+(FR.seg||[]).length+'.'+(FR.fol||[]).length+'|'+runs.length+'|'+(runs[0]&&runs[0].id)+'|'+runs.reduce((s,r)=>s+r.dist,0)+'|m'+runs.filter(r=>r.map).length+'.'+runs.filter(r=>r.x).length+'|'+foto.length+'|'+xp+'|'+cor+'|'+terr.length+'|'+(terr[0]?terr[0].d:'');
   if(!force&&sig===LS.get('pubh',''))return;
   if(terr.length){const zt=zpTerr(terr,ZP);terr=zt.terr;hz=zt.hz}
   while(terr.length&&JSON.stringify({runs,terr,foto,m:medsPub()}).length>640000)terr.pop();
@@ -6868,7 +6885,7 @@ window.openCompCfg=first=>{
   $('#sbox').dataset.terr='';
 };
 window.zpSet=async o=>{
-  const c=zpCfg();if('on' in o)c.on=!!o.on;if(o.r)c.r=o.r;if(o.limpa)c.z=[];LS.set('zpriv',{on:c.on,r:c.r,z:c.z,s:c.s});LS.set('pubh','');
+  const c=zpCfg();if('on' in o)c.on=!!o.on;if(o.r)c.r=o.r;if(o.limpa)c.z=[];LS.set('zpriv',{on:c.on,r:c.r,z:c.z,s:c.s,v:2});LS.set('pubh','');
   if(o.limpa)zpZonas();
   if($('#sheet').classList.contains('on'))openCompCfg();
   try{await publishMine(1);toast(c.on?'ZONA DE PRIVACIDADE ATUALIZADA':'ZONA DE PRIVACIDADE DESLIGADA')}catch(e){toast('SEM CONEXÃO COM O SERVIDOR // '+e.message,3500)}};
@@ -8644,7 +8661,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-23f'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-23g'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
