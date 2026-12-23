@@ -2020,11 +2020,19 @@ window.mudaDataProva=()=>{if(!PF||!PF.obj)return;const M=metaDe(PF),mn=ymd(addD(
   openSheet(`<div class="hd"><b>Data da prova</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <p class="obp" style="margin-top:0">${esc(M.n)}${M.data?' · hoje marcada para '+esc(fmtD(M.data)):''}</p>
   <label class="meta obf">Nova data<input id="mdp" class="inp" type="date" min="${mn}" value="${M.data&&M.data>=mn?M.data:''}"></label>
-  <p class="meta" style="margin-top:10px;line-height:1.5">O plano é refeito a partir de amanhã, com o que você correu de verdade. O ciclo atual fecha hoje e o relatório dele fica guardado.</p>
-  <button class="b pri full" style="margin-top:14px" onclick="mudaDataOk()">Refazer o plano</button>`,1)};
+  <p class="meta" style="margin-top:10px;line-height:1.5">Continua o mesmo ciclo. Os treinos que já passaram ficam como estão, e os próximos são recalculados até a nova data, com o que você correu de verdade.</p>
+  <button class="b pri full" style="margin-top:14px" onclick="mudaDataOk()">Continuar</button>`,1)};
 window.mudaDataOk=()=>{const v=($('#mdp')||{}).value||'';if(!v)return toast('Escolha a nova data');if(v<ymd(addD(TODAY(),8)))return toast('A data da prova precisa ser daqui a mais de uma semana',3500);
   openCiclo(1);const a=CIC.a;if(!a||!PF)return;a.meta='x';a.obj={...PF.obj,data:v};a.dias=PF.dias.slice();a.longo=PF.longo;a.vol='manter';
-  CIC.i=CIPASSOS_M.indexOf('vol')+1;ciRender()};
+  CIC.data=1;CIC.i=CIPASSOS_M.indexOf('vol')+1;ciRender()};
+// mudar só a data da prova (Igor, 23/12/2026): o MESMO ciclo continua. Por dentro o plano até hoje fica guardado (prev com cont:1) e o de amanhã em diante
+// é refeito até a nova data, mas a lista de ciclos junta os dois pedaços num ciclo só, com o mesmo número e sem relatório de ciclo fechado.
+window.mudaDataFim=()=>{const old=PF;if(!old||!CIC.a)return;const pf=cicloPF(CIC.a);if(termoFalta(pf))return toast('Aceite o termo de responsabilidade para continuar',3500);delete pf.notas;
+  pf.ciclo=old.ciclo||1;const u=pf.prev&&pf.prev[pf.prev.length-1];if(u&&u.inicio===old.inicio)u.cont=1;
+  pf.dataMud=[...(old.dataMud||[]),{em:ymd(TODAY()),de:(old.obj&&old.obj.data)||null,para:pf.obj&&pf.obj.data}].slice(-10);
+  PF=pf;LS.set('pf',PF);const M=metaDe(PF),P=genPlan(PF);
+  if(M&&M.d){const L=metas().filter(x=>x.id!=='plano');const ini0=(()=>{let i=PF.inicio;for(let k=(PF.prev||[]).length-1;k>=0&&PF.prev[k].cont;k--)i=PF.prev[k].inicio;return i})();L.push({id:'plano',tipo:'corrida',nome:M.n.toUpperCase(),dist:M.dist,...(M.alvo?{tempo:M.alvo}:{}),ini:ini0,fim:P.length?P[P.length-1].date:PF.inicio});L.sort((a,b)=>a.fim<b.fim?-1:1);LS.set('metas',L)}
+  _pk='';CIC.data=0;closeSheet();toast('DATA DA PROVA ATUALIZADA');render()};
 /* ---------- longão e prazo (memória do treinador, arquivo 07): pico, passo em % e taper ---------- */
 // pico do longão: até 10 km o maior entre 8 km e a prova; meia 85%; de 21 a 42 km 75% (mínimo 18); maratona ou mais 32 km; teto de 3 h no ritmo leve
 const lpDe=(M,E)=>{const D=M.d||0,lp=D<=10?Math.max(8,D):D<=21.1?Math.round(D*.85):D<42.2?Math.max(18,Math.round(D*.75)):32;return Math.min(lp,Math.floor(10800/((E&&E[1])||360)))};
@@ -2076,7 +2084,7 @@ function viaHtml(a,pf,cont){
     <ul class="empty" style="margin:6px 0 0 18px;color:var(--txt);line-height:1.5"><li>escolhi este objetivo e este prazo por minha conta e risco;</li><li>sei que o plano é uma orientação geral e não substitui um médico nem um profissional de educação física;</li><li>vou diminuir o ritmo ou parar e procurar um profissional se sentir dor ou mal-estar;</li><li>assumo a responsabilidade por esta escolha e o StepOn não responde por lesões ou problemas de saúde que venham dela.</li></ul>
     <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin-top:14px"><input type="checkbox" ${termoOk?'checked':''} onchange="viaSet('termoKey',this.checked?'${tk}':'')" style="width:22px;height:22px;flex:none;margin:0"><span style="color:var(--txt);line-height:1.4;font-size:15px"><b>Li e concordo.</b> Quero montar o plano assim mesmo.</span></label></div>`:'';
   let fim;
-  if(ac&&!a.viaOk)fim=`<button class="b pri full" style="margin-top:14px" onclick="viaSet('viaOk',true)">Montar assim mesmo, no limite de 33%</button><button class="b full" style="margin-top:8px" onclick="${a===OB.a?'obGo(-1)':'ciGo(-1)'}">Voltar e mudar o objetivo</button>`;
+  if(ac&&!a.viaOk)fim=`<button class="b pri full" style="margin-top:14px" onclick="viaSet('viaOk',true)">Montar assim mesmo, no limite de 33%</button><button class="b full" style="margin-top:8px" onclick="${a===OB.a?'obGo(-1)':CIC.data?'mudaDataProva()':'ciGo(-1)'}">${a!==OB.a&&CIC.data?'Voltar e escolher outra data':'Voltar e mudar o objetivo'}</button>`;
   else fim=`<button class="b pri full" style="margin-top:14px" ${pedeTermo&&!termoOk?'disabled':''} onclick="${cont}">${ac?'Continuar com a carga no limite':pedeTermo?'Aceitar e continuar':'Continuar'}</button>${pedeTermo&&!termoOk?'<p class="empty" style="margin-top:8px;text-align:center">Marque o termo acima para continuar.</p>':''}`;
   return `<div class="obh">Sua carga até a prova</div><p class="obp">${esc(M.n)}${M.data?' · prova em '+fmtD(M.data):''} · ${V.N} semanas</p>
   <div class="card"><div class="lbl">Qual foi a sua maior corrida nos últimos 12 meses? (km)</div><input id="via-l12" class="inp" inputmode="decimal" placeholder="Ex.: 21" value="${esc(a.l12txt||'')}" onchange="viaSet('l12txt',this.value)" style="margin-top:6px"><p class="empty" style="margin-top:8px">${chk}</p>${nota}</div>
@@ -5454,7 +5462,8 @@ function ciclosLista(){
   const hoje=ymd(TODAY()),P=plan().filter(p=>!p.off),sn=[];
   try{
     if(PF){if(PF.igorAnt){const ig=planIgor().map(p=>p.date).sort(),f=PF.prev&&PF.prev.length?PF.prev[0].inicio:PF.inicio;if(ig.length)sn.push({ini:ig[0],fim:ymd(addD(parseD(f),-1))})}
-      (PF.prev||[]).forEach(q=>sn.push({ini:q.inicio,fim:q.fim}));sn.push({ini:PF.inicio,fim:null})}
+      (PF.prev||[]).forEach(q=>sn.push({ini:q.inicio,fim:q.fim,cont:q.cont}));sn.push({ini:PF.inicio,fim:null})
+      for(let i=sn.length-2;i>=0;i--)if(sn[i].cont){sn[i+1].ini=sn[i].ini;sn.splice(i,1)}} // mudança só da data da prova: os dois pedaços são o mesmo ciclo
     else if(isIgor()){const ig=planIgor().map(p=>p.date).sort();if(ig.length)sn.push({ini:ig[0],fim:ig[ig.length-1]})}
   }catch(e){lgErro(e)}
   const L=[];
@@ -5492,7 +5501,7 @@ window.openCiclo=meio=>{meio=meio===1;let c=(meio?(ciclosLista().find(x=>x.atual
   // dias de treino do ciclo que acabou (para sugerir os mesmos) e o dia do longão
   const B=plan().filter(p=>!p.off&&p.date>=(c.ini||'')&&p.date<=(c.fim||'9')),ds=[...new Set(B.map(p=>parseD(p.date).getDay()))],lg=B.filter(p=>p.tipo==='longo').map(p=>parseD(p.date).getDay()).pop();
   const dias=PF&&PF.dias?PF.dias.slice():ds.length>=2?ds:[2,4,0];
-  CIC.i=0;CIC.meio=meio;CIC.a={sent:meio?2:null,dor:[],meta:PF&&PF.meta?'same':null,obj:null,dias,longo:PF&&PF.longo!=null?PF.longo:lg!=null?lg:ORD.filter(d=>dias.includes(d)).pop(),vol:'manter',sem:4,c};
+  CIC.i=0;CIC.data=0;CIC.meio=meio;CIC.a={sent:meio?2:null,dor:[],meta:PF&&PF.meta?'same':null,obj:null,dias,longo:PF&&PF.longo!=null?PF.longo:lg!=null?lg:ORD.filter(d=>dias.includes(d)).pop(),vol:'manter',sem:4,c};
   ciRender()};
 window.ciGo=n=>{if(CIC.i+n<0)return closeSheet();CIC.i+=n;ciRender()};
 window.ciSet=(k,v,next)=>{CIC.a[k]=v;if(next)ciGo(1);else ciRender()};
@@ -5532,8 +5541,8 @@ function cicloPF0(a){
 function ciRender(){
   const a=CIC.a,PS=ciPS(),id=PS[CIC.i],c=a.c||{},nm=((D.athlete||{}).name||'').split(' ')[0],q=v=>typeof v==='string'?`'${v}'`:v;
   const op=(k,v,t,sub,cls)=>`<button class="opt ${a[k]===v?'on':''}" onclick="ciSet('${k}',${q(v)},1)"><span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`;
-  let h=`<div class="hd"><b>${CIC.meio?'Mudar meu objetivo':'Próximo ciclo'}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
-  if(id!=='res')h+=`<div class="meta" style="margin:0 0 8px;text-align:right">${CIC.i} de ${PS.length-1}</div><div class="bar" style="margin-bottom:18px"><i style="width:${CIC.i/(PS.length-1)*100}%"></i></div>`;
+  let h=`<div class="hd"><b>${CIC.data?'Mudar a data da prova':CIC.meio?'Mudar meu objetivo':'Próximo ciclo'}</b><button class="b sm" onclick="closeSheet()">✕</button></div>`;
+  if(id!=='res'&&!CIC.data)h+=`<div class="meta" style="margin:0 0 8px;text-align:right">${CIC.i} de ${PS.length-1}</div><div class="bar" style="margin-bottom:18px"><i style="width:${CIC.i/(PS.length-1)*100}%"></i></div>`;
   if(id==='res'&&CIC.meio){const x=cicloStats(c);
     h+=ciHeroAtual(c,x)+ciRel(c,x)+`<div class="coach" style="margin:6px 0 0"><b>COACH // MUDANÇA DE OBJETIVO</b>Este ciclo fecha hoje com o que você já fez, e o relatório dele fica guardado em Perfil › Desempenho › Ciclos. Um novo ciclo começa amanhã, já com o objetivo que você escolher e partindo do que você correu de verdade.</div><button class="b pri full" style="margin-top:16px" onclick="ciGo(1)">Escolher o novo objetivo</button>`}
   else if(id==='res'){const x=cicloStats(c);
@@ -5559,7 +5568,7 @@ function ciRender(){
   else if(id==='vol'){const metaV=a.meta==='same'?(PF&&PF.meta):a.meta,objV=a.meta==='same'?(PF&&PF.obj):a.obj,temData=!!(metaV==='x'&&objV&&objV.data),dataObj=temData?objV.data:'';h+=`<div class="obh">Que tipo de ciclo você quer agora?</div><p class="obp">O plano parte do que você correu de verdade nas últimas semanas.</p>${op('vol','menos','Mais leve','Quero recuperar e manter o hábito')}${op('vol','manter','Do jeito que vinha','Seguir no mesmo nível')}${op('vol','mais','Mais desafio','Subir um pouco o volume e a intensidade')}
     ${temData?`<div class="card cur" style="margin-top:14px"><div class="lbl" style="color:var(--blue)">Duração automática</div><p class="empty" style="margin-top:4px;color:var(--txt)">Como você tem uma prova marcada para ${esc(fmtD(dataObj))}, o ciclo vai até esse dia.</p></div>`:`<div class="obh" style="font-size:18px;margin:26px 0 0">Duração do ciclo</div><p class="obp" style="margin:4px 0 0">Sem uma data de prova, você escolhe por quanto tempo vai o ciclo.</p><div class="cidur">${[[4,'semanas','1 mês'],[6,'semanas','1 mês e meio'],[8,'semanas','2 meses']].map(([n,u,sb])=>`<button class="${a.sem===n?'on':''}" onclick="ciSet('sem',${n})"><b>${n}</b><span>${u}</span><small>${sb}</small></button>`).join('')}</div>`}
     <button class="b pri full" style="margin-top:16px" onclick="ciGo(1)">Ver o meu plano</button>`}
-  else if(id==='via')h+=viaHtml(a,cicloPF(a),'ciGo(1)');
+  else if(id==='via')h+=viaHtml(a,cicloPF(a),CIC.data?'mudaDataFim()':'ciGo(1)');
   else if(id==='fim'){const pf=cicloPF(a),P=genPlan(pf),M=metaDe(pf),Z=zonesFor(pf.V);
     if(!P.length){h+=`<p class="empty">Não consegui montar o plano com essas escolhas. Volte e confira os dias.</p>`}
     else{P.sort((u,v)=>u.date<v.date?-1:1);const wk={};P.forEach(p=>{const k=ymd(monday(parseD(p.date)));wk[k]=(wk[k]||0)+p.km});const pico=Math.max(...Object.values(wk)),w1=P.filter(p=>p.date<ymd(addD(monday(parseD(P[0].date)),7)));
@@ -8668,7 +8677,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-23h'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-23i'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
