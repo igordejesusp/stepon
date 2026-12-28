@@ -1418,6 +1418,15 @@ body:not(.desk) #top .gb{-webkit-backdrop-filter:none!important;backdrop-filter:
 .duop{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.duop button{flex:1;min-width:72px;padding:11px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--txt);font:inherit;font-size:14px;cursor:pointer}.duop button.on{border-color:var(--blue);color:var(--hi);background:rgba(74,158,255,.16);font-weight:600}
 .dufl{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 4px;margin-top:2px}.dufl button{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;border-radius:14px;border:1px solid transparent;background:none;color:var(--txt);font:inherit;font-size:12.5px;cursor:pointer}.dufl button span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dufl button.on{border-color:var(--blue);background:rgba(74,158,255,.12);color:var(--hi)}.dufl button i{font-style:normal;font-size:10.5px;color:#ff8a3d}
 .durec{display:flex;gap:8px;margin-top:2px}.durec>div{flex:1;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center;display:flex;flex-direction:column}.durec b{font-family:var(--m);font-size:24px;color:var(--hi)}.durec span{font-size:12px;color:var(--txt)}
+.dup{position:relative;margin-top:14px;border-radius:var(--r,18px);overflow:hidden;cursor:pointer;min-height:148px;background:radial-gradient(90% 130% at 0% 0%,rgba(74,158,255,.42),transparent 60%),radial-gradient(90% 130% at 100% 100%,rgba(255,138,61,.40),transparent 60%),#0a0c11}
+.dup .dupn{position:relative;z-index:1;padding:18px 36% 16px 18px;display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+.dup .dupn b{font-size:21px;line-height:1.15;font-weight:800;color:#fff;letter-spacing:-.015em}
+.dup .dupn small{margin-top:6px;font-size:13px;line-height:1.4;color:rgba(255,255,255,.72)}
+.dup .dupb{margin-top:12px;padding:8px 15px;border-radius:999px;background:#fff;color:#0a0c11;font-weight:700;font-size:13px}
+.dup .dupf{position:absolute;right:10px;top:55%;transform:translateY(-50%);width:36%;max-width:140px;pointer-events:none}
+.dup .dupf svg{display:block;width:100%;height:auto;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dup .dupf .a{stroke:#8cc2ff}.dup .dupf .b{stroke:#ffa366}.dup .dupf .a .l{fill:rgba(74,158,255,.28)}.dup .dupf .b .l{fill:rgba(255,138,61,.28)}.dup .dupf .a{filter:drop-shadow(0 0 6px rgba(0,0,0,.6))}
+.dup .ctx{background:rgba(255,255,255,.14)}.dup .ctx svg{stroke:#fff}
 </style>
 </head>
 <body>
@@ -3900,7 +3909,9 @@ const ICO_TEN=`<span class="li-ic ic2" style="--c:#4a9eff"><svg viewBox="0 0 24 
    a partir do momento em que o desafio foi aceito. */
 let DU=LS.get('duelos',null)||{L:[],at:0};
 const DU_OP=[[3,'3 dias'],[7,'1 semana'],[14,'2 semanas'],[30,'1 mês']];
-const ICO_DU=`<svg viewBox="0 0 24 24"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5L21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>`;
+const ICO_DU=`<svg viewBox="0 0 24 24"><g transform="translate(12 12.4) rotate(45)"><path d="M0-10.5V2.6M-3.6 2.8h7.2M0 3v3.4"/><circle cx="0" cy="8" r=".9"/></g><g transform="translate(12 12.4) rotate(-45)"><path d="M0-10.5V2.6M-3.6 2.8h7.2M0 3v3.4"/><circle cx="0" cy="8" r=".9"/></g></svg>`;
+// espadas grandes do cartão do Feed: a da esquerda azul (você), a da direita laranja (o amigo), como as cores do duelo
+const DU_FIG=`<svg viewBox="0 0 64 64" aria-hidden="true"><g class="b" transform="translate(32 33) rotate(45)"><path class="l" d="M-2.4 9V-24L0-30.5 2.4-24V9z"/><path d="M0-22V6"/><path d="M-8.5 9h17"/><path d="M0 9.5v10"/><circle cx="0" cy="22.6" r="2.3"/></g><g class="a" transform="translate(32 33) rotate(-45)"><path class="l" d="M-2.4 9V-24L0-30.5 2.4-24V9z"/><path d="M0-22V6"/><path d="M-8.5 9h17"/><path d="M0 9.5v10"/><circle cx="0" cy="22.6" r="2.3"/></g></svg>`;
 const duAgora=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
 async function duCall(acao,extra){if(!temConta())throw new Error('entre com o Intervals para duelar');
   const r=await fetch(PUBURL+'/duelo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...credSrv(),acao,...(extra||{})})});
@@ -3944,8 +3955,11 @@ function duFeedLista(){const lim=new Date(Date.now()-3*864e5-new Date().getTimez
   return DU.L.filter(o=>{const e=duEstado(o);return e==='conv'||e==='pend'||e==='ativo'||((e==='fim'||e==='des')&&String(o.fimReal||o.fim)>=lim)}).sort((a,b)=>({conv:0,ativo:1,fim:2,des:2,pend:3}[duEstado(a)]-{conv:0,ativo:1,fim:2,des:2,pend:3}[duEstado(b)]))}
 function duFeedBloco(){if(!temConta())return '';const L=duFeedLista();
   if(!L.length){if(!(FR.friends||[]).length)return '';
-    return `<div class="card duprom" onclick="duNovo()"><span class="duic">${ICO_DU}</span><div><b>Desafie um amigo</b><span>Quem corre mais em 1 semana? O placar anda sozinho a cada corrida.</span></div><span class="mv">›</span></div>`}
+    // cartão de convite (Igor, 28/12/2026): no estilo dos cartões do Início, com X para sumir de vez
+    if(LS.get('duPromX',0))return '';
+    return `<div class="dup" id="dup" onclick="duNovo()"><button class="ctx" aria-label="Fechar cartão" onclick="event.stopPropagation();duPromFecha()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="dupf">${DU_FIG}</div><div class="dupn"><b>Chama pro duelo</b><small>Você contra um amigo, 7 dias. Quem correr mais leva a coroa.</small><span class="dupb">Desafiar alguém</span></div></div>`}
   return `<div class="dubloc"><div class="blh"><b>Duelos</b><button class="sgb" onclick="duNovo()">Novo duelo</button></div>${L.slice(0,3).map(duLinha).join('')}${DU.L.length>Math.min(3,L.length)?`<button class="b full" style="margin-top:8px" onclick="openDuelos()">Ver todos os duelos</button>`:''}</div>`}
+window.duPromFecha=()=>{LS.set('duPromX',1);const el=$('#dup');if(el){el.style.transition='opacity .2s,transform .2s';el.style.opacity='0';el.style.transform='scale(.97)';setTimeout(()=>el.remove(),200)}};
 function duRecorde(){let v=0,d=0,e=0;for(const o of DU.L){const P=duPlacar(o);if(P.est!=='fim'&&P.est!=='des')continue;if(P.ven==='empate')e++;else if(P.ven===CFG.athlete)v++;else d++}return {v,d,e}}
 function duelosCard(){if(!temConta())return '';const r=duRecorde(),and=DU.L.filter(o=>duEstado(o)==='ativo').length,conv=DU.L.filter(o=>duEstado(o)==='conv').length;
   const sub=DU.L.length?[r.v+(r.v===1?' vitória':' vitórias'),r.d+(r.d===1?' derrota':' derrotas'),...(r.e?[r.e+(r.e===1?' empate':' empates')]:[])].join(' · '):'Desafie um amigo: quem corre mais em 1 semana';
@@ -8945,7 +8959,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-28c'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-28d'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
