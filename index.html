@@ -4446,7 +4446,7 @@ function normNomes(){
   try{const pl0=plan();if(pl0===_nnP&&D.acts.length===_nnN&&D.acts[0]===_nnA)return;_nnP=pl0;_nnN=D.acts.length;_nnA=D.acts[0];const por={};D.acts.filter(isRun).forEach(a=>{const d=a.date.slice(0,10);if(!por[d]||(a.dist||0)>(por[d].dist||0))por[d]=a});
     for(const a of D.acts){if(a.nomeOrig==null)a.nomeOrig=a.name||'';if(!isRun(a)||!NOME_GEN.test(a.nomeOrig))continue;
       const d=a.date.slice(0,10),pl=planOn(d);
-      a.name=pl&&!pl.off&&por[d]===a?((D.athlete&&D.athlete.city?D.athlete.city+' - ':'')+pl.titulo):nomeTraduz(a.nomeOrig,a.date)}}catch(e){lgErro(e)}}
+      a.name=pl&&!pl.off&&por[d]===a?((()=>{const m=(AX[a.id]||{}).map;if(m&&m.length){const c=cidDe(m);if(!c){try{cidBusca(m[0])}catch(e){}return ''}return c.split(',')[0]+' - '}return D.athlete&&D.athlete.city?D.athlete.city+' - ':''})()+pl.titulo):nomeTraduz(a.nomeOrig,a.date)}}catch(e){lgErro(e)}}
 const nomeHora=ds=>{const h=+String(ds).slice(11,13);return isNaN(h)?'Corrida':h<12?'Corrida da manhã':h<18?'Corrida da tarde':'Corrida da noite'};
 const ICO={add:'<svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c.6-3.6 3.3-5.6 6.5-5.6s5.9 2 6.5 5.6M19 8v6M16 11h6"/></svg>',cur:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',com:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>',sha:'<svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg>',fot:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>'};
 /* ---------- menu do treino (três pontinhos): quem pode ver e apagar ---------- */
@@ -4522,13 +4522,31 @@ function marcaChip(id){let M;try{M=marcasCache()}catch(e){lgErro(e);return ''}le
   if(!melhor)return '';const t=melhor.i===0?'RP de '+dK(melhor.d):(melhor.i+1)+'º melhor tempo de '+dK(melhor.d);
   return `<div class="fdesw"><span class="fdes"><i>${TROFEU}</i><b>${esc(t)}</b></span></div>`}
 window.fdesTip=el=>toast('Desafio concluído: '+(el.dataset.n||''),3000);
+// CIDADE DA CORRIDA (Igor, 28/12/2026): a cidade que aparece no cartão vem do GPS (onde a corrida começou), não do perfil do Intervals.
+// Ex.: quem mora em Uberlândia e corre no Rio vê "Rio de Janeiro, RJ". Cidade com o mesmo nome do estado leva a sigla (São Paulo, SP); as outras, o estado por extenso (Uberlândia, Minas Gerais).
+// No DF vale a região (Ceilândia, Taguatinga); o Plano Piloto vira Brasília. Fica guardado por ponto (~1 km) para não perguntar de novo; sem GPS, usa a cidade do perfil.
+const cidKey=p=>Array.isArray(p)&&isFinite(p[0])&&isFinite(p[1])?(+p[0]).toFixed(2)+','+(+p[1]).toFixed(2):null;
+const cidMem=()=>LS.get('cidRun',{});
+function cidFmt(a){let c=a.city||a.town||a.village||a.municipality||a.hamlet||a.city_district||'';if(!c)return '';if(c==='Plano Piloto')c='Brasília';
+  const s=a.state||'',uf=String(a['ISO3166-2-lvl4']||'').split('-')[1]||'';
+  if(a.country_code&&a.country_code!=='br')return c+(a.country?', '+a.country:'');
+  if(s&&c.toLowerCase()===s.toLowerCase())return c+(uf?', '+uf:'');return s?c+', '+s:c}
+const cidDe=m=>{const p=Array.isArray(m)?m[0]:null,k=cidKey(p);return k?cidMem()[k]||null:null};
+const _cidPed=new Set();
+function cidBusca(p){const k=cidKey(p);if(!k||cidMem()[k]!=null||_cidPed.has(k))return;_cidPed.add(k);
+  _geoFila=_geoFila.then(async()=>{try{
+    const j=await geoGet(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=10&accept-language=pt-BR&lat=${(+p[0]).toFixed(4)}&lon=${(+p[1]).toFixed(4)}`),n=cidFmt(j&&j.address||{});
+    if(n){const M=cidMem(),ks=Object.keys(M);if(ks.length>600)ks.slice(0,200).forEach(x=>delete M[x]);M[k]=n;LS.set('cidRun',M);_nnP=null;
+      document.querySelectorAll(`[data-cid="${k}"]`).forEach(el=>{el.lastChild&&el.lastChild.nodeType===3?el.lastChild.textContent=n:el.append(n)})}}catch(e){_cidPed.delete(k);lgErro(e)}
+    await espera(1100)})}
 function feedCard(o){
   o={...o,id:sid(o.id),dono:sid(o.dono)}; // ids de outras pessoas nunca entram crus no HTML
   const k=o.dono+':'+o.id,pace=o.run&&o.dist?fmtP(o.mov/o.dist*1000)+' /km':null;
   const st=[['Distância',o.dist?km(o.dist).replace('.',',')+' km':'--'],pace?['Ritmo',pace]:['FC média',o.hr?o.hr+' bpm':'--'],['Tempo',tempoCart(o.mov)]];
+  const _m=o.map==='own'?(AX[o.id]||{}).map:Array.isArray(o.map)?o.map:null,_ck=_m&&_m.length?cidKey(_m[0]):null;if(_ck){const c=cidMem()[_ck];if(c)o.cidade=c;else{cidBusca(_m[0]);o.cidade=''}}
   const mapa=o.map==='own'?mapBox(o.id,190):Array.isArray(o.map)&&o.map.length>2?(MAPTR['f'+o.dono+o.id]=o.map,mapBox('f'+o.dono+o.id,190)):'';
   return `<div class="fcard"${o.meu?` onclick="openAct('${sid(o.id)}')"`:o.abre?` onclick="openActAmigo('${sid(o.dono)}','${sid(o.id)}')"`:''}>
-  <div class="fh"><span class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${avatar({pic:o.pic},42)}</span><div><b class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${esc(o.nome)}</b><div class="fdl"><span class="meta">${diaTxt(o.date)}${o.src?' · '+esc(o.src):''}${o.priv?` · <span class="fpriv">${PRIV_ROT[o.priv]}</span>`:''}</span>${(o.des&&o.des.length)?`<span class="ftr">${o.des.map(c=>`<i data-n="${esc(c.n)}" aria-label="Desafio concluído: ${esc(c.n)}" onclick="event.stopPropagation();${o.meu?`openConq('${sid(o.id)}')`:'fdesTip(this)'}">${TROFEU}</i>`).join('')}</span>`:''}</div>${o.cidade?`<span class="meta floc">${PTI.ativ}${esc(o.cidade)}</span>`:''}</div>${o.meu&&!o.mk?`<button class="fdots" aria-label="Mais opções do treino" onclick="event.stopPropagation();menuAtiv('${o.id}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:(!o.meu&&o.dono&&o.dono!==CFG.athlete?`<button class="fdots" aria-label="Denunciar ou bloquear" onclick="event.stopPropagation();pessoaMenu('${sid(o.dono)}','corrida','${sid(o.id)}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:'')}</div>
+  <div class="fh"><span class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${avatar({pic:o.pic},42)}</span><div><b class="pfl" onclick="event.stopPropagation();pfAbre('${o.dono}')">${esc(o.nome)}</b><div class="fdl"><span class="meta">${diaTxt(o.date)}${o.src?' · '+esc(o.src):''}${o.priv?` · <span class="fpriv">${PRIV_ROT[o.priv]}</span>`:''}</span>${(o.des&&o.des.length)?`<span class="ftr">${o.des.map(c=>`<i data-n="${esc(c.n)}" aria-label="Desafio concluído: ${esc(c.n)}" onclick="event.stopPropagation();${o.meu?`openConq('${sid(o.id)}')`:'fdesTip(this)'}">${TROFEU}</i>`).join('')}</span>`:''}</div>${o.cidade||_ck?`<span class="meta floc" data-nocase${_ck?` data-cid="${_ck}"`:''}>${PTI.ativ}${esc(o.cidade||'')}</span>`:''}</div>${o.meu&&!o.mk?`<button class="fdots" aria-label="Mais opções do treino" onclick="event.stopPropagation();menuAtiv('${o.id}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:(!o.meu&&o.dono&&o.dono!==CFG.athlete?`<button class="fdots" aria-label="Denunciar ou bloquear" onclick="event.stopPropagation();pessoaMenu('${sid(o.dono)}','corrida','${sid(o.id)}')"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button>`:'')}</div>
   <h2 class="ft">${esc(o.titulo||nomeHora(o.date))}</h2><div class="fjunto" data-jk="${k}">${o.com?comTxt(o.com):''}</div>
   <div class="fst">${st.map(([l,v])=>`<div><span>${l}</span><b>${v}</b></div>`).join('')}</div>${(()=>{const F=fotosDe(o.dono,o.id);if(!F.length)return mapa;if(!mapa)return fotosTira(o.dono,o.id);return `<div class="fcar${F.length?' mais':''}">${'<div class="fcs fcm">'+mapa+'</div>'}${F.map(f=>`<div class="fcs fcf" onclick="event.stopPropagation();verFoto('${o.dono}','${o.id}','${f.p}')"><img src="${fotoUrl(o.dono,f)}" alt="" loading="lazy"></div>`).join('')}</div>`})()}
   <div class="fa" data-k="${k}" onclick="event.stopPropagation()"><button class="fcur" aria-label="Curtir" onclick="socCurtir('${sid(o.dono)}','${sid(o.id)}')">${ICO.cur}<span></span></button><button aria-label="Comentar" onclick="socAbrir('${sid(o.dono)}','${sid(o.id)}')">${ICO.com}<span></span></button>${o.meu?`<button aria-label="Adicionar foto" onclick="addFoto('${sid(o.id)}')">${ICO.fot}</button><button aria-label="Compartilhar" onclick="openCartao('${sid(o.id)}')">${ICO.sha}</button>`:(FR.friends||[]).includes(o.dono)&&temConta()?`<button aria-label="Desafiar para um duelo" onclick="duNovo('${sid(o.dono)}')">${ICO_DU}</button>`:''}</div></div>`;
@@ -8927,7 +8945,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-28b'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-28c'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
