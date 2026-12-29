@@ -1640,6 +1640,33 @@ body.desk #cal{max-width:1400px}
 body.desk #cal .week>*{min-height:200px}
 .dcal2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:0 24px;align-items:start}
 .dcal2 .dcb>.sec:first-child{margin-top:18px}
+/* 29f: sincronizar e notificações no canto superior direito (some no mapa); faixa no topo para eles */
+body.desk #top .gb{position:fixed!important;top:18px;width:38px;height:38px;min-width:38px;z-index:31;background:var(--panel2)}
+body.desk #sync{left:auto;right:76px}body.desk #tema{left:auto;right:30px}
+body.desk[data-v="comp"] #top .gb{display:none!important}
+body.desk:not([data-v="comp"]) .view{padding-top:72px}
+/* notificações no site: painel à direita, abre e recolhe no sino */
+body.desk #ntp{inset:auto;top:68px;right:24px;bottom:20px;left:auto;width:400px;z-index:30;border-radius:18px;border:1px solid var(--line);background:var(--panel2);box-shadow:0 12px 40px rgba(0,0,0,.45);overflow:hidden;padding-top:0}
+body.desk #ntp .ntp-v{display:none}body.desk #ntp .ntp-l{overflow-y:auto}
+/* mapa: painel da direita (rotas) */
+body.desk #sheet.dlat.dlr:not(.dpg){left:auto;right:0}
+body.desk #sheet.dlat.dlr:not(.dpg) .box{left:auto;right:16px}
+/* planejar rota no site: mapa grande à esquerda, controles num painel à direita */
+body.desk #rpl.on{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr)}
+body.desk #rpl #pl-map{grid-column:1;grid-row:1/3;height:auto!important;min-height:0}
+body.desk #rpl .plh{grid-column:2;grid-row:1;border-left:1px solid var(--line);background:var(--panel2)}
+body.desk #rpl .plp{grid-column:2;grid-row:2;overflow-y:auto;border-left:1px solid var(--line);background:var(--panel2)}
+/* Início: semana e jornada com título de fora */
+.dsh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.dsh a{color:var(--blue);font-size:13px;font-weight:600;cursor:pointer}
+.dlk2{cursor:pointer;color:var(--blue)!important}
+body.desk .drl .dpc{padding-top:16px}
+.drl .rcc,.drl .rcv{position:relative}.drl .rcc .rcvx{position:absolute;top:10px;right:10px}
+/* feed: a divisória não acende ao passar o mouse */
+body.desk .fflat .fcard:hover{border-color:var(--k4)}
+body.desk #ini .fflat .fcard:hover{border-color:var(--panel)}
+/* dicas: dá para arrastar e clicar nas bolinhas */
+body.desk #cartoes .ctr{cursor:grab}body.desk #cartoes .ctp i{cursor:pointer}
+.dpf .sec.dati{margin-top:0}.dgal .empty{margin:0}
 </style>
 </head>
 <body>
@@ -3280,7 +3307,7 @@ function rIni(){
   let h='';const mA=h.length;
   // a conexão foi recusada (chave trocada ou acesso revogado): mostra o caminho para entrar de novo
   if(LS.get('authRuim',0))h+=CFG.token?`<div class="card alert"><div class="lbl bad">VOCÊ ENTROU EM OUTRO APARELHO</div><p class="empty" style="margin-top:4px">O Intervals só mantém um acesso ativo por vez. Como você entrou em outro aparelho, este perdeu o acesso. Toque em Reconectar para voltar a usar aqui. As suas corridas continuam todas lá.</p>${btnEntrar('margin-top:10px','Reconectar')}<p class="meta" style="margin-top:8px;line-height:1.5">Reconectar aqui desconecta o outro aparelho. Para usar dois aparelhos ao mesmo tempo, entre com o ID e a chave de API, em Mais.</p><button class="b full" style="margin-top:8px" onclick="sairConta()">Sair da conta</button></div>`:`<div class="card alert"><div class="lbl bad">O INTERVALS NÃO ACEITOU A CONEXÃO</div><p class="empty" style="margin-top:4px">A chave ou o acesso deixou de valer. Entre de novo com a sua conta; as suas corridas continuam lá.</p>${btnEntrar('margin-top:10px')}<button class="b full" style="margin-top:8px" onclick="sairConta()">Sair da conta</button></div>`;
-  h+=cicloCard();h+=recapCard(0);h+=semanaCard();h+=revCard();
+  h+=cicloCard();if(!DESK())h+=recapCard(0);h+=semanaCard();h+=revCard();
   if(!LS.get('guia'))h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">COMO USAR</div><p class="empty" style="margin-top:4px">Toque no <b style="color:var(--hi)">?</b> ao lado de cada título para ver o que o número significa. Os cartões de sono, VO2 e FC abrem um resumo com o histórico.</p><button class="b sm pri" style="margin-top:8px" onclick="LS.set('guia',1);render()">Entendi</button></div>`;
   if(D.athlete&&!D.athlete.gAct&&marcaRel()==='garmin'&&D.acts.filter(isRun).length>=3)h+=`<div class="card alert"><div class="lbl bad">ALERTA // SINCRONIZAÇÃO</div><p class="empty" style="margin-top:4px">As corridas do Garmin não estão chegando ao Intervals.icu (último treino recebido: ${last?last.date.slice(0,10).split('-').reverse().join('/'):'nenhum'}). Veja MAIS → Dispositivos.</p></div>`;
   // pessoa nova: corridas que chegam pelo Strava não podem ser lidas; sem nenhuma corrida, mostra como ligar o relógio
@@ -3382,8 +3409,7 @@ function painelDesk(avisos,ultimo,disp,vit,prox,rodape){
   const DL=['S','T','Q','Q','S','S','D'],dias=[];let feito=0,meta=0;
   for(let i=0;i<7;i++){const d=ymd(addD(m,i)),k=runs.filter(x=>x.date.slice(0,10)===d).reduce((s,x)=>s+(x.dist||0),0)/1000,p=pl.filter(x=>x.date===d&&x.km).reduce((s,x)=>s+(+x.km||0),0);feito+=k;meta+=Math.max(k,d>=ds?p:0);dias.push({d,k,p})}
   const mx=Math.max(1,...dias.map(x=>Math.max(x.k,x.p)));
-  const semana=`<div class="card dcd"><div class="ch"><b>Esta semana</b><small>${fmtD(ymd(m))} – ${fmtD(ymd(addD(m,6)))}</small><a onclick="go('cal')">Calendário ›</a></div>
-    <div class="dbig">${kmTxt(feito.toFixed(1))}<em>${meta>feito?'/ '+kmTxt(meta.toFixed(1))+' km':'km'}</em></div><div class="dbar"><i style="width:${meta?Math.min(100,feito/meta*100):feito?100:0}%"></i></div>
+  const semana=`<div class="sec">ESTA SEMANA<small>${fmtD(ymd(m))} – ${fmtD(ymd(addD(m,6)))}</small></div><div class="card dcd"><div class="dsh"><div class="dbig">${kmTxt(feito.toFixed(1))}<em>${meta>feito?'/ '+kmTxt(meta.toFixed(1))+' km':'km'}</em></div><a onclick="go('cal')">Calendário ›</a></div><div class="dbar"><i style="width:${meta?Math.min(100,feito/meta*100):feito?100:0}%"></i></div>
     <div class="dsemb">${dias.map((x,i)=>{const v=x.k||(x.d>=ds?x.p:0),cl=x.k?'f':v?'p':'';return `<div class="${x.d===ds?'hj':''}" title="${x.k?kmTxt(x.k.toFixed(1))+' km feitos':x.p?kmTxt(String(x.p))+' km planejados':''}"><i class="${cl}" style="height:${v?Math.max(8,v/mx*64):4}px"></i><span>${DL[i]}</span></div>`}).join('')}</div></div>`;
   const terr=`<div class="card dcd blc" onclick="openMeusTerr()"><div class="ch"><b>Meu território</b><a>Mapa ›</a></div>${tm?`<div class="dbig">${fmtKm2(tm.km2).replace(/\s*km²/,'')}<em>km²</em></div><div class="meta" style="margin-top:6px">${(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(tm.geom).length)}</div>`:`<p class="empty" style="margin:0">Nenhuma área ainda. Feche um circuito correndo para dominar uma área.</p>`}</div>`;
   // forma e fadiga (últimas 12 semanas)
@@ -3394,8 +3420,12 @@ function painelDesk(avisos,ultimo,disp,vit,prox,rodape){
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block">${g}<defs><linearGradient id="dgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a9eff" stop-opacity=".32"/><stop offset="1" stop-color="#4a9eff" stop-opacity="0"/></linearGradient></defs><path d="${ln('ctl')}L${W} ${H-20}L0 ${H-20}Z" fill="url(#dgf)"/><path d="${ln('atl')}" fill="none" stroke="#ff7a2f" stroke-width="1.6" opacity=".85" vector-effect="non-scaling-stroke"/><path d="${ln('ctl')}" fill="none" stroke="#4a9eff" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>`}}catch(e){lgErro(e)}
   let du='';try{du=duFeedBloco()||duelosCard()}catch(e){lgErro(e)} // convites e duelos em andamento; sem nenhum, o cartão com o resumo
   // coluna da direita na ordem pedida pelo Igor (29/12/2026): próxima atividade, último treino, esta semana, jornada, disposição, duelos, desafios; o resto depois e as dicas por último
-  const dir=[prox,ult,semana,jorn,disp,du,blocoDes(runs,TODAY(),"openDesafios()"),vit,terr,ff,dicas,rodape].filter(Boolean).join('');
-  return `${cab}<div class="dhome"><section class="dfc">${avisos?`<div id="dav">${avisos}</div>`:''}<div id="dfeed"></div></section><aside class="drl">${dir}</aside></div>`;
+  const jornF=jorn.replace(/<div class="card blc dpc" onclick="openDesempenho\(\)"><div class="blh"><b>Jornada<\/b><span>›<\/span><\/div>/,'<div class="sec">JORNADA<small class="dlk2" onclick="openDesempenho()">Ver mais ›</small></div><div class="card blc dpc" onclick="openDesempenho()">');
+  // recap: o de "confira" ganha o X; o de "rever" já vem no rodapé e sobe para cá
+  let rec='',rod=rodape;try{const ano=recapAno(),r1=recapCard(1);if(r1&&rod.includes(r1)){rod=rod.replace(r1,'');rec=r1}
+    else if(ano&&!LS.get('rcrOculto'+ano)){const r0=recapCard(0);if(r0)rec=r0.replace(/<\/div>$/,`<button class="ctx rcvx" aria-label="Fechar cartão" onclick="event.stopPropagation();rcvFecha(${ano})"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`)}}catch(e){lgErro(e)}
+  const dir=[prox,ult,semana,jornF,disp,du,blocoDes(runs,TODAY(),"openDesafios()"),vit,terr,ff,rec,dicas,rod].filter(Boolean).join('');
+  return `<div class="dhome"><section class="dfc">${cab}${avisos?`<div id="dav">${avisos}</div>`:''}<div id="dfeed"></div></section><aside class="drl">${dir}</aside></div>`;
 }
 // calendário no site: título, dias mais altos e os blocos de baixo (progresso, objetivo) lado a lado
 function dkCal(){const el=$('#cal');if(!el||el.querySelector('.dcalh'))return;
@@ -3755,7 +3785,7 @@ function rFeed(){
   let h='';
   const FE=(VIEW==='ini'&&DESK()&&$('#dfeed'))||$('#feed'),noIni=FE.id==='dfeed';
   {const av=noIni?(($('#dav')||{}).textContent||''):'',tx=c=>{const d=document.createElement('div');d.innerHTML=c;return d.textContent.trim().slice(0,30)},rc=recapCard(0),sm=semanaCard();
-   if(!(noIni&&rc&&av.includes(tx(rc))))h+=rc;if(!(noIni&&sm&&av.includes(tx(sm))))h+=sm}
+   if(!noIni)h+=rc;if(!(noIni&&sm&&av.includes(tx(sm))))h+=sm}
   try{if(!noIni)h+=duFeedBloco()}catch(e){lgErro(e)}if(temConta()&&Date.now()-DU.at>60e3)duLoad().then(ok=>{if(ok&&(VIEW==='feed'||(VIEW==='ini'&&DESK())))feedRender()});
   try{h+=eventoBloco()||''}catch(e){lgErro(e)}
   const semRank=LS.get('comp',null)!=='sim';
@@ -4346,15 +4376,14 @@ function rPerf(){
     try{h+=duelosCard()}catch(e){lgErro(e)}
     if(!SIMPLES()){const tr=rMais(1),k=tr.lastIndexOf('<div class="card blc"');if(k>=0)h+=glw('e')+tr.slice(k)} // só os Parâmetros fisiológicos ficam aqui; Condição atual e Métricas avançadas foram para o painel acima
     return h};
-  if(DESK()){if(!['ativ','gal','des'].includes(PT))PT='ativ';
-    const tabs=pTabs('PT',PT,'pTab').replace(/<button[^>]*pTab\('prog'\)[^>]*>[\s\S]*?<\/button>/,'');let c='';
-    if(PT==='des')c=blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
-    else if(PT==='ativ'){SOCV=null;fotosPede(CFG.athlete,render);const L=D.acts.slice(0,FLIM),DPA=desPorAtiv(D.acts.filter(isRun));
+  if(DESK()){let c='';
+    {SOCV=null;fotosPede(CFG.athlete,render);const L=D.acts.slice(0,FLIM),DPA=desPorAtiv(D.acts.filter(isRun));
       c='<div class="fflat">'+L.map(x=>feedCard({id:x.id,dono:CFG.athlete,nome:a.name||'Atleta',pic:myPic(),date:x.date,titulo:x.name,src:devNome(x),cidade:locTxt(a),dist:x.dist,mov:x.mov,hr:x.hr,run:isRun(x),map:(AX[x.id]||{}).map?'own':null,meu:1,mk:isMk(x),priv:PRIV[x.id],des:DPA[x.id],com:isMk(x)?[x.de]:null})).join('')+'</div>';if(!L.length)c='<p class="empty">Sem atividades.</p>';
       if(D.acts.length>FLIM)c+='<div id="flmais" style="height:80px"></div>';
       setTimeout(()=>{const K=L.map(x=>CFG.athlete+':'+x.id);socLoad(K);juntosLoad(K)},0)}
-    else{fotosPede(CFG.athlete,render);c=galeria(CFG.athlete)}
-    h+=`<div class="dpf"><section>${tabs}${c}</section><aside class="drl">${jornP()}</aside></div>`;
+    fotosPede(CFG.athlete,render);
+    const gal=`<div class="card dcd dgal"><div class="ch"><b>Galeria</b></div>${galeria(CFG.athlete)}</div>`,des=blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
+    h+=`<div class="dpf"><section><div class="sec dati">ATIVIDADES</div>${c}</section><aside class="drl">${jornP()}${des}${gal}</aside></div>`;
   }else if(PT==='prog'){
     h+=jornP();
   }else if(PT==='des'){
@@ -5339,7 +5368,7 @@ function openSheet(h,cheio,chave){if(SCAN)scanPara();
     else{if(cur&&!cur.key&&SHL)base=SHL;SHL=null;if(base&&base.key&&base.key!==nova)SHH.push(base);else if(!base)SHH.length=0;
       const k=SHH.findIndex(e=>e&&e.key===nova);if(k>=0)SHH.length=k}} // voltou para uma janela que já estava no caminho (ex.: salvar e voltar à lista): o voltar não repete o que ficou para trás (23/12/2026)
   const sh=$('#sheet'),on0=sh.classList.contains('on'),velha=on0?shKey():'';
-  sh.classList.remove('baixo','cheio','hero','cartsh','docsh','dpg','dlat');if(cheio)sh.classList.add('cheio');if(DESK()&&VIEW==='comp')sh.classList.add('dlat');const b=$('#sbox'),on=sh.classList.contains('on');b.dataset.act='';b.dataset.blk='';b.dataset.key=nova;b.innerHTML=h;b.style.transform='';
+  sh.classList.remove('baixo','cheio','hero','cartsh','docsh','dpg','dlat','dlr');if(cheio)sh.classList.add('cheio');if(DESK()&&VIEW==='comp'){sh.classList.add('dlat');if(!/^Ranking/.test(nova||''))sh.classList.add('dlr')}const b=$('#sbox'),on=sh.classList.contains('on');b.dataset.act='';b.dataset.blk='';b.dataset.key=nova;b.innerHTML=h;b.style.transform='';
   const zera=!on0||velha!==nova;if(zera)b.scrollTop=0;
   // o X do topo vira a setinha de voltar, à esquerda do título
   const x=b.querySelector('.hd button[onclick="closeSheet()"]');if(x){x.className='shv';x.setAttribute('aria-label','Voltar');x.setAttribute('onclick','sheetVoltar()');x.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -9299,7 +9328,15 @@ function cartHtml(){
     return `<div class="ctc ctr2" data-id="${id}" style="--c1:${B[0]};--c2:${B[1]}" onclick="cartAbrir('${id}')"><button class="ctx" aria-label="Fechar cartão" onclick="event.stopPropagation();cartFecha('${id}')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="ctf">${cartFig(c[1])}</div><div class="ctn"><b>${esc(hk[0])}</b><small>${esc(hk[1])}</small></div></div>`}).join('');
 }
 const cartPode=()=>!document.body.classList.contains('ob')&&temConta()&&CARTFILA.length>0;
-function cartInner(){return cartPode()?`<div class="sec">DICAS PARA VOCÊ</div><div class="ctr" onscroll="cartPontos()">${cartHtml()}</div><div class="ctp">${CARTFILA.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('')}</div>`:''}
+function cartInner(){return cartPode()?`<div class="sec">DICAS PARA VOCÊ</div><div class="ctr" onscroll="cartPontos()">${cartHtml()}</div><div class="ctp">${CARTFILA.map((_,i)=>`<i class="${i?'':'on'}" onclick="cartVai(${i})"></i>`).join('')}</div>`:''}
+window.cartVai=i=>{const r=document.querySelector('#cartoes .ctr'),c=r&&r.querySelectorAll('.ctc')[i];if(c)cartLeva(r,c.offsetLeft-r.firstElementChild.offsetLeft)};
+// rolagem suave; se o navegador não animar, chega lá do mesmo jeito
+function cartLeva(r,x){r.scrollTo({left:x,behavior:'smooth'});setTimeout(()=>{if(Math.abs(r.scrollLeft-x)>4){r.style.scrollSnapType='none';r.scrollLeft=x;r.style.scrollSnapType=''}cartPontos()},480)}
+// no computador dá para arrastar as dicas com o mouse
+(()=>{let d=null;addEventListener('mousedown',e=>{const r=e.target.closest&&e.target.closest('#cartoes .ctr');if(!r||e.button)return;d={r,x:e.clientX,l:r.scrollLeft,m:0};r.style.scrollSnapType='none'});
+  addEventListener('mousemove',e=>{if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>4)d.m=1;if(d.m){d.r.scrollLeft=d.l-dx;e.preventDefault()}});
+  addEventListener('mouseup',()=>{if(!d)return;const r=d.r,m=d.m;d=null;const cs=[...r.querySelectorAll('.ctc')],o=r.firstElementChild?r.firstElementChild.offsetLeft:0;let b=0;cs.forEach((c,i)=>{if(Math.abs(c.offsetLeft-o-r.scrollLeft)<Math.abs(cs[b].offsetLeft-o-r.scrollLeft))b=i});
+    if(m){r.addEventListener('click',ev=>{ev.stopPropagation();ev.preventDefault()},{capture:true,once:true});cartLeva(r,cs[b]?cs[b].offsetLeft-o:0)}else r.style.scrollSnapType=''},true)})();
 function cartBloco(){return `<div id="cartoes">${cartInner()}</div>`}
 function cartRender(){const el=$('#cartoes');if(el){el.innerHTML=cartInner();cartRola()}}
 let CARTX=0;
@@ -9337,7 +9374,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-29e'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-29f'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -9477,8 +9514,8 @@ function ntRender(){
   sinoIcone();
 }
 window.ntLerTudo=()=>{NT.items.forEach(i=>i.lido=1);ntSave();sinoIcone();ntRender()};
-window.ntFecha=()=>{const e=$('#ntp');if(e)e.remove();const o=window._ntOrig;window._ntOrig=null;if(o&&VIEW!==o)go(o)};
-window.openNotif=()=>{window._ntOrig=VIEW;closeSheet();ntRender();const n0=NT.items.length;notifRefresh(1).then(()=>{if(ntMostrando()&&NT.items.length!==n0)ntRender()})};
+window.ntFecha=()=>{const e=$('#ntp');if(e)e.remove();const o=window._ntOrig;window._ntOrig=null;if(o&&VIEW!==o&&!DESK())go(o)};
+window.openNotif=()=>{if(DESK()){if($('#ntp'))return ntFecha();if(VIEW==='comp')return}window._ntOrig=VIEW;closeSheet();ntRender();const n0=NT.items.length;notifRefresh(1).then(()=>{if(ntMostrando()&&NT.items.length!==n0)ntRender()})};
 // abre a página da medalha e mostra quem deu os parabéns (quem acabou de dar vem primeiro)
 window.ntMed=(id,de)=>{window._medL={eu:medsGet()};const i=window._medL.eu.findIndex(x=>String(x.id)===String(id));if(i<0)return medLista('eu');
   window._medDe=de||null;medAbre('eu',i);setTimeout(()=>{const e=$('#mpg-quem');if(e){e.scrollIntoView({block:'center',behavior:'smooth'});e.classList.add('pisca')}},700)};
@@ -9573,6 +9610,7 @@ function render2(){if(_desk===null)marcaDesk();
   try{feedDot()}catch(e){lgErro(e)}
   ({ini:rIni,feed:rFeed,cal:rCal,des:rDes,comp:rComp,mais:rMais,perf:rPerf,marc:rMarc,desaf:rDesaf})[VIEW]();
   if(VIEW==='cal'&&DESK())try{dkCal()}catch(e){lgErro(e)}
+  document.body.dataset.v=VIEW;if(VIEW==='comp'&&DESK()){const n=$('#ntp');if(n)n.remove()}
   if(['ini','des','mais','perf'].includes(VIEW)&&!(VIEW==='ini'&&DESK()))groupBlocks($('#'+VIEW));
   drawMaps();
 }
