@@ -1535,12 +1535,12 @@ body:not(.desk) #top .gb{-webkit-backdrop-filter:none!important;backdrop-filter:
 :root[data-theme="light"] #fview .fvr button{border-color:rgba(15,23,34,.14);background:rgba(15,23,34,.04);color:#111418}
 :root[data-theme="light"] #fview .fvr .rm{color:#e0442f;border-color:rgba(224,68,47,.45)}
 /* ===== site no computador (29d): menu lateral, Início em cartões, página do treino larga ===== */
-body.desk{--sbw:236px}
-body.desk #top,:root[data-theme="light"] body.desk #top{top:0;left:0;right:auto;bottom:0;width:var(--sbw);height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:22px 14px 16px;gap:0;border-bottom:0;border-right:1px solid var(--line);background:var(--panel2)}
+body.desk{--sbw:212px}
+body.desk #top,:root[data-theme="light"] body.desk #top{top:0;left:0;right:auto;bottom:0;width:var(--sbw);height:auto;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:22px 10px 16px;gap:0;border-bottom:0;border-right:1px solid var(--line);background:var(--panel2)}
 body.desk #top .dbrand{padding:0 10px 22px}body.desk #top .tsp{display:none}
-body.desk #top .gb{position:absolute;bottom:16px;width:40px;height:40px}
-body.desk #tema{left:14px}body.desk #sync{left:62px}body.desk #menu{display:none}
-:root body.desk #tabbar,:root[data-theme="light"] body.desk #tabbar{left:0;top:80px;transform:none;width:var(--sbw);height:auto;flex-direction:column;align-items:stretch;gap:2px;padding:0 14px;z-index:13;background:transparent!important;background-image:none!important;border:0!important;border-radius:0;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.desk #top .gb{position:absolute;top:20px;bottom:auto;width:34px;height:34px;min-width:34px}body.desk #top .gb svg{width:17px;height:17px}
+body.desk #sync{left:auto;right:52px}body.desk #tema{left:auto;right:12px}body.desk #top .dbrand{padding:0 6px 22px}body.desk #top .dbrand b{font-size:18px}body.desk #top .dbrand img{height:26px}body.desk #tabbar button[data-v="feed"]{display:none!important}body.desk #menu{display:none}
+:root body.desk #tabbar,:root[data-theme="light"] body.desk #tabbar{left:0;top:80px;transform:none;width:var(--sbw);height:auto;flex-direction:column;align-items:stretch;gap:2px;padding:0 10px;z-index:13;background:transparent!important;background-image:none!important;border:0!important;border-radius:0;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.desk #tabbar button{height:42px;padding:0 12px;border-radius:10px;border-bottom:0;justify-content:flex-start;gap:12px;font-size:14.5px;font-weight:500;color:var(--dim)}
 body.desk #tabbar button:hover{background:var(--cell);color:var(--hi)}
 body.desk #tabbar button.on{background:linear-gradient(90deg,rgba(74,158,255,.18),rgba(74,158,255,.04));color:var(--hi);box-shadow:inset 2px 0 0 var(--blue);border-bottom:0}
@@ -1549,7 +1549,7 @@ body.desk #tabbar svg{width:19px;height:19px}
 body.desk #tabbar .dsep{display:block;height:1px;background:var(--line);margin:10px 6px}
 body.desk .view{top:0;left:var(--sbw);padding:28px 36px 48px}
 body.desk .wrap{max-width:1480px}
-body.desk #toast{left:calc(50% + 118px)}
+body.desk #toast{left:calc(50% + 106px)}
 /* janelas comuns ficam centralizadas na área ao lado do menu */
 body.desk #sheet{left:var(--sbw)}
 /* página do treino ocupa a área toda ao lado do menu */
@@ -1604,43 +1604,42 @@ body.desk #sheet.dpg .box:before{display:none}
 .dg3 .coach{margin-top:0!important}
 /* Configurações: uma coluna larga e centralizada, com título */
 body.desk #mais{columns:auto!important;max-width:760px;margin:0 auto}body.desk #mais .blk{display:block;width:100%;max-width:none}body.desk #mais:before{content:'Configurações';display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--hi);margin:0 4px 4px}
-/* Início */
+/* Início (cabeçalho) */
 .dhd{display:flex;align-items:flex-end;gap:14px;margin-bottom:20px}
 .dhd h1{font-size:26px;letter-spacing:-.02em;color:var(--hi)}.dhd .meta{margin-top:3px;font-size:13px}
-.dpg2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
-.dgm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:stretch}
-.dgm>*{margin:0!important;min-width:0}
-.dgm .s4{grid-column:span 4}.dgm .s5{grid-column:span 5}.dgm .s7{grid-column:span 7}.dgm .s12{grid-column:span 12}
-.dgm .s7>.sec{display:none}.dgm .s7 .card{margin:0;height:100%}
-.dgm .card{margin:0}
-.drl{display:flex;flex-direction:column;gap:0;min-width:0;overflow:hidden}
+/* Início (29e): feed no centro, treino à direita; as colunas laterais param quando acabam e só o feed continua */
+.dhome{display:grid;grid-template-columns:minmax(520px,680px) minmax(340px,1fr);gap:28px;align-items:start;max-width:1400px}
+.dhome>.dfc{min-width:0}.dhome>.dfc>.card:first-child,.dhome>.dfc>.sec:first-child{margin-top:0}
+#dfeed>.card:first-child,#dfeed>.sec:first-child{margin-top:0}
+.drl{display:flex;flex-direction:column;min-width:0;position:sticky;top:0;align-self:start;overflow:hidden}
 .drl>.sec:first-child,.drl>.card:first-child{margin-top:0}
+.drl>.card,.drl>.dcd{margin-top:14px}
 .dcd{padding:18px 20px}
-.dcd .ch{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;white-space:nowrap}.dcd .ch small{overflow:hidden;text-overflow:ellipsis}.dcd .ch b{font-size:15px;color:var(--hi)}.dcd .ch small{color:var(--dim);font-size:12.5px}
+.dcd .ch{display:flex;align-items:baseline;gap:10px;margin-bottom:12px;white-space:nowrap}.dcd .ch b{font-size:15px;color:var(--hi)}.dcd .ch small{color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
 .dcd .ch a{margin-left:auto;color:var(--blue);font-size:13px;font-weight:600;cursor:pointer}
-.dbig{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--hi)}.dbig em{font-style:normal;font-size:15px;color:var(--dim);font-weight:600;margin-left:4px}
+.dbig{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--hi)}.dbig em{font-style:normal;font-size:15px;color:var(--dim);font-weight:600;margin-left:4px}
 .dbar{height:7px;border-radius:4px;background:var(--cell);overflow:hidden;margin-top:12px}.dbar i{display:block;height:100%;background:linear-gradient(90deg,#6bb3ff,#2a6fe0);border-radius:4px}
-.dsemb{display:flex;align-items:flex-end;gap:10px;height:96px;margin-top:14px}
+.dsemb{display:flex;align-items:flex-end;gap:10px;height:90px;margin-top:14px}
 .dsemb div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
 .dsemb i{display:block;width:100%;border-radius:6px;background:var(--cell)}
 .dsemb i.f{background:var(--blue)}.dsemb i.p{background:repeating-linear-gradient(135deg,rgba(74,158,255,.18) 0 4px,rgba(74,158,255,.06) 4px 8px);border:1px dashed rgba(74,158,255,.5)}
 .dsemb span{font-size:11.5px;color:var(--dim)}.dsemb .hj span{color:var(--hi);font-weight:700}
-.dleg{margin-left:auto;display:flex;gap:14px;font-size:12.5px;color:var(--dim)}
-table.dtb{width:100%;border-collapse:collapse;display:table!important}.dtb tr{display:table-row!important;border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important}.dtb td{border-left:0!important;border-right:0!important;border-bottom:0!important;border-radius:0!important}.dcd .dtbw{overflow-x:auto}.dtb td,.dtb th{display:table-cell!important}
-.dtb th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);font-weight:700;text-align:left;padding:0 10px 10px;font-family:var(--f)}
-.dtb td{padding:11px 10px;border-top:1px solid var(--line);font-size:14px;white-space:nowrap;color:var(--txt);font-family:var(--f)}
-.dtb tr.dlk{cursor:pointer}.dtb tr.dlk:hover td{background:var(--cell)}
-.dtb .r{text-align:right}.dtb .dm{color:var(--dim)}
-.dtb .nm{display:flex;align-items:center;gap:12px;max-width:320px}
-.dtb .nm i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(74,158,255,.14);color:var(--blue);font-style:normal}
-.dtb .nm i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.dtb .nm span{min-width:0}.dtb .nm b{display:block;font-weight:600;color:var(--hi);overflow:hidden;text-overflow:ellipsis}.dtb .nm small{color:var(--dim);font-size:12px}
-.dfi{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer;align-items:center}
-.dfi:first-of-type{border-top:0;padding-top:0}
-.dfi b{font-size:13.5px;color:var(--hi)}.dfi small{color:var(--dim);font-size:12px}.dfi .tx{min-width:0;flex:1}
-.dfi .nm2{font-size:13px;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dfi .rt{font-size:13.5px;font-weight:700;margin-top:2px;color:var(--hi)}.dfi .rt span{color:var(--dim);font-weight:500}
-.dfi:hover b{color:var(--blue)}
+.dleg{margin-left:auto;display:flex;gap:12px;font-size:12px;color:var(--dim)}
+/* perfil: atividades no centro, cartões da Jornada à direita */
+.dpf{display:grid;grid-template-columns:minmax(520px,680px) minmax(340px,1fr);gap:28px;align-items:start;margin-top:16px}
+.dpf>section{min-width:0}.dpf .ptabs{margin-top:0}
+body.desk #perf{max-width:1400px}
+/* mapa: ranking e rotas abrem num painel à esquerda do mapa, que recolhe ao clicar de novo */
+body.desk #sheet.dlat:not(.dpg){right:auto;width:420px;background:transparent;pointer-events:none}
+body.desk #sheet.dlat:not(.dpg) .box{pointer-events:auto;top:84px;left:16px;right:auto;bottom:auto;max-height:calc(100% - 100px)!important;overflow-y:auto;padding:18px 18px 20px!important;background:var(--panel2)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;width:388px;height:auto;max-height:none;margin:0;border-radius:18px;border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+body.desk #rpl{left:var(--sbw)!important;width:auto!important}
+
+/* calendário no site */
+.dcalh{font-size:26px;letter-spacing:-.02em;color:var(--hi);margin:0 2px 14px}
+body.desk #cal{max-width:1400px}
+body.desk #cal .week>*{min-height:200px}
+.dcal2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:0 24px;align-items:start}
+.dcal2 .dcb>.sec:first-child{margin-top:18px}
 </style>
 </head>
 <body>
@@ -1667,7 +1666,6 @@ table.dtb{width:100%;border-collapse:collapse;display:table!important}.dtb tr{di
 <nav id="tabbar"><i class="lens" id="lens"></i>
   <button data-v="ini" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Início</button>
   <button data-v="feed"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="7.5" rx="1.8"/><rect x="4" y="13" width="16" height="7.5" rx="1.8"/></svg>Feed</button>
-  <button data-v="ativ" class="dko"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v4M7 12l3-4 4 1 2 4 3 1M10 8l-2 6"/></svg>Atividades</button>
   <button data-v="cal"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendário</button>
   <button data-v="comp"><svg viewBox="0 0 24 24"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg>Mapa</button>
   <button data-v="perf"><span class="tabav"><img id="avimg" src="avatar.svg" alt=""><i id="avst"></i></span>Perfil</button>
@@ -3304,10 +3302,10 @@ function rIni(){
   h+=`<div class="sec">ÚLTIMO TREINO<small>${last?DOW[parseD(last.date).getDay()]+' '+last.date.slice(8,10)+'/'+last.date.slice(5,7):''}</small></div>`;
   if(last){const pace=last.dist?fmtP(last.mov/last.dist*1000)+' /km':'',rt=(AX[last.id]||{}).map;
     h+=`<div class="card ucomp" onclick="openAct('${last.id}')"><i class="tmbar" style="--c:#8a929e"></i><div class="uc-t">${esc(last.name)}</div><div class="uc-d">${esc(diaTxt(last.date))}</div><div class="uc-b"><div class="uc-n"><b>${km(last.dist).replace('.',',')} km</b><span>${fmtT(last.mov)}${pace?' · '+pace:''}</span></div>${rt?`<div class="uc-r">${rotaSvg(rt,200,160)}</div>`:''}</div></div>`;
-    h+=cartBloco();
+    h+='<!--dk:dicas-->'+cartBloco()+'<!--dk:jorn-->';
     {const pgI=desempBox(cur),ev=evAtual();
      h+=ev&&evDentro(ev.id)?pgI+glw('e',1)+eventoBloco():eventoBloco()+pgI+glw('e',1)}} // quem já se inscreveu vê o evento fininho, depois do cartão de desempenho
-  else h+=`<div class="card"><p class="empty">Nenhuma corrida registrada ainda.</p></div>`+cartBloco()+eventoBloco();
+  else h+=`<div class="card"><p class="empty">Nenhuma corrida registrada ainda.</p></div>`+'<!--dk:dicas-->'+cartBloco()+'<!--dk:jorn-->'+eventoBloco();
   setTimeout(()=>evCarrega('stepon1'),0);
   const mD=h.length;let mD2,mC2,mV2,mP2,mE2;
   // disposição
@@ -3360,7 +3358,7 @@ function rIni(){
     const fim=h.slice(mE);h=h.slice(0,mD);mD2=h.length;h+=bD;mC2=h.length;h+=bV;mV2=h.length;mP2=h.length;h+=bP;mE2=h.length;h+=fim;
   }
   h+=recapCard(1);
-  if(DESK()){el.innerHTML=painelDesk(h.slice(0,mU),h.slice(mU,mD2),SIMPLES()?'':h.slice(mD2,mC2),SIMPLES()?'':h.slice(mC2,mV2),h.slice(mP2,mE2),h.slice(mE2));cartRola();return}
+  if(DESK()){el.innerHTML=painelDesk(h.slice(0,mU),h.slice(mU,mD2),SIMPLES()?'':h.slice(mD2,mC2),SIMPLES()?'':h.slice(mC2,mV2),h.slice(mP2,mE2),h.slice(mE2));cartRola();try{rFeed()}catch(e){lgErro(e)}dkGruda();return}
   if(SIMPLES())h=h.slice(0,mU)+h.slice(mP2,mE2)+h.slice(mU,mD2)+h.slice(mE2); // treino de hoje primeiro
   el.innerHTML=h.slice(0,mU)+h.slice(mP2,mE2)+h.slice(mU,mP2)+h.slice(mE2); // celular: próxima atividade primeiro, depois o último treino
   cartRola();
@@ -3376,38 +3374,47 @@ function painelDesk(avisos,ultimo,disp,vit,prox,rodape){
   const nome=String(a.name||'').trim().split(/\s+/)[0]||'atleta',hr=new Date().getHours(),sau=hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite';
   const DSF=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'],MF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],T0=TODAY();
   const cab=`<div class="dhd"><div><h1>${sau}, ${esc(nome)}</h1><div class="meta">${DSF[T0.getDay()]}, ${T0.getDate()} de ${MF[T0.getMonth()]} · ${noAno.length} corridas e ${Math.round(kmAno/1000)} km em ${yr}</div></div></div>`;
+  // o bloco do último treino vem com as dicas e a jornada juntas: separa cada um para a ordem da coluna da direita
+  const iD=ultimo.indexOf('<!--dk:dicas-->'),iJ=ultimo.indexOf('<!--dk:jorn-->');
+  const ult=iD>=0?ultimo.slice(0,iD):ultimo,dicas=iD>=0&&iJ>iD?ultimo.slice(iD,iJ):'',jorn=iJ>=0?ultimo.slice(iJ):'';
   // semana: feito (azul) × planejado (tracejado)
   let pl=[];try{pl=plan()}catch(e){}
   const DL=['S','T','Q','Q','S','S','D'],dias=[];let feito=0,meta=0;
   for(let i=0;i<7;i++){const d=ymd(addD(m,i)),k=runs.filter(x=>x.date.slice(0,10)===d).reduce((s,x)=>s+(x.dist||0),0)/1000,p=pl.filter(x=>x.date===d&&x.km).reduce((s,x)=>s+(+x.km||0),0);feito+=k;meta+=Math.max(k,d>=ds?p:0);dias.push({d,k,p})}
   const mx=Math.max(1,...dias.map(x=>Math.max(x.k,x.p)));
-  const semana=`<div class="card dcd s5"><div class="ch"><b>Esta semana</b><small>${fmtD(ymd(m))} – ${fmtD(ymd(addD(m,6)))}</small><a onclick="go('cal')">Calendário ›</a></div>
+  const semana=`<div class="card dcd"><div class="ch"><b>Esta semana</b><small>${fmtD(ymd(m))} – ${fmtD(ymd(addD(m,6)))}</small><a onclick="go('cal')">Calendário ›</a></div>
     <div class="dbig">${kmTxt(feito.toFixed(1))}<em>${meta>feito?'/ '+kmTxt(meta.toFixed(1))+' km':'km'}</em></div><div class="dbar"><i style="width:${meta?Math.min(100,feito/meta*100):feito?100:0}%"></i></div>
-    <div class="dsemb">${dias.map((x,i)=>{const v=x.k||(x.d>=ds?x.p:0),cl=x.k?'f':v?'p':'';return `<div class="${x.d===ds?'hj':''}" title="${x.k?kmTxt(x.k.toFixed(1))+' km feitos':x.p?kmTxt(String(x.p))+' km planejados':''}"><i class="${cl}" style="height:${v?Math.max(8,v/mx*70):4}px"></i><span>${DL[i]}</span></div>`}).join('')}</div></div>`;
-  const terr=`<div class="card dcd s4 blc" onclick="openMeusTerr()"><div class="ch"><b>Meu território</b><a>Mapa ›</a></div>${tm?`<div class="dbig">${fmtKm2(tm.km2).replace(/\s*km²/,'')}<em>km²</em></div><div class="meta" style="margin-top:6px">${(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(tm.geom).length)}</div><div class="dbar"><i style="width:100%;background:${tm.cor}"></i></div>`:`<p class="empty" style="margin:0">Nenhuma área ainda. Feche um circuito correndo para dominar uma área.</p>`}</div>`;
+    <div class="dsemb">${dias.map((x,i)=>{const v=x.k||(x.d>=ds?x.p:0),cl=x.k?'f':v?'p':'';return `<div class="${x.d===ds?'hj':''}" title="${x.k?kmTxt(x.k.toFixed(1))+' km feitos':x.p?kmTxt(String(x.p))+' km planejados':''}"><i class="${cl}" style="height:${v?Math.max(8,v/mx*64):4}px"></i><span>${DL[i]}</span></div>`}).join('')}</div></div>`;
+  const terr=`<div class="card dcd blc" onclick="openMeusTerr()"><div class="ch"><b>Meu território</b><a>Mapa ›</a></div>${tm?`<div class="dbig">${fmtKm2(tm.km2).replace(/\s*km²/,'')}<em>km²</em></div><div class="meta" style="margin-top:6px">${(r=>r+' '+(r===1?'área dominada':'áreas dominadas'))(terrRegioes(tm.geom).length)}</div>`:`<p class="empty" style="margin:0">Nenhuma área ainda. Feche um circuito correndo para dominar uma área.</p>`}</div>`;
   // forma e fadiga (últimas 12 semanas)
-  let ff='';try{const S=pmc().slice(-84);if(S.length>10){const W=900,H=180,cur=S[S.length-1],top=Math.max(10,...S.map(s=>Math.max(s.ctl,s.atl)))*1.1,x=i=>i/(S.length-1)*W,y=v=>H-20-v/top*(H-32);
-    const ln=k=>S.map((s,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(s[k]).toFixed(1)).join('');let g='';for(let k=0;k<4;k++){const yy=12+k*(H-32)/3;g+=`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/>`}
-    [0,28,56,S.length-1].forEach((i,j)=>{g+=`<text x="${x(i)}" y="${H-3}" fill="var(--dim)" font-size="11" text-anchor="${j===0?'start':j===3?'end':'middle'}">${fmtD(S[i].d)}</text>`});
-    ff=`<div class="card dcd s12"><div class="ch"><b>Forma e fadiga</b><small>últimas 12 semanas</small><span class="dleg"><span><b style="color:#4a9eff">●</b> Forma ${cur.ctl.toFixed(0)}</span><span><b style="color:#ff7a2f">●</b> Fadiga ${cur.atl.toFixed(0)}</span><span><b style="color:var(--dim)">●</b> Equilíbrio ${sgn(cur.tsb)}</span>${qb('carga')}</span></div>
+  let ff='';try{const S=pmc().slice(-84);if(S.length>10&&!SIMPLES()){const W=600,H=150,cur=S[S.length-1],top=Math.max(10,...S.map(s=>Math.max(s.ctl,s.atl)))*1.1,x=i=>i/(S.length-1)*W,y=v=>H-20-v/top*(H-32);
+    const ln=k=>S.map((s,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(s[k]).toFixed(1)).join('');let g='';for(let k=0;k<4;k++){const yy=12+k*(H-32)/3;g+=`<line x1="0" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1" vector-effect="non-scaling-stroke"/>`}
+    [0,S.length-1].forEach((i,j)=>{g+=`<text x="${x(i)}" y="${H-3}" fill="var(--dim)" font-size="11" text-anchor="${j?'end':'start'}">${fmtD(S[i].d)}</text>`});
+    ff=`<div class="card dcd"><div class="ch"><b>Forma e fadiga</b><small>12 semanas</small><span class="dleg"><span><b style="color:#4a9eff">●</b> ${cur.ctl.toFixed(0)}</span><span><b style="color:#ff7a2f">●</b> ${cur.atl.toFixed(0)}</span><span>Equil. ${sgn(cur.tsb)}</span></span></div>
       <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:${H}px;display:block">${g}<defs><linearGradient id="dgf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a9eff" stop-opacity=".32"/><stop offset="1" stop-color="#4a9eff" stop-opacity="0"/></linearGradient></defs><path d="${ln('ctl')}L${W} ${H-20}L0 ${H-20}Z" fill="url(#dgf)"/><path d="${ln('atl')}" fill="none" stroke="#ff7a2f" stroke-width="1.6" opacity=".85" vector-effect="non-scaling-stroke"/><path d="${ln('ctl')}" fill="none" stroke="#4a9eff" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg></div>`}}catch(e){lgErro(e)}
-  const tab=`<div class="card dcd s12"><div class="ch"><b>Últimas atividades</b><small>${noAno.length} corridas em ${yr} · ${kmTxt((kmAno/1000).toFixed(1))} km</small><a onclick="dkAtiv()">Ver todas ›</a></div>${tabAtiv(D.acts.slice(0,6))}</div>`;
-  const dispC=disp?disp.replace('class="card blc dispc"','class="card blc dispc s4"'):'',vitC=vit?vit.replace('class="card blc vgry"','class="card blc vgry s4"'):'';
-  // amigos: últimas corridas de quem eu sigo
-  let am='';try{const seg=new Set((FR.seg||[]).map(String)),L=[];for(const u of PUBL||[]){if(String(u.id)===String(CFG.athlete)||(seg.size&&!seg.has(String(u.id))))continue;for(const r of (u.runs||[]).slice(0,3))L.push({u,r})}
-    L.sort((p,q)=>String(q.r.date).localeCompare(String(p.r.date)));
-    if(L.length)am=`<div class="card dcd"><div class="ch"><b>Amigos</b><a onclick="go('feed')">Feed ›</a></div>${L.slice(0,5).map(({u,r})=>`<div class="dfi" onclick="openActAmigo('${esc(String(u.id))}','${esc(String(r.id))}')">${avatar({pic:frPic(u.id)},38)}<div class="tx"><b>${esc(frNome(u.id))}</b> <small>· ${fmtD(String(r.date).slice(0,10))}</small><div class="nm2">${esc(r.name||'Corrida')}</div><div class="rt">${kmTxt(km(r.dist))} km${r.dist&&r.mov?` <span>· ${fmtP(r.mov/r.dist*1000)} /km</span>`:''}</div></div></div>`).join('')}</div>`}catch(e){lgErro(e)}
-  let du='';try{du=duelosCard()}catch(e){lgErro(e)}
-  return `${cab}${avisos?`<div style="margin-bottom:18px">${avisos}</div>`:''}<div class="dpg2"><section class="dgm"><div class="s7">${prox}</div>${semana}${dispC}${vitC}${terr}${ff}${tab}</section>
-    <aside class="drl">${ultimo}${du}${am}${blocoDes(runs,TODAY(),"openDesafios()")}${rodape}</aside></div>`;
+  let du='';try{du=duFeedBloco()||duelosCard()}catch(e){lgErro(e)} // convites e duelos em andamento; sem nenhum, o cartão com o resumo
+  // coluna da direita na ordem pedida pelo Igor (29/12/2026): próxima atividade, último treino, esta semana, jornada, disposição, duelos, desafios; o resto depois e as dicas por último
+  const dir=[prox,ult,semana,jorn,disp,du,blocoDes(runs,TODAY(),"openDesafios()"),vit,terr,ff,dicas,rodape].filter(Boolean).join('');
+  return `${cab}<div class="dhome"><section class="dfc">${avisos?`<div id="dav">${avisos}</div>`:''}<div id="dfeed"></div></section><aside class="drl">${dir}</aside></div>`;
 }
+// calendário no site: título, dias mais altos e os blocos de baixo (progresso, objetivo) lado a lado
+function dkCal(){const el=$('#cal');if(!el||el.querySelector('.dcalh'))return;
+  const h=document.createElement('h1');h.className='dcalh';h.textContent='Calendário';el.insertBefore(h,el.firstChild);
+  const K=[...el.children],i=K.findIndex(k=>k.classList.contains('sec'));if(i<0)return;
+  const g=document.createElement('div');g.className='dcal2';let b=null;
+  for(const k of K.slice(i)){if(k.classList.contains('sec')||!b){b=document.createElement('div');b.className='dcb';g.appendChild(b)}b.appendChild(k)}
+  el.appendChild(g)}
+// colunas laterais do site (como no Strava): rolam junto até acabar e param; só a coluna do meio continua
+function dkGruda(){if(!DESK())return;document.querySelectorAll('.view.on .drl').forEach(el=>{const v=el.closest('.view');if(!v)return;
+  const f=()=>{const t=Math.min(0,v.clientHeight-el.offsetHeight-56);el.style.top=t+'px'};f();
+  if(!el._ro&&'ResizeObserver' in window){el._ro=new ResizeObserver(f);el._ro.observe(el)}})}
+addEventListener('resize',()=>{clearTimeout(dkGruda._t);dkGruda._t=setTimeout(dkGruda,200)});
+// mapa no site: o troféu e o botão de rotas abrem um painel ao lado; clicar de novo recolhe
+window.dkAlterna=k=>{const sh=$('#sheet'),ab=sh.classList.contains('on')&&sh.classList.contains('dlat'),key=shKey(),eh=k==='rank'?/^Ranking/.test(key):key==='Rotas';
+  if(DESK()&&ab&&eh){closeSheet();return}k==='rank'?openRank():openRotas()};
 // tabela de atividades (site): clicar abre a página do treino
 const ICO_RUN='<svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"/><path d="M8 21l3-6 3 2v4M7 12l3-4 4 1 2 4 3 1M10 8l-2 6"/></svg>';
-function tabAtiv(L){if(!L.length)return '<p class="empty">Nenhuma atividade ainda.</p>';
-  const DS3=['dom','seg','ter','qua','qui','sex','sáb'];
-  return `<div class="dtbw"><table class="dtb"><tr><th>Treino</th><th>Data</th><th class="r">Distância</th><th class="r">Tempo</th><th class="r">Ritmo</th><th class="r">FC média</th><th class="r">Subida</th></tr>${L.map(x=>{const d=parseD(x.date.slice(0,10)),p=x.dist&&x.mov?x.mov/x.dist*1000:null;
-    return `<tr class="dlk" onclick="openAct('${x.id}')"><td><div class="nm"><i>${isRun(x)?ICO_RUN:typeIc(x)}</i><span><b>${esc(x.name||'Atividade')}</b><small>${esc(devNome(x))}</small></span></div></td><td class="dm">${DS3[d.getDay()]}, ${fmtD(x.date.slice(0,10))} · ${x.date.slice(11,16)}</td><td class="r"><b>${x.dist?kmTxt(km(x.dist))+' km':'--'}</b></td><td class="r">${x.mov?fmtT(x.mov):'--'}</td><td class="r">${p&&isRun(x)?fmtP(p)+' /km':'--'}</td><td class="r">${x.hr?x.hr+' bpm':'--'}</td><td class="r dm">${x.elev!=null?Math.round(x.elev)+' m':'--'}</td></tr>`}).join('')}</table></div>`}
-window.dkAtiv=()=>{PT='ativ';LS.set('pt','ativ');go('perf')};
+
 let _desk=null;
 function marcaDesk(){const d=DESK();document.body.classList.toggle('desk',d);if(_desk!==null&&_desk!==d){CM=null;const c=$('#comp');if(c)c.innerHTML='';render()}_desk=d}
 window.addEventListener('resize',()=>{clearTimeout(marcaDesk._t);marcaDesk._t=setTimeout(marcaDesk,250)});
@@ -3709,7 +3716,7 @@ function desBlocos(){
 /*FEED*/
 /* ================= aba Feed: corridas de quem você segue (ou de todos) e as suas, da mais nova para a mais antiga ================= */
 let FEEDN=10;
-const feedRender=(()=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(()=>{if(VIEW==='feed')render()},400)}})(); // vários avisos seguidos (fotos, curtidas, servidor) viram um desenho só
+const feedRender=(()=>{let t=0;return()=>{clearTimeout(t);t=setTimeout(()=>{if(VIEW==='feed'||(VIEW==='ini'&&DESK()))render()},400)}})(); // vários avisos seguidos (fotos, curtidas, servidor) viram um desenho só
 let _dpaK='',_dpaV={};
 function dpaCache(){const k=D.acts.length+'|'+(D.acts[0]&&D.acts[0].id)+'|'+JSON.stringify(LS.get('desPart',{}));if(k!==_dpaK){try{_dpaV=desPorAtiv(D.acts.filter(isRun))}catch(e){lgErro(e);_dpaV={}}_dpaK=k}return _dpaV}
 // bolinha na aba Feed: há corrida de outra pessoa mais nova que a última vez que a aba foi aberta
@@ -3746,8 +3753,10 @@ function rFeed(){
   if(temConta()&&Date.now()-LS.get('pubAt',0)>120e3&&!window._feedPull){window._feedPull=1;Promise.resolve().then(()=>pullAll()).catch(e=>lgErro(e)).then(()=>frCall('lista').catch(e=>lgErro(e))).then(()=>{window._feedPull=0;LS.set('pubAt',Date.now());feedRender()})}
   const L=feedItens(),vis=L.slice(0,FEEDN),outros=L.some(x=>!x.meu),DPA=dpaCache(),DC=feedDesSlots();
   let h='';
-  h+=recapCard(0);h+=semanaCard();
-  try{h+=duFeedBloco()}catch(e){lgErro(e)}if(temConta()&&Date.now()-DU.at>60e3)duLoad().then(ok=>{if(ok&&VIEW==='feed')feedRender()});
+  const FE=(VIEW==='ini'&&DESK()&&$('#dfeed'))||$('#feed'),noIni=FE.id==='dfeed';
+  {const av=noIni?(($('#dav')||{}).textContent||''):'',tx=c=>{const d=document.createElement('div');d.innerHTML=c;return d.textContent.trim().slice(0,30)},rc=recapCard(0),sm=semanaCard();
+   if(!(noIni&&rc&&av.includes(tx(rc))))h+=rc;if(!(noIni&&sm&&av.includes(tx(sm))))h+=sm}
+  try{if(!noIni)h+=duFeedBloco()}catch(e){lgErro(e)}if(temConta()&&Date.now()-DU.at>60e3)duLoad().then(ok=>{if(ok&&(VIEW==='feed'||(VIEW==='ini'&&DESK())))feedRender()});
   try{h+=eventoBloco()||''}catch(e){lgErro(e)}
   const semRank=LS.get('comp',null)!=='sim';
   if(semRank)h+=`<div class="card cur"><div class="lbl" style="color:var(--blue)">ENTRE NO RANKING</div><p class="empty" style="margin-top:4px;color:var(--txt)">As corridas de outras pessoas só aparecem aqui para quem está no ranking, e as suas passam a aparecer para elas.</p><button class="b pri full" style="margin-top:10px" onclick="openCompCfg()">Entrar no ranking</button></div>`;
@@ -3758,9 +3767,9 @@ function rFeed(){
   if(itens.length<DES_POS[0]){let n=0;for(const c of DC){if(c&&n<2){corpo+=c;n++}}}
   h+=corpo?'<div class="fflat">'+corpo+'</div>':'<p class="empty" style="margin-top:14px">Ainda não há corridas para mostrar.</p>';
   if(L.length>FEEDN)h+=`<div class="fmore" id="fmore"></div>`;
-  $('#feed').innerHTML=h;LS.set('feedVisto',Date.now());feedDot();feedPuxa();
+  if(noIni)$('#feed').innerHTML='';FE.innerHTML=h;LS.set('feedVisto',Date.now());feedDot();feedPuxa();
   {const fm=$('#fmore');if(fm&&'IntersectionObserver' in window){const v=$('#v-feed');new IntersectionObserver((en,o)=>{if(en.some(e=>e.isIntersecting)){o.disconnect();FEEDN+=10;render()}},{root:null,rootMargin:'900px 0px'}).observe(fm)}}
-  {const v=$('#v-feed');if(v&&!v._dm){v._dm=1;let tm=0;v.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(drawMaps,160)},{passive:true})}}
+  {const v=$(noIni?'#v-ini':'#v-feed');if(v&&!v._dm){v._dm=1;let tm=0;v.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(drawMaps,160)},{passive:true})}}
   setTimeout(()=>{const K=vis.map(x=>x.dono+':'+x.id),falta=K.filter(k=>!(k in SOC));K.forEach(socPaint);if(falta.length)socLoad(falta);else if(Date.now()-(window._socAt||0)>90e3){window._socAt=Date.now();socLoad(K)}
     juntosLoad(vis.filter(x=>x.meu&&!(`${x.dono}:${x.id}` in JUNTOS)).map(x=>x.dono+':'+x.id));[...new Set(vis.map(x=>x.dono))].slice(0,8).forEach(d=>fotosPede(d,feedRender))},0)}
 function rDes(){const b=desBlocos();$('#des').innerHTML=b.prog+glw('e')+blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()")+b.obj}
@@ -4327,8 +4336,8 @@ function rPerf(){
   const a=D.athlete||{},runs=D.acts.filter(isRun),B=bests(0),yr=String(TODAY().getFullYear());
   const tot=runs.filter(x=>x.date.slice(0,4)===yr).reduce((s,x)=>s+(x.dist||0),0),nv=nivelXp(meuXp());
   let h=perfCab({eu:1,nome:a.name||'Atleta',pic:myPic(),perfil:LS.get('perfil',{}),nv,seq:semanasSeguidas(),runs:runs.length,tot,seg:(FR.seg||[]).length,sgd:(FR.fol||[]).length,sub:esc(locTxt(a))});
-  h+=pTabs('PT',PT,'pTab');
-  if(PT==='prog'){
+  if(!DESK())h+=pTabs('PT',PT,'pTab'); // no site as abas ficam só na coluna das atividades
+  const jornP=()=>{let h='';
     try{const W=dkSemanas(12),sm=W[W.length-1];
       h+=jrnPerfil()+ciclosCard()}catch(e){lgErro(e)} 
     h+=blocoConq(badgeList(),'openBadges()');
@@ -4336,10 +4345,20 @@ function rPerf(){
     try{h+=tenisCard()}catch(e){lgErro(e)}
     try{h+=duelosCard()}catch(e){lgErro(e)}
     if(!SIMPLES()){const tr=rMais(1),k=tr.lastIndexOf('<div class="card blc"');if(k>=0)h+=glw('e')+tr.slice(k)} // só os Parâmetros fisiológicos ficam aqui; Condição atual e Métricas avançadas foram para o painel acima
+    return h};
+  if(DESK()){if(!['ativ','gal','des'].includes(PT))PT='ativ';
+    const tabs=pTabs('PT',PT,'pTab').replace(/<button[^>]*pTab\('prog'\)[^>]*>[\s\S]*?<\/button>/,'');let c='';
+    if(PT==='des')c=blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
+    else if(PT==='ativ'){SOCV=null;fotosPede(CFG.athlete,render);const L=D.acts.slice(0,FLIM),DPA=desPorAtiv(D.acts.filter(isRun));
+      c='<div class="fflat">'+L.map(x=>feedCard({id:x.id,dono:CFG.athlete,nome:a.name||'Atleta',pic:myPic(),date:x.date,titulo:x.name,src:devNome(x),cidade:locTxt(a),dist:x.dist,mov:x.mov,hr:x.hr,run:isRun(x),map:(AX[x.id]||{}).map?'own':null,meu:1,mk:isMk(x),priv:PRIV[x.id],des:DPA[x.id],com:isMk(x)?[x.de]:null})).join('')+'</div>';if(!L.length)c='<p class="empty">Sem atividades.</p>';
+      if(D.acts.length>FLIM)c+='<div id="flmais" style="height:80px"></div>';
+      setTimeout(()=>{const K=L.map(x=>CFG.athlete+':'+x.id);socLoad(K);juntosLoad(K)},0)}
+    else{fotosPede(CFG.athlete,render);c=galeria(CFG.athlete)}
+    h+=`<div class="dpf"><section>${tabs}${c}</section><aside class="drl">${jornP()}</aside></div>`;
+  }else if(PT==='prog'){
+    h+=jornP();
   }else if(PT==='des'){
     h+=blocoDes(D.acts.filter(isRun),TODAY(),"openDesafios()");
-  }else if(PT==='ativ'&&DESK()){
-    h+=`<div class="card dcd"><div class="ch"><b>Todas as atividades</b><small>${D.acts.length} no total</small></div>${tabAtiv(D.acts.slice(0,window.DKLIM||30))}${D.acts.length>(window.DKLIM||30)?`<button class="b full" style="margin-top:12px" onclick="DKLIM=(window.DKLIM||30)+30;render()">Mostrar mais</button>`:''}</div>`;
   }else if(PT==='ativ'){
     SOCV=null;fotosPede(CFG.athlete,render);const L=D.acts.slice(0,FLIM),DPA=desPorAtiv(D.acts.filter(isRun));
     h+='<div class="fflat">'+L.map(x=>feedCard({id:x.id,dono:CFG.athlete,nome:a.name||'Atleta',pic:myPic(),date:x.date,titulo:x.name,src:devNome(x),cidade:locTxt(a),dist:x.dist,mov:x.mov,hr:x.hr,run:isRun(x),map:(AX[x.id]||{}).map?'own':null,meu:1,mk:isMk(x),priv:PRIV[x.id],des:DPA[x.id],com:isMk(x)?[x.de]:null})).join('')+'</div>';if(!L.length)h+='<p class="empty">Sem atividades.</p>';
@@ -4349,7 +4368,7 @@ function rPerf(){
     fotosPede(CFG.athlete,render);h+=galeria(CFG.athlete);
   }
   $('#perf').innerHTML=h;
-  if(window._flo){_flo.disconnect();window._flo=null}
+  if(DESK())dkGruda();if(window._flo){_flo.disconnect();window._flo=null}
   const se=$('#flmais');if(se&&'IntersectionObserver' in window){window._flo=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){_flo.disconnect();window._flo=null;FLIM+=6;render()}},{root:$('#v-perf')||null,rootMargin:'0px 0px 700px 0px'});_flo.observe(se)}
 }
 
@@ -5320,7 +5339,7 @@ function openSheet(h,cheio,chave){if(SCAN)scanPara();
     else{if(cur&&!cur.key&&SHL)base=SHL;SHL=null;if(base&&base.key&&base.key!==nova)SHH.push(base);else if(!base)SHH.length=0;
       const k=SHH.findIndex(e=>e&&e.key===nova);if(k>=0)SHH.length=k}} // voltou para uma janela que já estava no caminho (ex.: salvar e voltar à lista): o voltar não repete o que ficou para trás (23/12/2026)
   const sh=$('#sheet'),on0=sh.classList.contains('on'),velha=on0?shKey():'';
-  sh.classList.remove('baixo','cheio','hero','cartsh','docsh','dpg');if(cheio)sh.classList.add('cheio');const b=$('#sbox'),on=sh.classList.contains('on');b.dataset.act='';b.dataset.blk='';b.dataset.key=nova;b.innerHTML=h;b.style.transform='';
+  sh.classList.remove('baixo','cheio','hero','cartsh','docsh','dpg','dlat');if(cheio)sh.classList.add('cheio');if(DESK()&&VIEW==='comp')sh.classList.add('dlat');const b=$('#sbox'),on=sh.classList.contains('on');b.dataset.act='';b.dataset.blk='';b.dataset.key=nova;b.innerHTML=h;b.style.transform='';
   const zera=!on0||velha!==nova;if(zera)b.scrollTop=0;
   // o X do topo vira a setinha de voltar, à esquerda do título
   const x=b.querySelector('.hd button[onclick="closeSheet()"]');if(x){x.className='shv';x.setAttribute('aria-label','Voltar');x.setAttribute('onclick','sheetVoltar()');x.innerHTML='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -6876,7 +6895,7 @@ function infoTerr(){const M=MODO(),tot=TD.reduce((s,o)=>s+o.km2,0),np=people().l
   $('#c-info').textContent=TD.length?`${M==='a'?(np>1?`${np-1} ${np===2?'seguindo':'seguindo'}`:'só você'):`${np} ${np===1?'atleta':'atletas'}`} · ${fmtKm2(tot)} dominados`:(M==='a'&&np<2?'Siga pessoas e corra para dominar áreas':'Feche um circuito correndo para dominar uma área')}
 function rComp(){
   const el=$('#comp'),M=MODO();
-  if(!$('#cmap'))el.innerHTML=`<div id="cmap"></div><div class="cbar"><div class="cr"><div class="seg" id="c-seg"><button data-m="a" onclick="setModo('a')">SEGUINDO</button><button data-m="g" onclick="setModo('g')">GERAL</button></div><button class="chip b" id="c-rota" onclick="openRotas()">PLANEJAR ROTA</button></div><div class="cr"><span class="chip" id="c-info">CARREGANDO…</span><button class="chip b" id="c-add" onclick="openSeg('g')">+ SEGUIR</button></div></div><button class="fab fabl" onclick="openRank()" aria-label="Ranking"><span class="fem">🏆</span><i id="c-rkd" class="rkd"></i></button><button class="fab" onpointerdown="locHold(1)" onpointerup="locHold(0)" onpointerleave="locHold(0)" onpointercancel="locHold(0)" oncontextmenu="return false" onclick="locToque()" aria-label="Onde estou"><i class="bola"></i></button>`;
+  if(!$('#cmap'))el.innerHTML=`<div id="cmap"></div><div class="cbar"><div class="cr"><div class="seg" id="c-seg"><button data-m="a" onclick="setModo('a')">SEGUINDO</button><button data-m="g" onclick="setModo('g')">GERAL</button></div><button class="chip b" id="c-rota" onclick="dkAlterna('rotas')">PLANEJAR ROTA</button></div><div class="cr"><span class="chip" id="c-info">CARREGANDO…</span><button class="chip b" id="c-add" onclick="openSeg('g')">+ SEGUIR</button></div></div><button class="fab fabl" onclick="dkAlterna('rank')" aria-label="Ranking"><span class="fem">🏆</span><i id="c-rkd" class="rkd"></i></button><button class="fab" onpointerdown="locHold(1)" onpointerup="locHold(0)" onpointerleave="locHold(0)" onpointercancel="locHold(0)" oncontextmenu="return false" onclick="locToque()" aria-label="Onde estou"><i class="bola"></i></button>`;
   document.querySelectorAll('#c-seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===M));
   document.querySelector('#c-seg button[data-m=a]').innerHTML='SEGUINDO';
   $('#c-add').style.display=M==='a'?'':'none';
@@ -9318,7 +9337,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-29d'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-29e'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
@@ -9516,8 +9535,8 @@ function lensPos(sem){const L=$('#lens'),b=document.querySelector('#tabbar butto
   L.style.width=(b.offsetWidth-2)+'px';L.style.height=(b.offsetHeight-2)+'px';L.style.transform='translate('+(b.offsetLeft+1)+'px,'+(b.offsetTop+1)+'px)';L.classList.add('on');
   if(sem)requestAnimationFrame(()=>requestAnimationFrame(()=>L.classList.remove('sem')))}
 addEventListener('resize',()=>lensPos(1));addEventListener('load',()=>{lensPos(1);setTimeout(()=>lensPos(1),600)});
-function go2(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));const at=v==='perf'&&PT==='ativ'&&DESK();document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.v==='ativ'?at:(b.dataset.v===v&&!(b.dataset.v==='perf'&&at))||(v==='marc'&&b.dataset.v==='perf')||(v==='desaf'&&b.dataset.v==='perf')))}
-function go(v){try{const ev=document.getElementById('v-'+VIEW);if(ev&&VIEW!==v)VSCR[VIEW]=ev.scrollTop}catch(e){}const volta=!!window._volta;window._desRec={};if(v==='des'){PT='des';LS.set('pt','des');v='perf'}VIEW=v;go2(v);lensPos();render();if(volta&&VSCR[v]>0){const el=document.getElementById('v-'+v),y=VSCR[v];if(el){el.scrollTop=y;requestAnimationFrame(()=>{el.scrollTop=y})}}}
+function go2(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.v===v||(v==='marc'&&b.dataset.v==='perf')||(v==='desaf'&&b.dataset.v==='perf')))}
+function go(v){if(v==='feed'&&DESK())v='ini';try{const ev=document.getElementById('v-'+VIEW);if(ev&&VIEW!==v)VSCR[VIEW]=ev.scrollTop}catch(e){}const volta=!!window._volta;window._desRec={};if(v==='des'){PT='des';LS.set('pt','des');v='perf'}VIEW=v;go2(v);lensPos();render();if(volta&&VSCR[v]>0){const el=document.getElementById('v-'+v),y=VSCR[v];if(el){el.scrollTop=y;requestAnimationFrame(()=>{el.scrollTop=y})}}}
 const comVolta=f=>{window._volta=1;try{f()}finally{setTimeout(()=>{window._volta=0},400)}};
 // tocar na aba em que já está (ou no botão de configurações) rola suave até o topo, sem abrir a página de novo; no Mapa não faz sentido
 const rolaTopo=el=>{if(!el)return false;const alvo=[el,document.scrollingElement].find(x=>x&&x.scrollTop>4);if(!alvo)return false;
@@ -9527,9 +9546,8 @@ const rolaTopo=el=>{if(!el)return false;const alvo=[el,document.scrollingElement
 const sheetAberto=()=>{const sh=$('#sheet');return !!(sh&&sh.classList.contains('on'))};
 document.querySelectorAll('#tabbar button').forEach(b=>b.onclick=()=>{let v=b.dataset.v;
   if(DESK()&&sheetAberto())closeSheet(); // site: o menu lateral sempre leva para a página, mesmo com um treino aberto
-  if(v==='ativ'){PT='ativ';LS.set('pt','ativ');v='perf'}else if(v==='perf'&&DESK()&&PT==='ativ'){PT='prog';LS.set('pt','prog')}
   if(v==='mais'&&VIEW!=='mais')window.MAIS_DE=VIEW;
-  if(v===VIEW&&!sheetAberto()&&b.dataset.v!=='ativ'&&b.dataset.v!=='perf'){if(v!=='comp'){rolaTopo($('#v-'+v));return}}
+  if(v===VIEW&&!sheetAberto()){if(v!=='comp'){rolaTopo($('#v-'+v));return}}
   go(v)});
 // site: Esc volta (fecha a janela ou a página do treino)
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!sheetAberto())return;const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName))return;sheetVoltar()});
@@ -9554,6 +9572,7 @@ function render2(){if(_desk===null)marcaDesk();
   document.body.classList.toggle('vmarc',VIEW==='marc'||VIEW==='desaf');document.body.classList.toggle('vperf',VIEW==='perf');
   try{feedDot()}catch(e){lgErro(e)}
   ({ini:rIni,feed:rFeed,cal:rCal,des:rDes,comp:rComp,mais:rMais,perf:rPerf,marc:rMarc,desaf:rDesaf})[VIEW]();
+  if(VIEW==='cal'&&DESK())try{dkCal()}catch(e){lgErro(e)}
   if(['ini','des','mais','perf'].includes(VIEW)&&!(VIEW==='ini'&&DESK()))groupBlocks($('#'+VIEW));
   drawMaps();
 }
