@@ -5584,23 +5584,27 @@ function cartEstr(a){if(!a)return [];const x=AX[a.id]||{};let L=[];
   if(x.etapas&&x.etapas.length>=2){let nm=[];try{nm=nomearEtapas(x.etapas,a)}catch(e){}L=x.etapas.map((e,i)=>({t:e.t,p:e.d>0?e.t/e.d*1000:null,rec:/Rec|Caminh|Parado|Pausa/i.test((nm[i]||{}).nome||'')}))}
   else if(x.splits&&x.splits.length>=2)L=x.splits.map(q=>({t:q.t,p:q.part?q.t/q.part*1000:q.t,rec:false}));
   return L.filter(e=>e.t>0&&e.p>0&&isFinite(e.p)).slice(0,40)}
+// paletas do "Desenho do treino": [recuperação, leve ... forte]
+const CART_PALS={azul:['#3d4652','#2b59c3','#3b7be8','#4a9eff','#a9d6ff'],gelo:['#3d4652','#9fb3c8','#cfe3f7','#7cc0ff','#ffffff'],fogo:['#3d4652','#4a9eff','#6d7cff','#e5484d','#ff3b3b']};
+const CART_PAL='azul';
+// "Uberlândia - Fartlek 3×500 m" → "Fartlek 3×500 m" (tira a cidade do começo do nome)
+const semCidade=n=>{n=String(n||'Treino');const m=n.match(/^[^-–—]{2,40}?\s+[-–—]\s+(.+)$/);return m?m[1]:n};
 function cartDesenho(ctx,W,H,a,st){const F=CART_F,E=cartEstr(a);if(E.length<2)return;
   const V=curV(),Z=V?paceZones(V):null,ps=E.filter(e=>!e.rec).map(e=>e.p).sort((x,y)=>x-y),med=ps.length?ps[Math.floor(ps.length*.75)]:390,easy=Z?(Z.E[0]+Z.E[1])/2:Math.max(med,300);
-  const niv=e=>{if(e.rec)return 1;const df=easy-e.p;return df<18?2:df<42?3:df<75?4:5};
-  const COR=['','#3b82f6','#fbbf24','#f59e0b','#fb7a1e','#ef4444'],ALT=[0,.3,.5,.64,.8,1];
-  const x0=80,x1=W-80,base=1330,hm=600,gap=6,tot=E.reduce((t,e)=>t+e.t,0),minW=16;
-  let ws=E.map(e=>Math.max(minW,e.t/tot*(x1-x0-gap*(E.length-1))));const k=(x1-x0-gap*(E.length-1))/ws.reduce((t,w)=>t+w,0);ws=ws.map(w=>w*k);
+  const niv=e=>{if(e.rec)return 0;const df=easy-e.p;return df<18?1:df<42?2:df<75?3:4};
+  const COR=CART_PALS[window._cartPal||CART_PAL]||CART_PALS.azul,ALT=[.3,.5,.64,.8,1];
+  const x0=80,x1=W-80,base=1270,hm=560,gap=8,tot=E.reduce((t,e)=>t+e.t,0),livre=x1-x0-gap*(E.length-1);
+  // tiros mais grossos: cada trecho forte vale no mínimo 10% do treino na largura
+  let ws=E.map(e=>e.rec?Math.max(e.t,tot*.025):Math.max(e.t,tot*.1));const k=livre/ws.reduce((t,w)=>t+w,0);ws=ws.map(w=>Math.max(10,w*k));const k2=livre/ws.reduce((t,w)=>t+w,0);ws=ws.map(w=>w*k2);
   ctx.shadowColor='rgba(0,0,0,.35)';ctx.shadowBlur=10;ctx.fillStyle='#fff';ctx.textAlign='left';
-  const tit=String(a.name||'Treino');ctx.font=`800 76px ${F}`;let tt=tit;while(tt.length>4&&ctx.measureText(tt).width>W-160)tt=tt.slice(0,-2).trimEnd()+'…',tt=tt.replace(/…+$/,'…');ctx.fillText(tt,x0,560);
-  ctx.font=`600 40px ${F}`;ctx.fillStyle='rgba(255,255,255,.85)';const dl=dataLonga(String(a.date).slice(0,10));ctx.fillText(dl.charAt(0).toUpperCase()+dl.slice(1),x0,625);
-  let x=x0;E.forEach((e,i)=>{const n=niv(e),h=hm*ALT[n],w=ws[i],y=base-h;ctx.shadowBlur=14;ctx.fillStyle=COR[n];cartRR(ctx,x,y,w,h,Math.min(14,w/2));ctx.fill();
-    // ritmo dentro da barra, em pé
-    const fs=Math.min(44,Math.floor(w*.62));if(fs>=20){const tx=fmtP(e.p);ctx.save();ctx.shadowBlur=0;ctx.translate(x+w/2,base-18);ctx.rotate(-Math.PI/2);ctx.font=`800 ${fs}px ${F}`;const tw=ctx.measureText(tx).width;
-      ctx.restore();ctx.save();ctx.shadowBlur=0;ctx.fillStyle=n===1?'#fff':'#141414';ctx.font=`800 ${Math.min(48,fs+4)}px ${F}`;const tw2=ctx.measureText(tx).width;
-      if(tw2<w-24){ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,x+w/2,base-Math.min(h/2,46))} // barra larga: ritmo deitado
-      else if(tw<h-30){ctx.translate(x+w/2,base-18);ctx.rotate(-Math.PI/2);ctx.font=`800 ${fs}px ${F}`;ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tx,0,1)}ctx.restore()}
-    x+=w+gap});
-  ctx.shadowBlur=10;ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(255,255,255,.8)';ctx.font=`600 34px ${F}`;ctx.textAlign='left';ctx.fillText('0',x0,base+56);ctx.textAlign='right';ctx.fillText(tempoCart(tot),x1,base+56);
+  const tit=semCidade(a.name);ctx.font=`800 52px ${F}`;let tt=tit;while(tt.length>4&&ctx.measureText(tt).width>W-160)tt=tt.slice(0,-2).trimEnd()+'…',tt=tt.replace(/…+$/,'…');ctx.fillText(tt,x0,560);
+  ctx.font=`600 34px ${F}`;ctx.fillStyle='rgba(255,255,255,.8)';const dl=dataLonga(String(a.date).slice(0,10));ctx.fillText(dl.charAt(0).toUpperCase()+dl.slice(1),x0,612);
+  let x=x0;const lab=[];E.forEach((e,i)=>{const n=niv(e),h=hm*ALT[n],w=ws[i],y=base-h;ctx.shadowBlur=14;ctx.fillStyle=COR[n];cartRR(ctx,x,y,w,h,Math.min(14,w/2));ctx.fill();
+    if(!e.rec)lab.push([x+w/2,w,fmtP(e.p)]);x+=w+gap});
+  // ritmo dos trechos fortes embaixo das barras, sempre deitado, em branco
+  ctx.shadowBlur=8;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  let fs=40;ctx.font=`700 ${fs}px ${F}`;const mx=Math.max(...lab.map(l=>ctx.measureText(l[2]).width/(l[1]+gap*.9)),0);if(mx>1)fs=Math.max(22,Math.floor(fs/mx));ctx.font=`700 ${fs}px ${F}`;
+  let ult=-1e9;lab.forEach(([cx,w,t])=>{const tw=ctx.measureText(t).width;if(cx-tw/2<ult+6)return;ctx.fillText(t,cx,base+fs+22);ult=cx+tw/2});
   ctx.fillStyle='#fff';ctx.textAlign='center';[['Distância',W*.18],['Ritmo',W*.5],['Tempo',W*.82]].forEach(([l,cx])=>{ctx.font=`600 36px ${F}`;ctx.fillText(l,cx,1490);ctx.font=`800 60px ${F}`;ctx.fillText(st[l],cx,1560)});
   cartNome(ctx,W/2,1740,80,'c')}
 // etapas do treino (tiros, fartlek...) para o modelo Parciais; vazio quando o treino não tem etapas
@@ -9418,7 +9422,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-30a'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-30b'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
