@@ -5451,7 +5451,7 @@ function cartTrack(id,corta){
 }
 const tempoCart=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}h ${pad(m)}min`:`${m}min ${pad(x)}s`};
 // imagens com fundo transparente para stories (estilo dos modelos do Strava, na identidade do StepOn: azul, "StepOn" branco e o S com ponto)
-const CART_TPL=[['m','Mapa'],['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['e','Desenho do treino'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['o','Só o percurso'],['i','Só os dados'],['r','Na rua'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
+const CART_TPL=[['m','Mapa'],['c','Completo'],['h','Em linha'],['p','Parciais por km'],['q','Parciais'],['e','Desenho do treino'],['f','Tabela de etapas'],['l','Trajeto e lista'],['t','Trajeto e dados'],['d','Dados e trajeto'],['o','Só o percurso'],['i','Só os dados'],['r','Na rua'],['v1','Vidro: perfil'],['v2','Vidro: dados']];
 const CART_AZUL='#4a9eff',CART_F='-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Arial,sans-serif';
 const CART_S=[[66,24],[27,35],[73,65],[14,79]];
 // o S com o ponto (símbolo do StepOn), só em branco
@@ -5543,6 +5543,7 @@ function drawSticker(cv){
     ctx.textAlign='left';[['Distância',60],['Ritmo',385],['Tempo',705]].forEach(([l,x])=>{ctx.font=`600 38px ${F}`;ctx.fillText(l,x,1030);ctx.font=`800 62px ${F}`;ctx.fillText(st[l],x,1102)});
   }else if(t==='p'){cartLinhas(ctx,W,H,a,st,'km');
   }else if(t==='q'){cartLinhas(ctx,W,H,a,st,'et'); // parciais por etapa (só treinos com etapas)
+  }else if(t==='f'){cartTabela(ctx,W,H,a); // tabela de etapas: nº, ritmo, barra, elevação e FC (30/12/2026)
   }else if(t==='l'){ // trajeto grande em cima; nome à esquerda e lista com pontinhos embaixo
     cartRota(ctx,CART.id,CART.corta,W/2,735,840,810,16);
     cartNome(ctx,116,1490,64,'l');
@@ -5609,6 +5610,33 @@ function cartLinhas(ctx,W,H,a,st,modo){const F=CART_F,x=AX[CART.id]||{};let R=[]
     ctx.shadowBlur=6;ctx.fillStyle=q.rec?'rgba(255,255,255,.6)':'#fff';ctx.textAlign='right';ctx.font=`700 ${fs}px ${F}`;ctx.fillText(fmtP(q.p)+' /km',xr,y+bh/2);ctx.textBaseline='alphabetic'});
   const ys=y0+n*rh+90;ctx.shadowBlur=10;ctx.fillStyle='#fff';ctx.textAlign='center';[['Distância',W*.18],['Ritmo',W*.5],['Tempo',W*.82]].forEach(([l,c])=>{ctx.font=`600 36px ${F}`;ctx.fillText(l,c,ys);ctx.font=`800 60px ${F}`;ctx.fillText(st[l],c,ys+70)});
   cartNome(ctx,W/2,ys+250,80,'c')}
+// tabela de etapas no estilo do pôster que o Igor mandou: ETAPA, RITMO, barra azul (comprimento pela velocidade), ELEV e FC
+// barras num degradê de azul escuro para azul um pouco mais claro, e cada vez mais transparentes para baixo; textos sempre opacos
+function cartTabela(ctx,W,H,a){const F=CART_F,x=AX[CART.id]||{};let R=[];
+  if(x.etapas&&x.etapas.length>=2){const C=x.chart||{},T=C.t||[],A=C.a||[];
+    const alt=s=>{if(!T.length||!A.length)return null;let b=-1,bd=1e9;for(let i=0;i<T.length;i++){if(A[i]==null)continue;const d=Math.abs(T[i]-s);if(d<bd){bd=d;b=i}}return b<0?null:A[b]};
+    let c=0;R=x.etapas.map(e=>{const s0=c;c+=e.t||0;const a0=alt(s0),a1=alt(c);return{p:e.d>0?e.t/e.d*1000:0,hr:e.hr,el:a0!=null&&a1!=null?Math.round(a1-a0):null}}).filter(q=>q.p>0&&isFinite(q.p)).slice(0,30)}
+  ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=10;ctx.textBaseline='alphabetic';
+  if(R.length<2){ctx.fillStyle='#fff';ctx.textAlign='left';ctx.font=`600 44px ${F}`;ctx.fillText('Este treino não tem etapas.',80,1000);return}
+  const n=R.length,rh=Math.max(36,Math.min(92,1060/n)),bh=Math.round(rh*.8),fs=Math.round(Math.min(46,rh*.6)),fs2=Math.round(fs*.88);
+  const xl=70,xr=W-70,cN=118,cP=262,bx=350,bmax=800,cE=878,cF=978;
+  const tot=78+40+66+n*rh+60+110,top=Math.max(200,(H-tot)/2-40);
+  // nome do treino (sem a cidade), sem data
+  ctx.fillStyle='#fff';ctx.textAlign='left';const tit=semCidade(a.name);ctx.font=`800 64px ${F}`;let tt=tit;
+  while(tt.length>4&&ctx.measureText(tt).width>xr-xl)tt=tt.slice(0,-2).trimEnd()+'…',tt=tt.replace(/…+$/,'…');ctx.fillText(tt,xl,top+60);
+  // cabeçalho e linha
+  const yh=top+78+40+20;ctx.font=`800 28px ${F}`;ctx.textAlign='center';
+  [['ETAPA',cN],['RITMO',cP],['ELEV',cE],['FC',cF]].forEach(([l,c])=>ctx.fillText(l,c,yh));
+  ctx.shadowBlur=4;ctx.fillRect(xl,yh+20,xr-xl,3);
+  const sp=R.map(q=>1/q.p),mn=Math.min(...sp),mx=Math.max(...sp),y0=yh+46;
+  const C0=[30,62,170],C1=[66,122,228]; // azul escuro → azul um pouco mais claro (não o azul clarinho)
+  R.forEach((q,i)=>{const f=n>1?i/(n-1):0,y=y0+i*rh,w=(bmax-bx)*(mx>mn?.34+.66*(1/q.p-mn)/(mx-mn):1);
+    const cor=C0.map((v,k)=>Math.round(v+(C1[k]-v)*f)),op=1-.45*f;
+    ctx.shadowBlur=0;ctx.fillStyle=`rgba(${cor.join(',')},${op.toFixed(3)})`;cartRR(ctx,bx,y,w,bh,Math.min(7,bh/2));ctx.fill();
+    ctx.shadowBlur=8;ctx.fillStyle='#fff';ctx.textBaseline='middle';const ym=y+bh/2;
+    ctx.textAlign='center';ctx.font=`800 ${fs}px ${F}`;ctx.fillText(String(i+1),cN,ym);ctx.fillText(fmtP(q.p),cP,ym);
+    ctx.font=`500 ${fs2}px ${F}`;ctx.fillText(q.el!=null?String(q.el):'–',cE,ym);ctx.fillText(q.hr?String(Math.round(q.hr)):'–',cF,ym);ctx.textBaseline='alphabetic'});
+  ctx.shadowBlur=10;cartNome(ctx,W/2,y0+n*rh+130,72,'c')}
 function cartDesenho(ctx,W,H,a,st){const F=CART_F,E=cartEstr(a);if(E.length<2)return;
   const V=curV(),Z=V?paceZones(V):null,ps=E.filter(e=>!e.rec).map(e=>e.p).sort((x,y)=>x-y),med=ps.length?ps[Math.floor(ps.length*.75)]:390,easy=Z?(Z.E[0]+Z.E[1])/2:Math.max(med,300);
   const niv=e=>{if(e.rec)return 0;const df=easy-e.p;return df<18?1:df<42?2:df<75?3:4};
@@ -5635,7 +5663,7 @@ function cartDesenho(ctx,W,H,a,st){const F=CART_F,E=cartEstr(a);if(E.length<2)re
 function cartEtapas(a){const x=AX[CART.id]||{};if(!x.etapas||x.etapas.length<2)return [];return x.etapas.map((e,i)=>({n:i+1,p:e.t/e.d*1000})).filter(r=>r.p>0&&isFinite(r.p)).slice(0,30)}
 const cartTemEtapas=()=>cartEtapas(D.acts.find(x=>x.id===CART.id)).length>=2;
 const cartOcultos=()=>LS.get('cartOcultos',[]);
-const cartLista=()=>CART_TPL.filter(([k])=>(k!=='q'||cartTemEtapas())&&(k!=='e'||cartEstr(D.acts.find(x=>x.id===CART.id)).length>=2)&&(CART.editM||!cartOcultos().includes(k)));
+const cartLista=()=>CART_TPL.filter(([k])=>(k!=='q'&&k!=='f'||cartTemEtapas())&&(k!=='e'||cartEstr(D.acts.find(x=>x.id===CART.id)).length>=2)&&(CART.editM||!cartOcultos().includes(k)));
 // modelos em grade, como no Strava: toque para escolher; embaixo, Salvar, Copiar e Compartilhar com ícones
 const CART_ICO={
   editar:'<svg viewBox="0 0 24 24"><path d="M4 20h4L19.500 8.500a2.100 2.100 0 0 0-3-3L5 17z"/><path d="M14.500 7.500l3 3"/></svg>',
@@ -5734,7 +5762,7 @@ window.openCartao=async id=>{
   try{await LOGO_CART.decode()}catch(e){lgErro(e)}
   try{if(AX[id]&&AX[id].etapas===undefined&&temConta())await loadEtapas(id)}catch(e){lgErro(e)}
   try{await fotosLoad(CFG.athlete)}catch(e){lgErro(e)}
-  if(CART.tpl==='q'&&!cartTemEtapas())CART.tpl='c';
+  if((CART.tpl==='q'||CART.tpl==='f')&&!cartTemEtapas())CART.tpl='c';
   CART.av=null;try{const src=myPic();if(src&&src!=='avatar.svg')await new Promise(r=>{const i=new Image();if(!/^data:/.test(src))i.crossOrigin='anonymous';i.onload=()=>{CART.av=i;r()};i.onerror=()=>r();i.src=src;setTimeout(r,2500)})}catch(e){lgErro(e)}
   openSheet(`<div class="hd"><b>Compartilhar treino</b><button class="b sm" onclick="closeSheet()">✕</button></div>
   <div class="cgf"><div class="cgfh"><div><b>Foto de fundo</b><small id="cg-fs"></small></div><button id="cg-ck" class="cgck" onclick="cartUsaFoto()" aria-label="Usar foto de fundo"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button></div>
@@ -9451,7 +9479,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-30i'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-30j'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
