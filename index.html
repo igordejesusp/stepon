@@ -1711,6 +1711,9 @@ body.desk .cgk svg{width:14px;height:14px}
 body.desk .cgb{margin:0;padding:14px 8px 18px;background:linear-gradient(rgba(0,0,0,0),#000 40%)}
 body.desk .cgb i{width:48px;height:48px}
 body.desk .cgb svg{width:22px;height:22px}
+/* 30g: X do cartão "Chama pro duelo" ficava embaixo do texto (mesmo z-index) e o toque abria o duelo */
+.dup>.ctx{z-index:3;width:30px;height:30px}
+.dup>.ctx::before{content:'';position:absolute;inset:-10px}
 </style>
 </head>
 <body>
@@ -4284,7 +4287,7 @@ function duFeedBloco(){if(!temConta())return '';const L=duFeedLista();
   if(!L.length){if(!(FR.friends||[]).length)return '';
     // cartão de convite (Igor, 28/12/2026): no estilo dos cartões do Início, com X para sumir de vez
     if(LS.get('duPromX',0))return '';
-    return `<div class="dup" id="dup" onclick="duNovo()"><button class="ctx" aria-label="Fechar cartão" onclick="event.stopPropagation();duPromFecha()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="dupf">${DU_FIG}</div><div class="dupn"><b>Chama pro duelo</b><small>Você contra um amigo, 7 dias. Quem correr mais leva a coroa.</small><span class="dupb">Desafiar alguém</span></div></div>`}
+    return `<div class="dup" id="dup" onclick="if(!event.target.closest('.ctx'))duNovo()"><button class="ctx" aria-label="Fechar cartão" onclick="event.stopPropagation();duPromFecha()"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="dupf">${DU_FIG}</div><div class="dupn"><b>Chama pro duelo</b><small>Você contra um amigo, 7 dias. Quem correr mais leva a coroa.</small><span class="dupb">Desafiar alguém</span></div></div>`}
   return `<div class="dubloc"><div class="blh"><b>Duelos</b><button class="sgb" onclick="duNovo()">Novo duelo</button></div>${L.slice(0,3).map(duLinha).join('')}${DU.L.length>Math.min(3,L.length)?`<button class="b full" style="margin-top:8px" onclick="openDuelos()">Ver todos os duelos</button>`:''}</div>`}
 window.duPromFecha=()=>{LS.set('duPromX',1);const el=$('#dup');if(el){el.style.transition='opacity .2s,transform .2s';el.style.opacity='0';el.style.transform='scale(.97)';setTimeout(()=>el.remove(),200)}};
 function duRecorde(){let v=0,d=0,e=0;for(const o of DU.L){const P=duPlacar(o);if(P.est!=='fim'&&P.est!=='des')continue;if(P.ven==='empate')e++;else if(P.ven===CFG.athlete)v++;else d++}return {v,d,e}}
@@ -9443,7 +9446,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 try{if(temConta()){cartAbre()}else{CARTE=cartEst()}}catch(e){lgErro(e)}
 
-const BUILD='2026-12-30f'; // troque a cada publicação: o app confere sozinho se há versão nova
+const BUILD='2026-12-30g'; // troque a cada publicação: o app confere sozinho se há versão nova
 setTimeout(async()=>{try{const t=await (await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'})).text(),m=t.match(/const BUILD='([^']+)'/);
   if(m&&m[1]!==BUILD&&sessionStorage.getItem('rl')!==m[1]){sessionStorage.setItem('rl',m[1]);location.replace(location.pathname+'?v='+m[1])}}catch(e){lgErro(e)}},3000);
 const NT_NOVOS=[{id:'v1118a',tit:'Notificações no StepOn',desc:'Aqui você vê curtidas, comentários, treinos concluídos, desafios, recordes, conquistas e território.',t:Date.parse('2026-11-18T12:00:00')},
